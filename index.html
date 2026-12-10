@@ -7,13 +7,13 @@
   <link rel="icon" href="pfp.jpg" type="image/jpeg" />
   <style>
     :root {
-      --bg: #080a0f;
-      --bg-2: #0e121b;
-      --surface: rgba(18, 23, 35, 0.84);
-      --surface-solid: #121723;
-      --surface-hover: #192032;
+      --bg: #06080d;
+      --bg-2: #0c101a;
+      --surface: rgba(15, 20, 32, 0.82);
+      --surface-solid: #101624;
+      --surface-hover: #172034;
       --border: rgba(255, 255, 255, 0.08);
-      --border-bright: rgba(56, 189, 248, 0.35);
+      --border-bright: rgba(56, 189, 248, 0.45);
       --text: #f8fafc;
       --muted: #94a3b8;
       --mike-blue: #2563eb;
@@ -32,26 +32,56 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 70% 45% at 15% -5%, rgba(37, 99, 235, 0.25), transparent),
-        radial-gradient(ellipse 55% 40% at 88% 8%, rgba(244, 114, 182, 0.14), transparent),
-        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(250, 204, 21, 0.08), transparent);
+        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(37, 99, 235, 0.28), transparent),
+        radial-gradient(ellipse 60% 42% at 88% 8%, rgba(244, 114, 182, 0.16), transparent),
+        radial-gradient(ellipse 65% 45% at 50% 100%, rgba(250, 204, 21, 0.10), transparent);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 64px;
+      padding-bottom: 68px;
     }
 
-    /* Subtle grid texture */
+    /* Animated cyber-grid background */
     body::before {
       content: "";
       position: fixed;
-      inset: 0;
+      inset: -36px;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
       background-size: 36px 36px;
+      animation: gridDrift 18s linear infinite;
       pointer-events: none;
       z-index: 0;
+    }
+
+    @keyframes gridDrift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(36px, 36px); }
+    }
+
+    /* Floating ambient particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-108vh) scale(1.2); opacity: 0; }
     }
 
     /* Sticky Top Navigation */
@@ -59,14 +89,14 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(8, 10, 15, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 8, 13, 0.8);
       border-bottom: 1px solid var(--border);
     }
 
     .nav-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 11px 16px;
       display: flex;
@@ -90,19 +120,20 @@
       border-radius: 10px;
       object-fit: cover;
       border: 1.5px solid var(--mike-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.7rem;
-      font-weight: 800;
+      font-size: 0.69rem;
+      font-weight: 850;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--mike-green);
       background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -113,18 +144,12 @@
       border-radius: 50%;
       background: var(--mike-green);
       box-shadow: 0 0 8px var(--mike-green);
-      animation: pulse 1.8s infinite;
+      animation: pulse 1.6s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      50% { opacity: 0.4; transform: scale(0.75); }
     }
 
     .icon-btn {
@@ -133,8 +158,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 7px 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 750;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -143,14 +168,14 @@
     }
 
     .icon-btn:hover {
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.15);
       border-color: var(--border-bright);
     }
 
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 18px 16px 0;
     }
@@ -162,13 +187,19 @@
       background: var(--surface);
       border: 1px solid var(--border);
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-      margin-bottom: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      margin-bottom: 16px;
+      animation: fadeSlideUp 0.45s ease both;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .hero-banner {
       position: relative;
-      height: 185px;
+      height: 190px;
       background: linear-gradient(125deg, #1d4ed8 0%, #0f172a 55%, #831843 100%);
       overflow: hidden;
     }
@@ -178,14 +209,19 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.04) saturate(1.08);
+      animation: bannerZoom 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes bannerZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
     }
 
     .hero-banner::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, #101522 4%, rgba(16, 21, 34, 0.35) 55%, transparent 100%);
+      background: linear-gradient(to top, #0d121e 5%, rgba(13, 18, 30, 0.3) 55%, transparent 100%);
     }
 
     .hero-body {
@@ -197,27 +233,43 @@
       text-align: center;
     }
 
-    /* Mike Signature Aura Ring (Blue Jacket, Emerald Tie, Pink Tail, Cheddar Gold) */
-    .mike-avatar-ring {
-      margin-top: -56px;
-      width: 112px;
-      height: 112px;
-      border-radius: 28px;
-      padding: 4px;
-      background: conic-gradient(from 45deg, var(--mike-cyan), var(--mike-green), var(--mike-pink), var(--cheddar), var(--mike-cyan));
-      box-shadow: 0 14px 34px rgba(37, 99, 235, 0.4);
+    /* Animated Spinning Aura Ring around Mike PFP */
+    .mike-avatar-wrap {
       position: relative;
+      margin-top: -58px;
+      width: 116px;
+      height: 116px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       z-index: 2;
     }
 
-    .mike-avatar-ring img {
-      width: 100%;
-      height: 100%;
+    .mike-avatar-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      background: conic-gradient(from 0deg, var(--mike-cyan), var(--mike-green), var(--mike-pink), var(--cheddar), var(--mike-cyan));
+      animation: spinAura 5s linear infinite;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+    }
+
+    @keyframes spinAura {
+      to { transform: rotate(360deg); }
+    }
+
+    .mike-avatar-wrap img {
+      position: relative;
+      z-index: 1;
+      width: 106px;
+      height: 106px;
       object-fit: cover;
-      border-radius: 24px;
+      border-radius: 25px;
       display: block;
       background: #0f172a;
-      border: 3px solid #101522;
+      border: 3px solid #0d121e;
     }
 
     .hero-tag {
@@ -225,31 +277,37 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 800;
+      font-size: 0.73rem;
+      font-weight: 850;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--cheddar);
-      background: rgba(250, 204, 21, 0.1);
-      border: 1px solid rgba(250, 204, 21, 0.28);
+      background: rgba(250, 204, 21, 0.11);
+      border: 1px solid rgba(250, 204, 21, 0.3);
       padding: 4px 12px;
       border-radius: 999px;
     }
 
     .hero-title {
       margin-top: 8px;
-      font-size: clamp(1.7rem, 4vw, 2.25rem);
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
       font-weight: 900;
       letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #ffffff 30%, #93c5fd 75%, #fde047 100%);
+      background: linear-gradient(90deg, #ffffff, #93c5fd, #fde047, #f472b6, #ffffff);
+      background-size: 250% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      animation: titleShimmer 7s linear infinite;
+    }
+
+    @keyframes titleShimmer {
+      to { background-position: 250% center; }
     }
 
     .hero-desc {
       margin-top: 4px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       max-width: 480px;
     }
 
@@ -267,6 +325,12 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .stat-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .stat-val {
@@ -276,8 +340,8 @@
     }
 
     .stat-lbl {
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 750;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -293,6 +357,8 @@
 
     .btn-discord {
       flex: 1;
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -304,13 +370,29 @@
       text-decoration: none;
       font-weight: 800;
       font-size: 0.94rem;
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.38);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
+    .btn-discord::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      animation: btnSweep 4s infinite;
+    }
+
+    @keyframes btnSweep {
+      0%, 60% { left: -100%; }
+      100% { left: 160%; }
+    }
+
     .btn-discord:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.55);
     }
 
     .btn-pin {
@@ -329,6 +411,7 @@
     .btn-pin:hover {
       border-color: var(--cheddar);
       color: var(--cheddar);
+      transform: translateY(-1px);
     }
 
     /* Pinned Personal Card */
@@ -337,12 +420,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(16, 185, 129, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 185, 129, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 16px;
       padding: 12px 15px;
       margin-bottom: 16px;
       cursor: pointer;
+      animation: fadeSlideUp 0.3s ease both;
     }
 
     .pinned-banner.active { display: flex; }
@@ -350,8 +434,8 @@
     /* Navigation Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 5px;
@@ -363,22 +447,23 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-radius: 11px;
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(29, 78, 216, 0.9));
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
     }
 
     .view-panel { display: none; }
-    .view-panel.active { display: block; }
+    .view-panel.active { display: block; animation: fadeSlideUp 0.28s ease both; }
 
     /* Top 3 Champions Podium */
     .podium-grid {
@@ -407,44 +492,65 @@
       padding: 16px 10px 14px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
       overflow: hidden;
     }
 
-    .podium-card:hover { transform: translateY(-3px); }
+    .podium-card:hover { transform: translateY(-4px); }
 
     .podium-card.p1 {
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.16) 0%, var(--surface-solid) 65%);
-      border-color: rgba(250, 204, 21, 0.5);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.18) 0%, var(--surface-solid) 68%);
+      border-color: rgba(250, 204, 21, 0.55);
       padding-top: 22px;
-      box-shadow: 0 14px 35px rgba(250, 204, 21, 0.14);
+      box-shadow: 0 14px 38px rgba(250, 204, 21, 0.18);
+    }
+
+    .podium-card.p1::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(250, 204, 21, 0.14) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: podiumShine 4.5s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes podiumShine {
+      0%, 55% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
 
     .podium-card.p2 {
-      background: linear-gradient(180deg, rgba(203, 213, 225, 0.11) 0%, var(--surface-solid) 65%);
-      border-color: rgba(203, 213, 225, 0.32);
+      background: linear-gradient(180deg, rgba(203, 213, 225, 0.12) 0%, var(--surface-solid) 68%);
+      border-color: rgba(203, 213, 225, 0.35);
     }
 
     .podium-card.p3 {
-      background: linear-gradient(180deg, rgba(251, 146, 60, 0.11) 0%, var(--surface-solid) 65%);
-      border-color: rgba(251, 146, 60, 0.32);
+      background: linear-gradient(180deg, rgba(251, 146, 60, 0.12) 0%, var(--surface-solid) 68%);
+      border-color: rgba(251, 146, 60, 0.35);
     }
 
     .crown-icon {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       line-height: 1;
       margin-bottom: 6px;
-      display: block;
+      display: inline-block;
+      animation: crownFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
     }
 
     .podium-av-wrap {
       position: relative;
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       margin: 0 auto 8px;
     }
 
-    .p1 .podium-av-wrap { width: 70px; height: 70px; }
+    .p1 .podium-av-wrap { width: 72px; height: 72px; }
 
     .podium-av {
       width: 100%;
@@ -455,7 +561,11 @@
       background: #1e293b;
     }
 
-    .p1 .podium-av { border-color: var(--cheddar); }
+    .p1 .podium-av {
+      border-color: var(--cheddar);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
     .p3 .podium-av { border-color: var(--bronze); }
 
     .podium-rank-tag {
@@ -476,7 +586,7 @@
 
     .podium-name {
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -500,9 +610,7 @@
       margin-bottom: 14px;
     }
 
-    .search-wrap {
-      position: relative;
-    }
+    .search-wrap { position: relative; }
 
     .search-wrap input {
       width: 100%;
@@ -513,10 +621,13 @@
       color: var(--text);
       font-size: 0.94rem;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .search-wrap input:focus { border-color: var(--mike-cyan); }
+    .search-wrap input:focus {
+      border-color: var(--mike-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
 
     .search-svg {
       position: absolute;
@@ -552,12 +663,12 @@
     }
 
     .chip.active {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.16);
       border-color: var(--mike-cyan);
       color: var(--text);
     }
 
-    /* Ranking Cards */
+    /* Ranking Cards with staggered entrance */
     .rank-list {
       display: flex;
       flex-direction: column;
@@ -573,13 +684,19 @@
       border-radius: 16px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      animation: cardSlideIn 0.35s ease both;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .member-card:hover {
       background: var(--surface-hover);
       border-color: var(--border-bright);
-      transform: translateX(2px);
+      transform: translateX(3px);
     }
 
     .rank-num {
@@ -623,10 +740,7 @@
       color: #fff;
     }
 
-    .m-body {
-      flex: 1;
-      min-width: 0;
-    }
+    .m-body { flex: 1; min-width: 0; }
 
     .m-top {
       display: flex;
@@ -670,9 +784,24 @@
     }
 
     .m-bar-fill {
+      position: relative;
       height: 100%;
       border-radius: 999px;
-      transition: width 0.35s ease;
+      overflow: hidden;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .m-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: barPulse 2.4s linear infinite;
+    }
+
+    @keyframes barPulse {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
     }
 
     .m-xp-txt {
@@ -718,6 +847,13 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tier-card:hover {
+      transform: translateX(3px);
+      border-color: var(--border-bright);
     }
 
     .tier-left {
@@ -736,16 +872,8 @@
       color: #080a0f;
     }
 
-    .tier-title {
-      font-weight: 850;
-      font-size: 0.98rem;
-    }
-
-    .tier-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .tier-title { font-weight: 850; font-size: 0.98rem; }
+    .tier-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     .tier-holders {
       font-size: 0.78rem;
@@ -757,7 +885,7 @@
       white-space: nowrap;
     }
 
-    /* XP & Calculator View */
+    /* Compare & Calculator Views */
     .info-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -789,14 +917,14 @@
 
     .calc-field label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
       margin-bottom: 5px;
     }
 
-    .calc-field input {
+    .calc-field input, .calc-field select {
       width: 100%;
       background: var(--bg-2);
       border: 1px solid var(--border);
@@ -804,7 +932,7 @@
       padding: 11px 12px;
       color: var(--text);
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.95rem;
       outline: none;
     }
 
@@ -814,16 +942,16 @@
       border-radius: 14px;
       padding: 14px;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* Member Collector Card Modal */
+    /* Modals (Holographic Member Card + Pin Picker) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 6, 10, 0.8);
-      backdrop-filter: blur(10px);
+      background: rgba(4, 6, 10, 0.82);
+      backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -834,19 +962,32 @@
 
     .collector-card {
       width: 100%;
-      max-width: 400px;
-      background: linear-gradient(160deg, #151c2e 0%, #0c101a 100%);
+      max-width: 410px;
+      background: linear-gradient(155deg, #161f33 0%, #0b0f19 100%);
       border: 1.5px solid rgba(56, 189, 248, 0.45);
       border-radius: 24px;
       padding: 22px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
       position: relative;
-      animation: popIn 0.18s ease;
+      overflow: hidden;
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.15s ease;
     }
 
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), transparent 60%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .collector-card:hover .holo-glare { opacity: 1; }
+
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-close {
@@ -859,8 +1000,55 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 1.1rem;
+      font-size: 1rem;
       cursor: pointer;
+      z-index: 2;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .mini-stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-stat-val {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .pin-pick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pin-pick-item:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--mike-cyan);
     }
 
     .empty-state {
@@ -895,6 +1083,8 @@
   </style>
 </head>
 <body>
+  <div class="particles" id="particles"></div>
+
   <nav class="navbar">
     <div class="nav-inner">
       <div class="nav-brand">
@@ -902,9 +1092,7 @@
         <span>Mike's Fanclub</span>
         <span class="live-pill"><span class="live-dot"></span>Live</span>
       </div>
-      <div class="nav-actions">
-        <button class="icon-btn" id="refreshBtn" type="button">↻ Sync</button>
-      </div>
+      <button class="icon-btn" id="refreshBtn" type="button">↻ Sync (30s)</button>
     </div>
   </nav>
 
@@ -915,7 +1103,7 @@
         <img src="banner.jpg" alt="Mike's Fanclub Banner" onerror="this.style.display='none'" />
       </div>
       <div class="hero-body">
-        <div class="mike-avatar-ring">
+        <div class="mike-avatar-wrap">
           <img src="pfp.jpg" alt="Mike Icon" onerror="this.style.display='none'" />
         </div>
         <div class="hero-tag">🧀 Official Ratbellion Hall of Fame</div>
@@ -924,15 +1112,15 @@
 
         <div class="stats-strip">
           <div class="stat-pill">
-            <div class="stat-val" id="statMembers">—</div>
+            <div class="stat-val" id="statMembers">0</div>
             <div class="stat-lbl">Ranked Rats</div>
           </div>
           <div class="stat-pill">
-            <div class="stat-val" id="statTopLvl">—</div>
+            <div class="stat-val" id="statTopLvl">Lvl 0</div>
             <div class="stat-lbl">Highest Level</div>
           </div>
           <div class="stat-pill">
-            <div class="stat-val" id="statTotalLvl">—</div>
+            <div class="stat-val" id="statTotalLvl">0</div>
             <div class="stat-lbl">Total Levels</div>
           </div>
         </div>
@@ -951,9 +1139,10 @@
 
     <!-- Mode Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="rankings" type="button">🏆 Leaderboard</button>
-      <button class="tab-btn" data-tab="milestones" type="button">🎖️ 15 Role Tiers</button>
-      <button class="tab-btn" data-tab="calculator" type="button">⚡ XP & Rules</button>
+      <button class="tab-btn active" data-tab="rankings" type="button">🏆 Board</button>
+      <button class="tab-btn" data-tab="milestones" type="button">🎖️ Roles</button>
+      <button class="tab-btn" data-tab="compare" type="button">⚔️ Compare</button>
+      <button class="tab-btn" data-tab="calculator" type="button">⚡ XP Calc</button>
     </div>
 
     <!-- TAB 1: LEADERBOARD -->
@@ -989,7 +1178,26 @@
       <div class="roadmap" id="roadmapList"></div>
     </section>
 
-    <!-- TAB 3: XP & CALCULATOR -->
+    <!-- TAB 3: HEAD-TO-HEAD COMPARE -->
+    <section class="view-panel" id="tab-compare">
+      <div class="info-box">
+        <h3>⚔️ Head-to-Head Member Duel</h3>
+        <p>Select two members to compare their rank, career XP, and level gap.</p>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="cmpA">Contender 1</label>
+            <select id="cmpA"></select>
+          </div>
+          <div class="calc-field">
+            <label for="cmpB">Contender 2</label>
+            <select id="cmpB"></select>
+          </div>
+        </div>
+        <div class="calc-result" id="cmpOutput">Need at least 1 ranked member to compare.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: XP & CALCULATOR -->
     <section class="view-panel" id="tab-calculator">
       <div class="info-box">
         <h3>🧀 How Richard Rat XP Works</h3>
@@ -1017,9 +1225,24 @@
     <footer>Mike's Fanclub • Live Synced with Richard Rat</footer>
   </main>
 
-  <!-- Collector Rank Card Modal -->
+  <!-- Holographic Collector Rank Card Modal -->
   <div class="modal-backdrop" id="memberModal">
-    <div class="collector-card" id="modalContent"></div>
+    <div class="collector-card" id="modalCard">
+      <div class="holo-glare" id="holoGlare"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Custom Pin My Rank Picker Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="collector-card">
+      <button class="modal-close" type="button" onclick="closePinModal()">✕</button>
+      <h3 style="font-size:1.15rem;font-weight:900;margin-bottom:4px;">📌 Pin Your Live Rank</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Tap your name below to keep your live rank pinned at the top of the page.</p>
+      <input id="pinSearchInput" type="search" placeholder="Filter by username..."
+        style="width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:#fff;outline:none;" />
+      <div id="pinPickList" style="max-height:240px;overflow-y:auto;margin-top:6px;"></div>
+    </div>
   </div>
 
   <script>
@@ -1048,11 +1271,51 @@
     let allMembers = [];
     let visibleCount = PAGE_SIZE;
     let activeFilter = "all";
+    let countdown = 30;
+
+    // Spawn ambient floating particles
+    (function initParticles() {
+      const box = document.getElementById("particles");
+      const colors = ["#38bdf8", "#facc15", "#10b981", "#f472b6"];
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement("span");
+        dot.className = "particle";
+        const size = 3 + (i % 4) * 1.5;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(i * 19) % 100}%`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        dot.style.animationDuration = `${11 + (i % 7) * 2.2}s`;
+        dot.style.animationDelay = `${-(i * 1.3)}s`;
+        box.appendChild(dot);
+      }
+    })();
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
       }[c]));
+    }
+
+    function totalCareerXp(lvl, xp) {
+      const L = Math.max(0, Number(lvl) || 0);
+      const X = Math.max(0, Number(xp) || 0);
+      return 50 * L * (L + 1) + X;
+    }
+
+    function animateCounter(el, target, prefix = "") {
+      const start = 0;
+      const duration = 650;
+      const startTime = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(start + (target - start) * eased);
+        el.textContent = `${prefix}${val.toLocaleString()}`;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     }
 
     function getTier(lvl) {
@@ -1067,6 +1330,20 @@
       return ROLE_TIERS.find(t => t.level > lvl) || null;
     }
 
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    }
+
+    function filterByLevel(lvl) {
+      activeFilter = String(lvl);
+      visibleCount = PAGE_SIZE;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === activeFilter));
+      switchTab("rankings");
+      renderPodium();
+      renderList();
+    }
+
     function renderPodium() {
       const container = document.getElementById("podiumContainer");
       const query = document.getElementById("searchInput").value.trim();
@@ -1077,7 +1354,6 @@
 
       const top = allMembers.slice(0, 3);
       const gridClass = top.length === 1 ? "podium-grid single" : top.length === 2 ? "podium-grid double" : "podium-grid";
-      // Classic podium order when 3 exist: #2 left, #1 center, #3 right
       const ordered = top.length === 3 ? [top[1], top[0], top[2]] : top;
 
       container.innerHTML = `<div class="${gridClass}">${ordered.map(m => {
@@ -1127,7 +1403,7 @@
       }
 
       const slice = filtered.slice(0, visibleCount);
-      listEl.innerHTML = slice.map(m => {
+      listEl.innerHTML = slice.map((m, idx) => {
         const lvl = Number(m.level) || 0;
         const xp = Number(m.xp) || 0;
         const needed = (lvl + 1) * 100;
@@ -1136,6 +1412,7 @@
         const accent = tier ? tier.color : "#38bdf8";
         const topCls = m.rank <= 3 ? `top${m.rank}` : "";
         const initial = esc((m.username || "?")[0].toUpperCase());
+        const delay = Math.min(idx * 35, 350);
 
         const avHtml = m.avatar_url
           ? `<img class="m-avatar" src="${esc(m.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'m-fallback\\'>${initial}</div>'" />`
@@ -1146,7 +1423,7 @@
           : "";
 
         return `
-          <article class="member-card" onclick="openMemberModal('${esc(m.user_id)}')">
+          <article class="member-card" style="animation-delay:${delay}ms" onclick="openMemberModal('${esc(m.user_id)}')">
             <div class="rank-num ${topCls}">#${m.rank}</div>
             ${avHtml}
             <div class="m-body">
@@ -1182,7 +1459,7 @@
       el.innerHTML = ROLE_TIERS.map(t => {
         const count = allMembers.filter(m => Number(m.level) >= t.level).length;
         return `
-          <div class="tier-card">
+          <div class="tier-card" onclick="filterByLevel(${t.level})">
             <div class="tier-left">
               <div class="tier-lvl-badge" style="background:${t.color};">LVL ${t.level}</div>
               <div>
@@ -1190,10 +1467,44 @@
                 <div class="tier-sub">${esc(t.note)}</div>
               </div>
             </div>
-            <div class="tier-holders">${count} unlocked</div>
+            <div class="tier-holders">${count} unlocked →</div>
           </div>
         `;
       }).join("");
+    }
+
+    function populateCompare() {
+      const selA = document.getElementById("cmpA");
+      const selB = document.getElementById("cmpB");
+      if (allMembers.length === 0) return;
+      const options = allMembers.map(m => `<option value="${esc(m.user_id)}">#${m.rank} ${esc(m.username)} (Lvl ${m.level})</option>`).join("");
+      selA.innerHTML = options;
+      selB.innerHTML = options;
+      if (allMembers.length > 1) selB.selectedIndex = 1;
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const out = document.getElementById("cmpOutput");
+      if (allMembers.length === 0) return;
+      const a = allMembers.find(m => String(m.user_id) === document.getElementById("cmpA").value) || allMembers[0];
+      const b = allMembers.find(m => String(m.user_id) === document.getElementById("cmpB").value) || allMembers[0];
+      const xpA = totalCareerXp(a.level, a.xp);
+      const xpB = totalCareerXp(b.level, b.xp);
+      const diff = Math.abs(xpA - xpB);
+      const leader = xpA >= xpB ? a.username : b.username;
+
+      out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div><strong>${esc(a.username)}</strong><br/><span style="color:var(--mike-cyan);font-weight:800;">Lvl ${a.level} • ${xpA.toLocaleString()} Total XP</span></div>
+          <div style="text-align:right;"><strong>${esc(b.username)}</strong><br/><span style="color:var(--cheddar);font-weight:800;">Lvl ${b.level} • ${xpB.toLocaleString()} Total XP</span></div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:8px;font-size:0.86rem;color:var(--muted);">
+          ${a.user_id === b.user_id
+            ? `Select two different members above to compare their grind!`
+            : `<strong style="color:#fff;">${esc(leader)}</strong> leads by <strong style="color:var(--cheddar);">${diff.toLocaleString()} XP</strong> (~${Math.ceil(diff / 20).toLocaleString()} active chat mins).`}
+        </div>
+      `;
     }
 
     function openMemberModal(userId) {
@@ -1204,6 +1515,8 @@
       const xp = Number(m.xp) || 0;
       const needed = (lvl + 1) * 100;
       const pct = Math.min(100, Math.max(0, Math.round((xp / needed) * 100)));
+      const careerXp = totalCareerXp(lvl, xp);
+      const estMsgs = Math.max(1, Math.round(careerXp / 20));
       const tier = getTier(lvl);
       const next = getNextTier(lvl);
       const accent = tier ? tier.color : "#38bdf8";
@@ -1213,13 +1526,24 @@
         <button class="modal-close" type="button" onclick="closeModal()">✕</button>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
           <img src="${esc(m.avatar_url || 'pfp.jpg')}" alt="" onerror="this.src='pfp.jpg'"
-            style="width:68px;height:68px;border-radius:18px;object-fit:cover;border:2px solid ${accent};" />
+            style="width:68px;height:68px;border-radius:18px;object-fit:cover;border:2px solid ${accent};box-shadow:0 0 18px ${accent}55;" />
           <div style="min-width:0;">
-            <div style="font-size:0.76rem;font-weight:800;color:var(--cheddar);">RANK #${m.rank} OF ${allMembers.length}</div>
+            <div style="font-size:0.75rem;font-weight:850;color:var(--cheddar);">RANK #${m.rank} OF ${allMembers.length}</div>
             <div style="font-size:1.25rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</div>
             <div style="font-size:0.82rem;font-weight:750;color:${accent};margin-top:2px;">
               ${tier ? `@${esc(tier.name)}` : "Unranked Newcomer"}
             </div>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-lbl">Total Career XP</div>
+            <div class="mini-stat-val">${careerXp.toLocaleString()} XP</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-lbl">Est. Scored Msgs</div>
+            <div class="mini-stat-val">~${estMsgs.toLocaleString()}</div>
           </div>
         </div>
 
@@ -1254,7 +1578,35 @@
     }
 
     function closeModal() {
+      const card = document.getElementById("modalCard");
+      card.style.transform = "";
       document.getElementById("memberModal").classList.remove("open");
+    }
+
+    function openPinModal() {
+      document.getElementById("pinSearchInput").value = "";
+      renderPinList();
+      document.getElementById("pinModal").classList.add("open");
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function renderPinList() {
+      const q = document.getElementById("pinSearchInput").value.trim().toLowerCase();
+      const box = document.getElementById("pinPickList");
+      const matches = allMembers.filter(m => !q || m.username.toLowerCase().includes(q)).slice(0, 20);
+      if (matches.length === 0) {
+        box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.85rem;">No ranked members found yet.</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(m => `
+        <div class="pin-pick-item" onclick="pinUsername('${esc(m.username)}');closePinModal();">
+          <div><strong>#${m.rank}</strong> ${esc(m.username)}</div>
+          <span style="color:var(--mike-cyan);font-weight:800;font-size:0.82rem;">Lvl ${m.level}</span>
+        </div>
+      `).join("");
     }
 
     function copyShare(url, btn) {
@@ -1276,22 +1628,20 @@
         banner.classList.remove("active");
         return;
       }
-
       const m = allMembers.find(x => x.username.toLowerCase() === saved.toLowerCase());
       if (!m) {
         banner.classList.remove("active");
         return;
       }
-
       banner.classList.add("active");
       banner.onclick = () => openMemberModal(m.user_id);
       banner.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="font-weight:900;color:var(--cheddar);">#${m.rank}</span>
+          <span style="font-weight:900;color:var(--cheddar);">📌 #${m.rank}</span>
           <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong>
           <span style="font-size:0.8rem;color:var(--mike-cyan);font-weight:800;">Level ${m.level}</span>
         </div>
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:700;">Tap to view →</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:700;">View Card →</span>
       `;
     }
 
@@ -1299,9 +1649,7 @@
       const from = Math.max(0, Number(document.getElementById("calcFrom").value) || 0);
       const to = Math.max(from + 1, Number(document.getElementById("calcTo").value) || from + 1);
       let totalXp = 0;
-      for (let l = from; l < to; l++) {
-        totalXp += (l + 1) * 100;
-      }
+      for (let l = from; l < to; l++) totalXp += (l + 1) * 100;
       const avgMins = Math.ceil(totalXp / 20);
       const hours = (avgMins / 60).toFixed(1);
       document.getElementById("calcOutput").innerHTML = `
@@ -1311,10 +1659,12 @@
       `;
     }
 
-    async function fetchLeaderboard() {
+    async function fetchLeaderboard(silent = false) {
       const btn = document.getElementById("refreshBtn");
-      btn.textContent = "↻ ...";
-      btn.disabled = true;
+      if (!silent) {
+        btn.textContent = "↻ Syncing...";
+        btn.disabled = true;
+      }
 
       try {
         const res = await fetch(
@@ -1325,52 +1675,59 @@
         const rows = await res.json();
 
         allMembers = rows.map((r, i) => ({ ...r, rank: i + 1 }));
-        const highest = allMembers.length ? allMembers[0].level : 0;
+        const highest = allMembers.length ? Number(allMembers[0].level) || 0 : 0;
         const totalLvls = allMembers.reduce((sum, r) => sum + (Number(r.level) || 0), 0);
 
-        document.getElementById("statMembers").textContent = allMembers.length.toLocaleString();
-        document.getElementById("statTopLvl").textContent = `Lvl ${highest}`;
-        document.getElementById("statTotalLvl").textContent = totalLvls.toLocaleString();
+        animateCounter(document.getElementById("statMembers"), allMembers.length);
+        animateCounter(document.getElementById("statTopLvl"), highest, "Lvl ");
+        animateCounter(document.getElementById("statTotalLvl"), totalLvls);
 
         renderPodium();
         renderList();
         renderMilestones();
+        populateCompare();
         renderPinnedBanner();
 
-        // Auto-open member card if ?user= is in the URL
         const targetUser = new URLSearchParams(location.search).get("user");
-        if (targetUser) {
+        if (targetUser && !silent) {
           const match = allMembers.find(m => m.username.toLowerCase() === targetUser.toLowerCase());
           if (match) openMemberModal(match.user_id);
         }
       } catch (e) {
-        document.getElementById("rankList").innerHTML =
-          `<div class="empty-state">Couldn't sync right now (${esc(e.message)}). Tap <strong>↻ Sync</strong> above.</div>`;
+        if (!silent) {
+          document.getElementById("rankList").innerHTML =
+            `<div class="empty-state">Couldn't sync right now (${esc(e.message)}). Tap <strong>↻ Sync</strong> above.</div>`;
+        }
       } finally {
-        btn.textContent = "↻ Sync";
+        countdown = 30;
         btn.disabled = false;
+        btn.textContent = `↻ Sync (${countdown}s)`;
       }
     }
 
+    // 3D tilt effect on holographic collector card
+    const modalCard = document.getElementById("modalCard");
+    const holoGlare = document.getElementById("holoGlare");
+    modalCard.addEventListener("pointermove", e => {
+      const rect = modalCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotY = (x - 0.5) * 14;
+      const rotX = (0.5 - y) * 14;
+      modalCard.style.transform = `perspective(700px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+      holoGlare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(56, 189, 248, 0.22), transparent 60%)`;
+    });
+    modalCard.addEventListener("pointerleave", () => {
+      modalCard.style.transform = "";
+    });
+
     // Event Listeners
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     document.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeFilter = chip.dataset.filter;
-        visibleCount = PAGE_SIZE;
-        renderPodium();
-        renderList();
-      });
+      chip.addEventListener("click", () => filterByLevel(chip.dataset.filter));
     });
 
     document.getElementById("searchInput").addEventListener("input", () => {
@@ -1384,25 +1741,34 @@
       renderList();
     });
 
-    document.getElementById("pinMeBtn").addEventListener("click", () => {
-      const current = localStorage.getItem("mf_pinned_user") || "";
-      const name = prompt("Enter your exact Discord username to pin your rank card:", current);
-      if (name && name.trim()) {
-        localStorage.setItem("mf_pinned_user", name.trim());
-        renderPinnedBanner();
-      }
-    });
+    document.getElementById("pinMeBtn").addEventListener("click", openPinModal);
+    document.getElementById("pinSearchInput").addEventListener("input", renderPinList);
 
     document.getElementById("memberModal").addEventListener("click", e => {
       if (e.target.id === "memberModal") closeModal();
     });
+    document.getElementById("pinModal").addEventListener("click", e => {
+      if (e.target.id === "pinModal") closePinModal();
+    });
 
+    document.getElementById("cmpA").addEventListener("change", renderCompare);
+    document.getElementById("cmpB").addEventListener("change", renderCompare);
     document.getElementById("calcFrom").addEventListener("input", updateCalculator);
     document.getElementById("calcTo").addEventListener("input", updateCalculator);
-    document.getElementById("refreshBtn").addEventListener("click", fetchLeaderboard);
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchLeaderboard(false));
+
+    // Auto-refresh timer every 30s
+    setInterval(() => {
+      countdown--;
+      if (countdown <= 0) {
+        fetchLeaderboard(true);
+      } else {
+        document.getElementById("refreshBtn").textContent = `↻ Sync (${countdown}s)`;
+      }
+    }, 1000);
 
     updateCalculator();
-    fetchLeaderboard();
+    fetchLeaderboard(false);
   </script>
 </body>
 </html>
