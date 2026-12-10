@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mike's Fanclub • Official Hall of Fame</title>
+  <title>Mike's Fanclub • The Cheese Hall of Fame</title>
   <link rel="icon" href="pfp.jpg" type="image/jpeg" />
   <style>
     :root {
-      --bg: #06080d;
-      --bg-2: #0c101a;
-      --surface: rgba(15, 20, 32, 0.82);
-      --surface-solid: #101624;
-      --surface-hover: #172034;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-bright: rgba(56, 189, 248, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --mike-blue: #2563eb;
-      --mike-cyan: #38bdf8;
-      --mike-green: #10b981;
+      --bg: #110d09;
+      --bg-2: #1a140e;
+      --surface: rgba(31, 24, 17, 0.88);
+      --surface-solid: #201811;
+      --surface-hover: #2b2016;
+      --border: rgba(255, 198, 73, 0.16);
+      --border-bright: rgba(255, 198, 73, 0.55);
+      --text: #fff8eb;
+      --muted: #bfa98e;
+      --cheddar: #ffb703;
+      --cheddar-light: #ffe066;
+      --cheddar-deep: #fb8500;
+      --mike-blue: #3b82f6;
       --mike-pink: #f472b6;
-      --cheddar: #facc15;
-      --silver: #cbd5e1;
-      --bronze: #fb923c;
-      --radius: 18px;
+      --mike-green: #34d399;
+      --silver: #e2e8f0;
+      --bronze: #f59e0b;
+      --radius: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,36 +33,47 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(37, 99, 235, 0.28), transparent),
-        radial-gradient(ellipse 60% 42% at 88% 8%, rgba(244, 114, 182, 0.16), transparent),
-        radial-gradient(ellipse 65% 45% at 50% 100%, rgba(250, 204, 21, 0.10), transparent);
+        radial-gradient(ellipse 80% 45% at 20% 0%, rgba(255, 183, 3, 0.16), transparent),
+        radial-gradient(ellipse 55% 40% at 88% 12%, rgba(244, 114, 182, 0.11), transparent),
+        radial-gradient(ellipse 65% 45% at 50% 100%, rgba(59, 130, 246, 0.12), transparent);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
       padding-bottom: 68px;
     }
 
-    /* Animated cyber-grid background */
+    /* Subtle Swiss-cheese polka-hole texture */
     body::before {
       content: "";
       position: fixed;
-      inset: -36px;
+      inset: 0;
       background-image:
-        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-      animation: gridDrift 18s linear infinite;
+        radial-gradient(circle at 22px 22px, rgba(255, 183, 3, 0.045) 4px, transparent 4.5px),
+        radial-gradient(circle at 64px 54px, rgba(255, 183, 3, 0.03) 7px, transparent 7.5px);
+      background-size: 92px 92px;
       pointer-events: none;
       z-index: 0;
     }
 
-    @keyframes gridDrift {
-      from { transform: translate(0, 0); }
-      to { transform: translate(36px, 36px); }
+    /* Inline custom Discord emoji styling */
+    .dc-emoji {
+      width: 1.25em;
+      height: 1.25em;
+      object-fit: contain;
+      vertical-align: -0.22em;
+      display: inline-block;
+      flex-shrink: 0;
     }
 
-    /* Floating ambient particles */
-    .particles {
+    .dc-emoji-lg {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* Floating Cheese Wedges */
+    .cheese-sky {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -69,34 +81,43 @@
       z-index: 0;
     }
 
-    .particle {
+    .cheese-float {
       position: absolute;
-      bottom: -24px;
-      border-radius: 50%;
+      bottom: -48px;
       opacity: 0;
-      animation: floatUp linear infinite;
+      filter: drop-shadow(0 4px 10px rgba(255, 183, 3, 0.28));
+      animation: cheeseRise linear infinite;
     }
 
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.7); opacity: 0; }
-      15% { opacity: 0.65; }
+    @keyframes cheeseRise {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.55; }
       85% { opacity: 0.4; }
-      100% { transform: translateY(-108vh) scale(1.2); opacity: 0; }
+      100% { transform: translateY(-112vh) rotate(220deg) scale(1.1); opacity: 0; }
     }
 
-    /* Sticky Top Navigation */
+    /* Burst cheese particles when tapping Mike PFP */
+    .cheese-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      font-size: 1.4rem;
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease;
+    }
+
+    /* Sticky Top Navbar */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(6, 8, 13, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(17, 13, 9, 0.85);
       border-bottom: 1px solid var(--border);
     }
 
     .nav-inner {
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 11px 16px;
       display: flex;
@@ -111,29 +132,28 @@
       gap: 10px;
       font-weight: 850;
       font-size: 0.98rem;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
 
-    .nav-brand img {
+    .nav-brand img.brand-pfp {
       width: 32px;
       height: 32px;
       border-radius: 10px;
       object-fit: cover;
-      border: 1.5px solid var(--mike-cyan);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+      border: 2px solid var(--cheddar);
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 850;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--mike-green);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--cheddar-light);
+      background: rgba(255, 183, 3, 0.14);
+      border: 1px solid rgba(255, 183, 3, 0.38);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -153,13 +173,13 @@
     }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
+      background: rgba(255, 183, 3, 0.1);
+      color: var(--cheddar-light);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 11px;
+      border-radius: 11px;
+      padding: 7px 12px;
       font-size: 0.78rem;
-      font-weight: 750;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -168,26 +188,26 @@
     }
 
     .icon-btn:hover {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(255, 183, 3, 0.2);
       border-color: var(--border-bright);
     }
 
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 18px 16px 0;
     }
 
-    /* Hero Showcase */
+    /* Hero Card with Melted Cheese Drip */
     .hero-card {
       position: relative;
-      border-radius: 24px;
+      border-radius: 26px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55);
       margin-bottom: 16px;
       animation: fadeSlideUp 0.45s ease both;
     }
@@ -199,8 +219,8 @@
 
     .hero-banner {
       position: relative;
-      height: 190px;
-      background: linear-gradient(125deg, #1d4ed8 0%, #0f172a 55%, #831843 100%);
+      height: 192px;
+      background: linear-gradient(125deg, #422c12 0%, #24190d 55%, #4b2335 100%);
       overflow: hidden;
     }
 
@@ -209,10 +229,10 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      animation: bannerZoom 16s ease-in-out infinite alternate;
+      animation: bannerDrift 16s ease-in-out infinite alternate;
     }
 
-    @keyframes bannerZoom {
+    @keyframes bannerDrift {
       from { transform: scale(1); }
       to { transform: scale(1.06); }
     }
@@ -221,7 +241,17 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, #0d121e 5%, rgba(13, 18, 30, 0.3) 55%, transparent 100%);
+      background: linear-gradient(to top, #1f1710 6%, rgba(31, 23, 16, 0.25) 55%, transparent 100%);
+    }
+
+    /* Melted Cheddar Drip Strip */
+    .cheese-drip {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 22px;
+      margin-top: -2px;
+      z-index: 1;
     }
 
     .hero-body {
@@ -233,27 +263,31 @@
       text-align: center;
     }
 
-    /* Animated Spinning Aura Ring around Mike PFP */
+    /* Warm Cheddar + Mike Jacket Ring (Tap for Cheese Burst!) */
     .mike-avatar-wrap {
       position: relative;
-      margin-top: -58px;
-      width: 116px;
-      height: 116px;
+      margin-top: -74px;
+      width: 118px;
+      height: 118px;
       border-radius: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 2;
+      z-index: 3;
+      cursor: pointer;
+      transition: transform 0.16s ease;
     }
+
+    .mike-avatar-wrap:active { transform: scale(0.92); }
 
     .mike-avatar-wrap::before {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: 30px;
-      background: conic-gradient(from 0deg, var(--mike-cyan), var(--mike-green), var(--mike-pink), var(--cheddar), var(--mike-cyan));
-      animation: spinAura 5s linear infinite;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+      background: conic-gradient(from 0deg, var(--cheddar), var(--cheddar-deep), var(--mike-pink), var(--mike-blue), var(--cheddar));
+      animation: spinAura 8s linear infinite;
+      box-shadow: 0 0 24px rgba(255, 183, 3, 0.4);
     }
 
     @keyframes spinAura {
@@ -263,45 +297,60 @@
     .mike-avatar-wrap img {
       position: relative;
       z-index: 1;
-      width: 106px;
-      height: 106px;
+      width: 108px;
+      height: 108px;
       object-fit: cover;
       border-radius: 25px;
       display: block;
-      background: #0f172a;
-      border: 3px solid #0d121e;
+      background: #201811;
+      border: 3px solid #1f1710;
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: -8px;
+      z-index: 4;
+      background: var(--cheddar);
+      color: #1c1205;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
     }
 
     .hero-tag {
-      margin-top: 12px;
+      margin-top: 16px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.73rem;
+      gap: 7px;
+      font-size: 0.75rem;
       font-weight: 850;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: var(--cheddar);
-      background: rgba(250, 204, 21, 0.11);
-      border: 1px solid rgba(250, 204, 21, 0.3);
-      padding: 4px 12px;
+      color: var(--cheddar-light);
+      background: rgba(255, 183, 3, 0.12);
+      border: 1px solid rgba(255, 183, 3, 0.35);
+      padding: 5px 13px;
       border-radius: 999px;
     }
 
     .hero-title {
       margin-top: 8px;
-      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-size: clamp(1.8rem, 4.5vw, 2.35rem);
       font-weight: 900;
-      letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #ffffff, #93c5fd, #fde047, #f472b6, #ffffff);
-      background-size: 250% auto;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #fff8eb, #ffe066, #ffb703, #f472b6, #fff8eb);
+      background-size: 240% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       animation: titleShimmer 7s linear infinite;
     }
 
     @keyframes titleShimmer {
-      to { background-position: 250% center; }
+      to { background-position: 240% center; }
     }
 
     .hero-desc {
@@ -321,27 +370,27 @@
     }
 
     .stat-pill {
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 183, 3, 0.05);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 10px 8px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
     .stat-pill:hover {
       transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.35);
+      border-color: var(--border-bright);
     }
 
     .stat-val {
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 900;
-      color: var(--text);
+      color: var(--cheddar-light);
     }
 
     .stat-lbl {
-      font-size: 0.7rem;
-      font-weight: 750;
+      font-size: 0.69rem;
+      font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -355,6 +404,7 @@
       margin-top: 16px;
     }
 
+    /* Mike's Blue Jacket Primary Button */
     .btn-discord {
       flex: 1;
       position: relative;
@@ -362,15 +412,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       padding: 13px 18px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep));
+      color: #1c1205;
       text-decoration: none;
-      font-weight: 800;
-      font-size: 0.94rem;
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.38);
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 24px rgba(251, 133, 0, 0.35);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -381,7 +431,7 @@
       left: -100%;
       width: 60%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
       animation: btnSweep 4s infinite;
     }
 
@@ -392,16 +442,16 @@
 
     .btn-discord:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.55);
+      box-shadow: 0 14px 28px rgba(251, 133, 0, 0.5);
     }
 
     .btn-pin {
       padding: 13px 15px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 750;
+      border-radius: 15px;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #dbeafe;
+      font-weight: 800;
       font-size: 0.88rem;
       cursor: pointer;
       white-space: nowrap;
@@ -409,8 +459,7 @@
     }
 
     .btn-pin:hover {
-      border-color: var(--cheddar);
-      color: var(--cheddar);
+      background: rgba(59, 130, 246, 0.25);
       transform: translateY(-1px);
     }
 
@@ -420,8 +469,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 185, 129, 0.15));
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(255, 183, 3, 0.18), rgba(251, 133, 0, 0.12));
+      border: 1px solid var(--border-bright);
       border-radius: 16px;
       padding: 12px 15px;
       margin-bottom: 16px;
@@ -439,7 +488,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 5px;
-      border-radius: 15px;
+      border-radius: 16px;
       margin-bottom: 18px;
     }
 
@@ -447,19 +496,23 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px 6px;
-      border-radius: 11px;
+      padding: 10px 5px;
+      border-radius: 12px;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       transition: all 0.16s ease;
       white-space: nowrap;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep));
+      color: #1c1205;
+      box-shadow: 0 4px 14px rgba(255, 183, 3, 0.32);
     }
 
     .view-panel { display: none; }
@@ -474,21 +527,14 @@
       margin-bottom: 18px;
     }
 
-    .podium-grid.single {
-      grid-template-columns: minmax(0, 340px);
-      justify-content: center;
-    }
-
-    .podium-grid.double {
-      grid-template-columns: repeat(2, minmax(0, 260px));
-      justify-content: center;
-    }
+    .podium-grid.single { grid-template-columns: minmax(0, 340px); justify-content: center; }
+    .podium-grid.double { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
 
     .podium-card {
       position: relative;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
       padding: 16px 10px 14px;
       text-align: center;
       cursor: pointer;
@@ -499,19 +545,19 @@
     .podium-card:hover { transform: translateY(-4px); }
 
     .podium-card.p1 {
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.18) 0%, var(--surface-solid) 68%);
-      border-color: rgba(250, 204, 21, 0.55);
-      padding-top: 22px;
-      box-shadow: 0 14px 38px rgba(250, 204, 21, 0.18);
+      background: linear-gradient(180deg, rgba(255, 183, 3, 0.22) 0%, var(--surface-solid) 70%);
+      border-color: rgba(255, 183, 3, 0.65);
+      padding-top: 20px;
+      box-shadow: 0 14px 36px rgba(255, 183, 3, 0.18);
     }
 
     .podium-card.p1::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 30%, rgba(250, 204, 21, 0.14) 50%, transparent 70%);
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 224, 102, 0.16) 50%, transparent 70%);
       transform: translateX(-100%);
-      animation: podiumShine 4.5s infinite;
+      animation: podiumShine 4.2s infinite;
       pointer-events: none;
     }
 
@@ -521,26 +567,27 @@
     }
 
     .podium-card.p2 {
-      background: linear-gradient(180deg, rgba(203, 213, 225, 0.12) 0%, var(--surface-solid) 68%);
-      border-color: rgba(203, 213, 225, 0.35);
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.12) 0%, var(--surface-solid) 70%);
+      border-color: rgba(226, 232, 240, 0.35);
     }
 
     .podium-card.p3 {
-      background: linear-gradient(180deg, rgba(251, 146, 60, 0.12) 0%, var(--surface-solid) 68%);
-      border-color: rgba(251, 146, 60, 0.35);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, var(--surface-solid) 70%);
+      border-color: rgba(245, 158, 11, 0.38);
     }
 
-    .crown-icon {
-      font-size: 1.35rem;
-      line-height: 1;
+    .crown-wrap {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 6px;
-      display: inline-block;
       animation: crownFloat 2.4s ease-in-out infinite;
     }
 
     @keyframes crownFloat {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-5px) rotate(3deg); }
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
     }
 
     .podium-av-wrap {
@@ -558,12 +605,12 @@
       border-radius: 50%;
       object-fit: cover;
       border: 2.5px solid var(--silver);
-      background: #1e293b;
+      background: #2b2016;
     }
 
     .p1 .podium-av {
       border-color: var(--cheddar);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      box-shadow: 0 0 18px rgba(255, 183, 3, 0.45);
     }
 
     .p3 .podium-av { border-color: var(--bronze); }
@@ -578,14 +625,14 @@
       padding: 2px 8px;
       border-radius: 999px;
       background: var(--silver);
-      color: #090a0f;
+      color: #1c1205;
     }
 
     .p1 .podium-rank-tag { background: var(--cheddar); }
     .p3 .podium-rank-tag { background: var(--bronze); }
 
     .podium-name {
-      font-weight: 800;
+      font-weight: 850;
       font-size: 0.92rem;
       white-space: nowrap;
       overflow: hidden;
@@ -594,13 +641,14 @@
     }
 
     .podium-lvl {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--mike-cyan);
+      font-size: 0.79rem;
+      font-weight: 850;
+      color: var(--cheddar-light);
       margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-
-    .p1 .podium-lvl { color: var(--cheddar); }
 
     /* Search & Filter Controls */
     .filter-bar {
@@ -615,8 +663,8 @@
     .search-wrap input {
       width: 100%;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
       padding: 13px 16px 13px 42px;
       color: var(--text);
       font-size: 0.94rem;
@@ -625,8 +673,8 @@
     }
 
     .search-wrap input:focus {
-      border-color: var(--mike-cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      border-color: var(--cheddar);
+      box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.16);
     }
 
     .search-svg {
@@ -656,19 +704,22 @@
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 750;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: all 0.15s ease;
     }
 
     .chip.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--mike-cyan);
-      color: var(--text);
+      background: rgba(255, 183, 3, 0.18);
+      border-color: var(--cheddar);
+      color: var(--cheddar-light);
     }
 
-    /* Ranking Cards with staggered entrance */
+    /* Ranking Cards */
     .rank-list {
       display: flex;
       flex-direction: column;
@@ -681,7 +732,7 @@
       gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px 14px;
       cursor: pointer;
       animation: cardSlideIn 0.35s ease both;
@@ -702,41 +753,41 @@
     .rank-num {
       min-width: 36px;
       height: 32px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
+      border-radius: 11px;
+      background: rgba(255, 183, 3, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 850;
+      font-weight: 900;
       font-size: 0.84rem;
       color: var(--muted);
       flex-shrink: 0;
     }
 
-    .rank-num.top1 { background: rgba(250, 204, 21, 0.18); color: var(--cheddar); }
-    .rank-num.top2 { background: rgba(203, 213, 225, 0.18); color: var(--silver); }
-    .rank-num.top3 { background: rgba(251, 146, 60, 0.18); color: var(--bronze); }
+    .rank-num.top1 { background: rgba(255, 183, 3, 0.24); color: var(--cheddar-light); }
+    .rank-num.top2 { background: rgba(226, 232, 240, 0.18); color: var(--silver); }
+    .rank-num.top3 { background: rgba(245, 158, 11, 0.22); color: var(--bronze); }
 
     .m-avatar {
       width: 46px;
       height: 46px;
-      border-radius: 14px;
+      border-radius: 15px;
       object-fit: cover;
       flex-shrink: 0;
-      background: #1e293b;
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: #2b2016;
+      border: 1.5px solid rgba(255, 183, 3, 0.25);
     }
 
     .m-fallback {
       width: 46px;
       height: 46px;
-      border-radius: 14px;
+      border-radius: 15px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      background: linear-gradient(135deg, var(--mike-blue), #1e293b);
+      background: linear-gradient(135deg, var(--cheddar-deep), #422c12);
       color: #fff;
     }
 
@@ -746,10 +797,11 @@
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-wrap: wrap;
     }
 
     .m-name {
-      font-weight: 800;
+      font-weight: 850;
       font-size: 0.98rem;
       white-space: nowrap;
       overflow: hidden;
@@ -760,11 +812,11 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.71rem;
-      font-weight: 750;
-      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       white-space: nowrap;
     }
 
@@ -777,7 +829,7 @@
 
     .m-bar {
       flex: 1;
-      height: 6px;
+      height: 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -795,7 +847,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
       animation: barPulse 2.4s linear infinite;
     }
 
@@ -806,7 +858,7 @@
 
     .m-xp-txt {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 750;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -818,15 +870,15 @@
     }
 
     .m-lvl-label {
-      font-size: 0.65rem;
-      font-weight: 800;
+      font-size: 0.64rem;
+      font-weight: 850;
       letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--muted);
     }
 
     .m-lvl-val {
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       font-weight: 900;
       line-height: 1.1;
     }
@@ -845,8 +897,8 @@
       gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
+      border-radius: 18px;
+      padding: 13px 15px;
       cursor: pointer;
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
@@ -859,53 +911,75 @@
     .tier-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .tier-lvl-badge {
-      min-width: 58px;
-      padding: 7px 8px;
-      border-radius: 12px;
+      min-width: 54px;
+      padding: 6px 7px;
+      border-radius: 11px;
       text-align: center;
       font-weight: 900;
-      font-size: 0.82rem;
-      color: #080a0f;
+      font-size: 0.78rem;
+      color: #161007;
+      flex-shrink: 0;
     }
 
-    .tier-title { font-weight: 850; font-size: 0.98rem; }
-    .tier-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .tier-title {
+      font-weight: 850;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tier-sub { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
 
     .tier-holders {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.05);
+      color: var(--cheddar-light);
+      background: rgba(255, 183, 3, 0.1);
+      border: 1px solid var(--border);
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Compare & Calculator Views */
     .info-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
     }
 
     .info-box h3 {
       font-size: 1.05rem;
-      font-weight: 850;
+      font-weight: 900;
       margin-bottom: 10px;
-      color: var(--cheddar);
+      color: var(--cheddar-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .info-box p {
-      color: #cbd5e1;
+      color: #e6d5bf;
       font-size: 0.91rem;
       line-height: 1.6;
       margin-bottom: 8px;
+    }
+
+    .info-box code {
+      background: rgba(255, 183, 3, 0.14);
+      color: var(--cheddar-light);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
     }
 
     .calc-grid {
@@ -918,7 +992,7 @@
     .calc-field label {
       display: block;
       font-size: 0.74rem;
-      font-weight: 800;
+      font-weight: 850;
       color: var(--muted);
       text-transform: uppercase;
       margin-bottom: 5px;
@@ -937,20 +1011,20 @@
     }
 
     .calc-result {
-      background: rgba(37, 99, 235, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(255, 183, 3, 0.1);
+      border: 1px solid rgba(255, 183, 3, 0.35);
       border-radius: 14px;
       padding: 14px;
       font-size: 0.92rem;
       line-height: 1.55;
     }
 
-    /* Modals (Holographic Member Card + Pin Picker) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 6, 10, 0.82);
+      background: rgba(10, 7, 4, 0.84);
       backdrop-filter: blur(12px);
       display: none;
       align-items: center;
@@ -963,11 +1037,11 @@
     .collector-card {
       width: 100%;
       max-width: 410px;
-      background: linear-gradient(155deg, #161f33 0%, #0b0f19 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 24px;
+      background: linear-gradient(155deg, #271d13 0%, #140f0a 100%);
+      border: 1.5px solid rgba(255, 183, 3, 0.5);
+      border-radius: 26px;
       padding: 22px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78);
       position: relative;
       overflow: hidden;
       animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -977,7 +1051,7 @@
     .holo-glare {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), transparent 60%);
+      background: radial-gradient(circle at 50% 50%, rgba(255, 183, 3, 0.18), transparent 60%);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -998,7 +1072,7 @@
       height: 32px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       font-size: 1rem;
       cursor: pointer;
@@ -1013,15 +1087,15 @@
     }
 
     .mini-stat {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 183, 3, 0.06);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 9px 11px;
     }
 
     .mini-stat-lbl {
       font-size: 0.68rem;
-      font-weight: 800;
+      font-weight: 850;
       color: var(--muted);
       text-transform: uppercase;
     }
@@ -1029,7 +1103,7 @@
     .mini-stat-val {
       font-size: 0.96rem;
       font-weight: 900;
-      color: var(--text);
+      color: var(--cheddar-light);
       margin-top: 2px;
     }
 
@@ -1047,8 +1121,8 @@
     }
 
     .pin-pick-item:hover {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--mike-cyan);
+      background: rgba(255, 183, 3, 0.16);
+      border-color: var(--cheddar);
     }
 
     .empty-state {
@@ -1069,8 +1143,8 @@
       border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 800;
+      color: var(--cheddar-light);
+      font-weight: 850;
       cursor: pointer;
     }
 
@@ -1078,17 +1152,17 @@
       text-align: center;
       margin-top: 30px;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
-  <div class="particles" id="particles"></div>
+  <div class="cheese-sky" id="cheeseSky"></div>
 
   <nav class="navbar">
     <div class="nav-inner">
       <div class="nav-brand">
-        <img src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
+        <img class="brand-pfp" src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
         <span>Mike's Fanclub</span>
         <span class="live-pill"><span class="live-dot"></span>Live</span>
       </div>
@@ -1102,13 +1176,22 @@
       <div class="hero-banner">
         <img src="banner.jpg" alt="Mike's Fanclub Banner" onerror="this.style.display='none'" />
       </div>
+      <!-- Melted Cheddar Drip Wave -->
+      <svg class="cheese-drip" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 L1200,0 L1200,12 C1140,12 1130,36 1080,36 C1030,36 1020,10 950,10 C885,10 875,42 820,42 C765,42 760,14 690,14 C625,14 615,34 560,34 C505,34 495,10 420,10 C355,10 345,40 285,40 C225,40 215,12 145,12 C85,12 70,32 25,32 C10,32 5,20 0,16 Z" fill="#ffb703" opacity="0.24"></path>
+      </svg>
+
       <div class="hero-body">
-        <div class="mike-avatar-wrap">
+        <div class="mike-avatar-wrap" id="mikePfpBtn" title="Tap Mike for cheese!">
           <img src="pfp.jpg" alt="Mike Icon" onerror="this.style.display='none'" />
+          <span class="tap-hint">Tap Mike!</span>
         </div>
-        <div class="hero-tag">🧀 Official Ratbellion Hall of Fame</div>
+        <div class="hero-tag">
+          <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509687261175918.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+          Official Ratbellion Cheese Board
+        </div>
         <h1 class="hero-title">Mike's Fanclub</h1>
-        <p class="hero-desc">Live server rankings tracked automatically by Richard Rat. Climb past Level 100 with zero cap.</p>
+        <p class="hero-desc">Live server rankings tracked by Richard Rat. Grind cheese XP past Level 100 with zero cap.</p>
 
         <div class="stats-strip">
           <div class="stat-pill">
@@ -1117,7 +1200,7 @@
           </div>
           <div class="stat-pill">
             <div class="stat-val" id="statTopLvl">Lvl 0</div>
-            <div class="stat-lbl">Highest Level</div>
+            <div class="stat-lbl">Top Cheese</div>
           </div>
           <div class="stat-pill">
             <div class="stat-val" id="statTotalLvl">0</div>
@@ -1127,6 +1210,7 @@
 
         <div class="hero-cta-row">
           <a class="btn-discord" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
+            <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509750473527396.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
             Join Mike's Fanclub ↗
           </a>
           <button class="btn-pin" id="pinMeBtn" type="button">📌 Pin My Rank</button>
@@ -1137,12 +1221,24 @@
     <!-- Pinned Personal Rank Banner -->
     <div class="pinned-banner" id="pinnedBanner"></div>
 
-    <!-- Mode Tabs -->
+    <!-- Mode Tabs using your actual server animated emojis -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="rankings" type="button">🏆 Board</button>
-      <button class="tab-btn" data-tab="milestones" type="button">🎖️ Roles</button>
-      <button class="tab-btn" data-tab="compare" type="button">⚔️ Compare</button>
-      <button class="tab-btn" data-tab="calculator" type="button">⚡ XP Calc</button>
+      <button class="tab-btn active" data-tab="rankings" type="button">
+        <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509687261175918.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🏆'))" />
+        Board
+      </button>
+      <button class="tab-btn" data-tab="milestones" type="button">
+        <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509735428300820.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🎖️'))" />
+        Roles
+      </button>
+      <button class="tab-btn" data-tab="compare" type="button">
+        <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509753602482237.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
+        Duel
+      </button>
+      <button class="tab-btn" data-tab="calculator" type="button">
+        <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509803048861716.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
+        XP Calc
+      </button>
     </div>
 
     <!-- TAB 1: LEADERBOARD -->
@@ -1155,19 +1251,31 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="searchInput" type="search" placeholder="Search any member username or Discord ID..." autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Search any rat by username or ID..." autocomplete="off" />
         </div>
         <div class="chip-row" id="filterChips">
-          <button class="chip active" data-filter="all" type="button">All Members</button>
-          <button class="chip" data-filter="5" type="button">Lvl 5+ Nested</button>
-          <button class="chip" data-filter="25" type="button">Lvl 25+ Pirates</button>
-          <button class="chip" data-filter="60" type="button">Lvl 60+ Blue Jacket</button>
-          <button class="chip" data-filter="100" type="button">👑 Lvl 100+ Ultimate</button>
+          <button class="chip active" data-filter="all" type="button">🧀 All Rats</button>
+          <button class="chip" data-filter="5" type="button">
+            <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509743854653560.gif?size=48" alt="" onerror="this.remove()" />
+            Lvl 5+
+          </button>
+          <button class="chip" data-filter="25" type="button">
+            <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509729522982952.gif?size=48" alt="" onerror="this.remove()" />
+            Lvl 25+
+          </button>
+          <button class="chip" data-filter="60" type="button">
+            <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509735428300820.gif?size=48" alt="" onerror="this.remove()" />
+            Lvl 60+
+          </button>
+          <button class="chip" data-filter="100" type="button">
+            <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509687261175918.gif?size=48" alt="" onerror="this.remove()" />
+            Lvl 100+
+          </button>
         </div>
       </div>
 
       <div class="rank-list" id="rankList">
-        <div class="empty-state">Fetching live rankings from Richard Rat...</div>
+        <div class="empty-state">Sniffing out the latest cheese rankings...</div>
       </div>
 
       <button class="load-more" id="loadMoreBtn" type="button" style="display:none;">Load more members</button>
@@ -1181,15 +1289,18 @@
     <!-- TAB 3: HEAD-TO-HEAD COMPARE -->
     <section class="view-panel" id="tab-compare">
       <div class="info-box">
-        <h3>⚔️ Head-to-Head Member Duel</h3>
-        <p>Select two members to compare their rank, career XP, and level gap.</p>
+        <h3>
+          <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509753602482237.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
+          Cheese-Off Rat Duel
+        </h3>
+        <p>Pick any two members to compare their rank, career cheese XP, and who's ahead.</p>
         <div class="calc-grid">
           <div class="calc-field">
-            <label for="cmpA">Contender 1</label>
+            <label for="cmpA">Rat #1</label>
             <select id="cmpA"></select>
           </div>
           <div class="calc-field">
-            <label for="cmpB">Contender 2</label>
+            <label for="cmpB">Rat #2</label>
             <select id="cmpB"></select>
           </div>
         </div>
@@ -1200,18 +1311,24 @@
     <!-- TAB 4: XP & CALCULATOR -->
     <section class="view-panel" id="tab-calculator">
       <div class="info-box">
-        <h3>🧀 How Richard Rat XP Works</h3>
-        <p>• Every minute you send a message in <strong>Mike's Fanclub</strong>, you earn a random <strong>15 to 25 XP</strong> (1-minute anti-spam cooldown).</p>
-        <p>• Leveling up from Level <code>L</code> to <code>L + 1</code> requires <code>(L + 1) × 100 XP</code>.</p>
-        <p>• After hitting <strong>Level 100 | The Ultimate Mike</strong>, your level and progress bar keep climbing infinitely.</p>
+        <h3>
+          <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509800205389944.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+          How Richard Rat XP Works
+        </h3>
+        <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
+        <p>• Leveling from <code>L</code> to <code>L + 1</code> needs <code>(L + 1) × 100 XP</code>.</p>
+        <p>• Past <strong>Level 100 | The Ultimate Mike</strong>, your level and progress bar keep going forever!</p>
       </div>
 
       <div class="info-box">
-        <h3>⚡ Level Grind Calculator</h3>
+        <h3>
+          <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509803048861716.gif?size=48" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
+          Cheese Grind Calculator
+        </h3>
         <div class="calc-grid">
           <div class="calc-field">
             <label for="calcFrom">Current Level</label>
-            <input id="calcFrom" type="number" min="0" max="9999" value="3" />
+            <input id="calcFrom" type="number" min="0" max="9999" value="20" />
           </div>
           <div class="calc-field">
             <label for="calcTo">Target Level</label>
@@ -1222,10 +1339,13 @@
       </div>
     </section>
 
-    <footer>Mike's Fanclub • Live Synced with Richard Rat</footer>
+    <footer>
+      <img class="dc-emoji" src="https://cdn.discordapp.com/emojis/1580509871210766467.png?size=48" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+      Mike's Fanclub • Live Synced with Richard Rat
+    </footer>
   </main>
 
-  <!-- Holographic Collector Rank Card Modal -->
+  <!-- Holographic Cheese Collector Card Modal -->
   <div class="modal-backdrop" id="memberModal">
     <div class="collector-card" id="modalCard">
       <div class="holo-glare" id="holoGlare"></div>
@@ -1233,12 +1353,12 @@
     </div>
   </div>
 
-  <!-- Custom Pin My Rank Picker Modal -->
+  <!-- Custom Pin Picker Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="collector-card">
       <button class="modal-close" type="button" onclick="closePinModal()">✕</button>
-      <h3 style="font-size:1.15rem;font-weight:900;margin-bottom:4px;">📌 Pin Your Live Rank</h3>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Tap your name below to keep your live rank pinned at the top of the page.</p>
+      <h3 style="font-size:1.15rem;font-weight:900;margin-bottom:4px;color:var(--cheddar-light);">📌 Pin Your Live Rank</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Tap your name below to pin your live card at the top of the page.</p>
       <input id="pinSearchInput" type="search" placeholder="Filter by username..."
         style="width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:#fff;outline:none;" />
       <div id="pinPickList" style="max-height:240px;overflow-y:auto;margin-top:6px;"></div>
@@ -1249,22 +1369,24 @@
     const SUPABASE_URL = "https://aedbztuxppynhfcnxqws.supabase.co";
     const SUPABASE_KEY = "sb_publishable_1mi-O5wUR5AR8XS7U0Ev2Q_bSKUpyZ8";
 
+    const EMOJI = id => `https://cdn.discordapp.com/emojis/${id}.gif?size=64`;
+
     const ROLE_TIERS = [
-      { level: 5,   name: "Left The Nest",       color: "#57F287", note: "Crossed the border into active chat" },
-      { level: 10,  name: "Brain Loading...",    color: "#5DADE2", note: "First neurons firing" },
-      { level: 15,  name: "Brick Wall Talker",   color: "#A84300", note: "Certified chat regular" },
-      { level: 20,  name: "Floor Collapser",     color: "#D35400", note: "Heavyweight message dropper" },
-      { level: 25,  name: "Meme Pirate",         color: "#C0392B", note: "Sailing the meme seas" },
-      { level: 30,  name: "Wheeze Master",       color: "#F1C40F", note: "Peak comedic timing" },
-      { level: 35,  name: "Street Wanderer",     color: "#5865F2", note: "Known across every channel" },
-      { level: 40,  name: "Live Mike Reactor",   color: "#E67E22", note: "Broadcasting pure Mike energy" },
-      { level: 45,  name: "Scheming Rodent",     color: "#546E7A", note: "Plotting in the shadows" },
-      { level: 50,  name: "World Explorer",      color: "#1ABC9C", note: "Halfway to Ultimate status" },
-      { level: 60,  name: "Blue Jacket Legend",  color: "#3498DB", note: "Earned Mike's iconic jacket" },
-      { level: 70,  name: "Certified Chaos Rat", color: "#E74C3C", note: "Unstoppable server menace" },
-      { level: 80,  name: "Mike Approved",       color: "#2ECC71", note: "Personally stamped by Mike" },
-      { level: 90,  name: "Lore Keeper",         color: "#9B59B6", note: "Guardian of the sacred texts" },
-      { level: 100, name: "The Ultimate Mike",   color: "#FFD700", note: "Ascended beyond all limits" }
+      { level: 5,   name: "Left The Nest",       color: "#57F287", emoji: EMOJI("1580509743854653560"), note: "Crossed the border into active chat" },
+      { level: 10,  name: "Brain Loading...",    color: "#5DADE2", emoji: EMOJI("1580509692764094464"), note: "First neurons firing" },
+      { level: 15,  name: "Brick Wall Talker",   color: "#E07A3F", emoji: EMOJI("1580509711545933855"), note: "Certified chat regular" },
+      { level: 20,  name: "Floor Collapser",     color: "#F28430", emoji: EMOJI("1580509707867660298"), note: "Heavyweight message dropper" },
+      { level: 25,  name: "Meme Pirate",         color: "#EF4444", emoji: EMOJI("1580509729522982952"), note: "Sailing the meme seas" },
+      { level: 30,  name: "Wheeze Master",       color: "#FACC15", emoji: EMOJI("1580509698522882058"), note: "Peak comedic timing" },
+      { level: 35,  name: "Street Wanderer",     color: "#818CF8", emoji: EMOJI("1580509701475537008"), note: "Known across every channel" },
+      { level: 40,  name: "Live Mike Reactor",   color: "#FB923C", emoji: EMOJI("1580509738171502603"), note: "Broadcasting pure Mike energy" },
+      { level: 45,  name: "Scheming Rodent",     color: "#94A3B8", emoji: EMOJI("1580509726540697672"), note: "Plotting in the shadows" },
+      { level: 50,  name: "World Explorer",      color: "#2DD4BF", emoji: EMOJI("1580509717472612394"), note: "Halfway to Ultimate status" },
+      { level: 60,  name: "Blue Jacket Legend",  color: "#38BDF8", emoji: EMOJI("1580509735428300820"), note: "Earned Mike's iconic blue jacket" },
+      { level: 70,  name: "Certified Chaos Rat", color: "#F87171", emoji: EMOJI("1580509753602482237"), note: "Unstoppable server menace" },
+      { level: 80,  name: "Mike Approved",       color: "#4ADE80", emoji: EMOJI("1580509750473527396"), note: "Personally stamped by Mike" },
+      { level: 90,  name: "Lore Keeper",         color: "#C084FC", emoji: EMOJI("1580509746572824646"), note: "Guardian of the sacred texts" },
+      { level: 100, name: "The Ultimate Mike",   color: "#FFD700", emoji: EMOJI("1580509687261175918"), note: "Ascended beyond all limits" }
     ];
 
     const PAGE_SIZE = 30;
@@ -1273,24 +1395,53 @@
     let activeFilter = "all";
     let countdown = 30;
 
-    // Spawn ambient floating particles
-    (function initParticles() {
-      const box = document.getElementById("particles");
-      const colors = ["#38bdf8", "#facc15", "#10b981", "#f472b6"];
-      for (let i = 0; i < 18; i++) {
-        const dot = document.createElement("span");
-        dot.className = "particle";
-        const size = 3 + (i % 4) * 1.5;
-        dot.style.width = `${size}px`;
-        dot.style.height = `${size}px`;
-        dot.style.left = `${(i * 19) % 100}%`;
-        dot.style.background = colors[i % colors.length];
-        dot.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
-        dot.style.animationDuration = `${11 + (i % 7) * 2.2}s`;
-        dot.style.animationDelay = `${-(i * 1.3)}s`;
-        box.appendChild(dot);
+    // Spawn custom floating Swiss Cheese SVG wedges!
+    (function initCheeseSky() {
+      const sky = document.getElementById("cheeseSky");
+      const cheeseSvg = (size) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <path d="M6 34L48 12L58 28L58 48C58 51 55 54 52 54H10C7 54 6 51 6 48V34Z" fill="#FFB703"/>
+          <path d="M6 34L48 12L58 28L10 36L6 34Z" fill="#FFE066"/>
+          <circle cx="23" cy="43" r="4.5" fill="#D97706"/>
+          <circle cx="40" cy="41" r="6" fill="#D97706"/>
+          <circle cx="49" cy="49" r="3" fill="#D97706"/>
+          <circle cx="34" cy="24" r="3.2" fill="#F59E0B"/>
+        </svg>
+      `;
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("div");
+        el.className = "cheese-float";
+        const size = 22 + (i % 4) * 8;
+        el.innerHTML = cheeseSvg(size);
+        el.style.left = `${(i * 17 + 4) % 94}%`;
+        el.style.animationDuration = `${13 + (i % 6) * 2.5}s`;
+        el.style.animationDelay = `${-(i * 1.7)}s`;
+        sky.appendChild(el);
       }
     })();
+
+    // Cheese burst Easter Egg when tapping Mike's PFP
+    document.getElementById("mikePfpBtn").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const icons = ["🧀", "🐭", "🧀", "✨", "🧀"];
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement("span");
+        p.className = "cheese-burst";
+        p.textContent = icons[i % icons.length];
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        document.body.appendChild(p);
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+        const dist = 65 + Math.random() * 85;
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist - 20}px) rotate(${Math.random() * 240 - 120}deg) scale(1.2)`;
+          p.style.opacity = "0";
+        });
+        setTimeout(() => p.remove(), 900);
+      }
+    });
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({
@@ -1305,14 +1456,12 @@
     }
 
     function animateCounter(el, target, prefix = "") {
-      const start = 0;
-      const duration = 650;
+      const duration = 600;
       const startTime = performance.now();
       function tick(now) {
         const t = Math.min(1, (now - startTime) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
-        const val = Math.round(start + (target - start) * eased);
-        el.textContent = `${prefix}${val.toLocaleString()}`;
+        el.textContent = `${prefix}${Math.round(target * eased).toLocaleString()}`;
         if (t < 1) requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
@@ -1358,21 +1507,27 @@
 
       container.innerHTML = `<div class="${gridClass}">${ordered.map(m => {
         const cls = m.rank === 1 ? "p1" : m.rank === 2 ? "p2" : "p3";
-        const crown = m.rank === 1 ? `<span class="crown-icon">👑</span>` : "";
+        const tier = getTier(Number(m.level) || 0);
+        const topIcon = m.rank === 1
+          ? `<div class="crown-wrap"><img class="dc-emoji-lg" src="${EMOJI('1580509687261175918')}" alt="👑" onerror="this.replaceWith(document.createTextNode('👑'))" /></div>`
+          : "";
         const initial = esc((m.username || "?")[0].toUpperCase());
         const av = m.avatar_url
           ? `<img class="podium-av" src="${esc(m.avatar_url)}" alt="" onerror="this.src='pfp.jpg'" />`
           : `<div class="podium-av" style="display:flex;align-items:center;justify-content:center;font-weight:900;">${initial}</div>`;
+        const tierIcon = tier
+          ? `<img class="dc-emoji" src="${tier.emoji}" alt="" onerror="this.remove()" />`
+          : "";
 
         return `
           <div class="podium-card ${cls}" onclick="openMemberModal('${esc(m.user_id)}')">
-            ${crown}
+            ${topIcon}
             <div class="podium-av-wrap">
               ${av}
               <span class="podium-rank-tag">#${m.rank}</span>
             </div>
             <div class="podium-name">${esc(m.username)}</div>
-            <div class="podium-lvl">Level ${m.level}</div>
+            <div class="podium-lvl">${tierIcon} Level ${m.level}</div>
           </div>
         `;
       }).join("")}</div>`;
@@ -1391,13 +1546,13 @@
       });
 
       if (allMembers.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">No ranked members yet! Chat in Discord to level up and Richard Rat will sync your rank here automatically.</div>`;
+        listEl.innerHTML = `<div class="empty-state">No rats on the cheese board yet! Chat in Discord to level up and Richard Rat will sync you here.</div>`;
         loadBtn.style.display = "none";
         return;
       }
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">No members match that filter yet.</div>`;
+        listEl.innerHTML = `<div class="empty-state">No rats match that filter yet.</div>`;
         loadBtn.style.display = "none";
         return;
       }
@@ -1409,7 +1564,7 @@
         const needed = (lvl + 1) * 100;
         const pct = Math.min(100, Math.max(0, Math.round((xp / needed) * 100)));
         const tier = getTier(lvl);
-        const accent = tier ? tier.color : "#38bdf8";
+        const accent = tier ? tier.color : "#ffb703";
         const topCls = m.rank <= 3 ? `top${m.rank}` : "";
         const initial = esc((m.username || "?")[0].toUpperCase());
         const delay = Math.min(idx * 35, 350);
@@ -1419,7 +1574,7 @@
           : `<div class="m-fallback">${initial}</div>`;
 
         const badgeHtml = tier
-          ? `<span class="m-role-badge" style="color:${tier.color};border:1px solid ${tier.color}44;">● ${esc(tier.name)}</span>`
+          ? `<span class="m-role-badge" style="color:${tier.color};border:1px solid ${tier.color}44;"><img class="dc-emoji" src="${tier.emoji}" alt="" onerror="this.remove()" /> ${esc(tier.name)}</span>`
           : "";
 
         return `
@@ -1433,7 +1588,7 @@
               </div>
               <div class="m-bar-wrap">
                 <div class="m-bar">
-                  <div class="m-bar-fill" style="width:${pct}%;background:${accent};"></div>
+                  <div class="m-bar-fill" style="width:${pct}%;background:linear-gradient(90deg, ${accent}, #ffe066);"></div>
                 </div>
                 <span class="m-xp-txt">${xp}/${needed} XP</span>
               </div>
@@ -1448,7 +1603,7 @@
 
       if (filtered.length > visibleCount) {
         loadBtn.style.display = "block";
-        loadBtn.textContent = `Show ${filtered.length - visibleCount} more members`;
+        loadBtn.textContent = `Show ${filtered.length - visibleCount} more rats`;
       } else {
         loadBtn.style.display = "none";
       }
@@ -1461,8 +1616,9 @@
         return `
           <div class="tier-card" onclick="filterByLevel(${t.level})">
             <div class="tier-left">
+              <img class="dc-emoji-lg" src="${t.emoji}" alt="🧀" onerror="this.replaceWith(document.createTextNode('🧀'))" />
               <div class="tier-lvl-badge" style="background:${t.color};">LVL ${t.level}</div>
-              <div>
+              <div style="min-width:0;">
                 <div class="tier-title" style="color:${t.color};">@${esc(t.name)}</div>
                 <div class="tier-sub">${esc(t.note)}</div>
               </div>
@@ -1495,14 +1651,14 @@
       const leader = xpA >= xpB ? a.username : b.username;
 
       out.innerHTML = `
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-          <div><strong>${esc(a.username)}</strong><br/><span style="color:var(--mike-cyan);font-weight:800;">Lvl ${a.level} • ${xpA.toLocaleString()} Total XP</span></div>
-          <div style="text-align:right;"><strong>${esc(b.username)}</strong><br/><span style="color:var(--cheddar);font-weight:800;">Lvl ${b.level} • ${xpB.toLocaleString()} Total XP</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;">
+          <div><strong>${esc(a.username)}</strong><br/><span style="color:var(--cheddar-light);font-weight:800;">Lvl ${a.level} • ${xpA.toLocaleString()} XP</span></div>
+          <div style="text-align:right;"><strong>${esc(b.username)}</strong><br/><span style="color:var(--mike-pink);font-weight:800;">Lvl ${b.level} • ${xpB.toLocaleString()} XP</span></div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:8px;font-size:0.86rem;color:var(--muted);">
           ${a.user_id === b.user_id
-            ? `Select two different members above to compare their grind!`
-            : `<strong style="color:#fff;">${esc(leader)}</strong> leads by <strong style="color:var(--cheddar);">${diff.toLocaleString()} XP</strong> (~${Math.ceil(diff / 20).toLocaleString()} active chat mins).`}
+            ? `Pick two different rats above to start a cheese-off!`
+            : `<strong style="color:#fff;">${esc(leader)}</strong> leads by <strong style="color:var(--cheddar-light);">${diff.toLocaleString()} XP</strong> (~${Math.ceil(diff / 20).toLocaleString()} chat mins).`}
         </div>
       `;
     }
@@ -1519,7 +1675,7 @@
       const estMsgs = Math.max(1, Math.round(careerXp / 20));
       const tier = getTier(lvl);
       const next = getNextTier(lvl);
-      const accent = tier ? tier.color : "#38bdf8";
+      const accent = tier ? tier.color : "#ffb703";
       const shareUrl = `${location.origin}${location.pathname}?user=${encodeURIComponent(m.username)}`;
 
       document.getElementById("modalContent").innerHTML = `
@@ -1528,10 +1684,10 @@
           <img src="${esc(m.avatar_url || 'pfp.jpg')}" alt="" onerror="this.src='pfp.jpg'"
             style="width:68px;height:68px;border-radius:18px;object-fit:cover;border:2px solid ${accent};box-shadow:0 0 18px ${accent}55;" />
           <div style="min-width:0;">
-            <div style="font-size:0.75rem;font-weight:850;color:var(--cheddar);">RANK #${m.rank} OF ${allMembers.length}</div>
+            <div style="font-size:0.75rem;font-weight:850;color:var(--cheddar-light);">RANK #${m.rank} OF ${allMembers.length}</div>
             <div style="font-size:1.25rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</div>
-            <div style="font-size:0.82rem;font-weight:750;color:${accent};margin-top:2px;">
-              ${tier ? `@${esc(tier.name)}` : "Unranked Newcomer"}
+            <div style="font-size:0.83rem;font-weight:800;color:${accent};margin-top:2px;display:flex;align-items:center;gap:5px;">
+              ${tier ? `<img class="dc-emoji" src="${tier.emoji}" alt="" onerror="this.remove()" /> @${esc(tier.name)}` : "🧀 Fresh Cheese Recruit"}
             </div>
           </div>
         </div>
@@ -1547,17 +1703,17 @@
           </div>
         </div>
 
-        <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;">
+        <div style="background:rgba(255,183,3,0.06);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;font-weight:850;font-size:0.9rem;margin-bottom:8px;">
             <span>Level ${lvl}</span>
             <span style="color:var(--muted);">${xp.toLocaleString()} / ${needed.toLocaleString()} XP (${pct}%)</span>
           </div>
           <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;">
-            <div style="height:100%;width:${pct}%;background:${accent};border-radius:999px;"></div>
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg, ${accent}, #ffe066);border-radius:999px;"></div>
           </div>
-          <div style="margin-top:10px;font-size:0.8rem;color:var(--muted);">
+          <div style="margin-top:10px;font-size:0.81rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             ${next
-              ? `Next role: <strong style="color:${next.color};">@${esc(next.name)}</strong> (${next.level - lvl} level${next.level - lvl === 1 ? "" : "s"} away)`
+              ? `Next role: <img class="dc-emoji" src="${next.emoji}" alt="" onerror="this.remove()" /><strong style="color:${next.color};">@${esc(next.name)}</strong> (${next.level - lvl} lvl${next.level - lvl === 1 ? "" : "s"} left)`
               : `👑 Max milestone reached! Levels continue infinitely.`}
           </div>
         </div>
@@ -1568,7 +1724,7 @@
             📌 Pin My Card
           </button>
           <button type="button" onclick="copyShare('${esc(shareUrl)}', this)"
-            style="flex:1;padding:11px;border-radius:12px;border:none;background:var(--mike-blue);color:#fff;font-weight:800;cursor:pointer;">
+            style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg, var(--cheddar), var(--cheddar-deep));color:#1c1205;font-weight:900;cursor:pointer;">
             🔗 Copy Link
           </button>
         </div>
@@ -1578,8 +1734,7 @@
     }
 
     function closeModal() {
-      const card = document.getElementById("modalCard");
-      card.style.transform = "";
+      document.getElementById("modalCard").style.transform = "";
       document.getElementById("memberModal").classList.remove("open");
     }
 
@@ -1598,13 +1753,13 @@
       const box = document.getElementById("pinPickList");
       const matches = allMembers.filter(m => !q || m.username.toLowerCase().includes(q)).slice(0, 20);
       if (matches.length === 0) {
-        box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.85rem;">No ranked members found yet.</div>`;
+        box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.85rem;">No ranked rats found yet.</div>`;
         return;
       }
       box.innerHTML = matches.map(m => `
         <div class="pin-pick-item" onclick="pinUsername('${esc(m.username)}');closePinModal();">
           <div><strong>#${m.rank}</strong> ${esc(m.username)}</div>
-          <span style="color:var(--mike-cyan);font-weight:800;font-size:0.82rem;">Lvl ${m.level}</span>
+          <span style="color:var(--cheddar-light);font-weight:850;font-size:0.82rem;">Lvl ${m.level}</span>
         </div>
       `).join("");
     }
@@ -1637,11 +1792,11 @@
       banner.onclick = () => openMemberModal(m.user_id);
       banner.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="font-weight:900;color:var(--cheddar);">📌 #${m.rank}</span>
+          <span style="font-weight:900;color:var(--cheddar-light);">📌 #${m.rank}</span>
           <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong>
-          <span style="font-size:0.8rem;color:var(--mike-cyan);font-weight:800;">Level ${m.level}</span>
+          <span style="font-size:0.8rem;color:var(--cheddar);font-weight:850;">Level ${m.level}</span>
         </div>
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:700;">View Card →</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:750;">View Card →</span>
       `;
     }
 
@@ -1653,8 +1808,8 @@
       const avgMins = Math.ceil(totalXp / 20);
       const hours = (avgMins / 60).toFixed(1);
       document.getElementById("calcOutput").innerHTML = `
-        Going from <strong>Level ${from}</strong> to <strong>Level ${to}</strong> requires
-        <strong style="color:var(--cheddar);">${totalXp.toLocaleString()} XP</strong>
+        Going from <strong>Level ${from}</strong> to <strong>Level ${to}</strong> takes
+        <strong style="color:var(--cheddar-light);">${totalXp.toLocaleString()} XP</strong>
         (~${avgMins.toLocaleString()} active chat minutes / ~${hours} hrs at 20 XP/min).
       `;
     }
@@ -1705,66 +1860,47 @@
       }
     }
 
-    // 3D tilt effect on holographic collector card
+    // 3D tilt on collector card
     const modalCard = document.getElementById("modalCard");
     const holoGlare = document.getElementById("holoGlare");
     modalCard.addEventListener("pointermove", e => {
       const rect = modalCard.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
-      const rotY = (x - 0.5) * 14;
-      const rotX = (0.5 - y) * 14;
-      modalCard.style.transform = `perspective(700px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-      holoGlare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(56, 189, 248, 0.22), transparent 60%)`;
+      modalCard.style.transform = `perspective(700px) rotateX(${((0.5 - y) * 14).toFixed(1)}deg) rotateY(${((x - 0.5) * 14).toFixed(1)}deg)`;
+      holoGlare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(255, 183, 3, 0.24), transparent 60%)`;
     });
-    modalCard.addEventListener("pointerleave", () => {
-      modalCard.style.transform = "";
-    });
+    modalCard.addEventListener("pointerleave", () => { modalCard.style.transform = ""; });
 
-    // Event Listeners
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-
     document.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => filterByLevel(chip.dataset.filter));
     });
-
     document.getElementById("searchInput").addEventListener("input", () => {
       visibleCount = PAGE_SIZE;
       renderPodium();
       renderList();
     });
-
     document.getElementById("loadMoreBtn").addEventListener("click", () => {
       visibleCount += PAGE_SIZE;
       renderList();
     });
-
     document.getElementById("pinMeBtn").addEventListener("click", openPinModal);
     document.getElementById("pinSearchInput").addEventListener("input", renderPinList);
-
-    document.getElementById("memberModal").addEventListener("click", e => {
-      if (e.target.id === "memberModal") closeModal();
-    });
-    document.getElementById("pinModal").addEventListener("click", e => {
-      if (e.target.id === "pinModal") closePinModal();
-    });
-
+    document.getElementById("memberModal").addEventListener("click", e => { if (e.target.id === "memberModal") closeModal(); });
+    document.getElementById("pinModal").addEventListener("click", e => { if (e.target.id === "pinModal") closePinModal(); });
     document.getElementById("cmpA").addEventListener("change", renderCompare);
     document.getElementById("cmpB").addEventListener("change", renderCompare);
     document.getElementById("calcFrom").addEventListener("input", updateCalculator);
     document.getElementById("calcTo").addEventListener("input", updateCalculator);
     document.getElementById("refreshBtn").addEventListener("click", () => fetchLeaderboard(false));
 
-    // Auto-refresh timer every 30s
     setInterval(() => {
       countdown--;
-      if (countdown <= 0) {
-        fetchLeaderboard(true);
-      } else {
-        document.getElementById("refreshBtn").textContent = `↻ Sync (${countdown}s)`;
-      }
+      if (countdown <= 0) fetchLeaderboard(true);
+      else document.getElementById("refreshBtn").textContent = `↻ Sync (${countdown}s)`;
     }, 1000);
 
     updateCalculator();
