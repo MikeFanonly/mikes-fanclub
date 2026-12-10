@@ -1214,7 +1214,7 @@
         </div>
 
         <div class="hero-tag">
-          <img class="dc-emoji" src="1000035215.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+          <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
           Official Ratbellion Cheese Board
         </div>
         <h1 class="hero-title">Mike's Fanclub</h1>
@@ -1237,7 +1237,7 @@
 
         <div class="hero-cta-row">
           <a class="btn-discord" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
-            <img class="dc-emoji" src="1000035258.gif" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
+            <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
             Join Mike's Fanclub ↗
           </a>
           <button class="btn-pin" id="pinMeBtn" type="button">📌 Pin My Rank</button>
@@ -1247,22 +1247,22 @@
 
     <div class="pinned-banner" id="pinnedBanner"></div>
 
-    <!-- Mode Tabs using your exact gallery filenames -->
+    <!-- Mode Tabs using your exact GitHub filenames -->
     <div class="tabs">
       <button class="tab-btn active" data-tab="rankings" type="button">
-        <img class="dc-emoji" src="1000035215.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+        <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
         Board
       </button>
       <button class="tab-btn" data-tab="milestones" type="button">
-        <img class="dc-emoji" src="1000035258.gif" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
+        <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
         Roles
       </button>
       <button class="tab-btn" data-tab="compare" type="button">
-        <img class="dc-emoji" src="1000035246.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
+        <img class="dc-emoji" src="ratratingtunes.GIF" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
         Duel
       </button>
       <button class="tab-btn" data-tab="calculator" type="button">
-        <img class="dc-emoji" src="1000035217.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
+        <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
         XP Calc
       </button>
     </div>
@@ -1304,7 +1304,7 @@
     <section class="view-panel" id="tab-compare">
       <div class="info-box">
         <h3>
-          <img class="dc-emoji" src="1000035246.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
+          <img class="dc-emoji" src="ratratingtunes.GIF" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
           Cheese-Off Rat Duel
         </h3>
         <p>Pick any two members to compare their rank, career cheese XP, and who's ahead.</p>
@@ -1326,7 +1326,7 @@
     <section class="view-panel" id="tab-calculator">
       <div class="info-box">
         <h3>
-          <img class="dc-emoji" src="1000035215.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+          <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
           How Richard Rat XP Works
         </h3>
         <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
@@ -1336,7 +1336,7 @@
 
       <div class="info-box">
         <h3>
-          <img class="dc-emoji" src="1000035217.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
+          <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
           Cheese Grind Calculator
         </h3>
         <div class="calc-grid">
@@ -1354,7 +1354,7 @@
     </section>
 
     <footer>
-      <img class="dc-emoji" src="1000035241.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+      <img class="dc-emoji" src="loverat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
       Mike's Fanclub • Live Synced with Richard Rat
     </footer>
   </main>
@@ -1384,12 +1384,12 @@
     const SUPABASE_KEY = "sb_publishable_1mi-O5wUR5AR8XS7U0Ev2Q_bSKUpyZ8";
 
     const GALLERY_EMOJIS = [
-      "1000035215.gif",
-      "1000035217.gif",
-      "1000035258.gif",
-      "1000035246.gif",
-      "1000035241.gif",
-      "1000035250.png"
+      "821186-cheeseface.gif",
+      "319111-hamsternoshake.gif",
+      "rat.GIF",
+      "ratratingtunes.GIF",
+      "loverat.GIF",
+      "hisrat.png"
     ];
 
     const ROLE_TIERS = [
@@ -1434,7 +1434,7 @@
       for (let i = 0; i < 18; i++) {
         const el = document.createElement("div");
         el.className = "cheese-float";
-        const size = 26 + (i % 4) * 7;
+        const size = 28 + (i % 4) * 7;
 
         if (i % 2 === 0) {
           const img = document.createElement("img");
@@ -1543,7 +1543,7 @@
         const cls = m.rank === 1 ? "p1" : m.rank === 2 ? "p2" : "p3";
         const tier = getTier(Number(m.level) || 0);
         const topIcon = m.rank === 1
-          ? `<div class="crown-wrap"><img class="dc-emoji-lg" src="1000035250.png" alt="👑" onerror="this.replaceWith(document.createTextNode('👑'))" /></div>`
+          ? `<div class="crown-wrap"><img class="dc-emoji-lg" src="hisrat.png" alt="👑" onerror="this.replaceWith(document.createTextNode('👑'))" /></div>`
           : "";
         const initial = esc((m.username || "?")[0].toUpperCase());
         const av = m.avatar_url
