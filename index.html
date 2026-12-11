@@ -112,6 +112,55 @@
       transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease;
     }
 
+    .storm-piece {
+      position: fixed;
+      top: -40px;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 98;
+      animation: stormDrop 1.7s cubic-bezier(0.3, 0.05, 0.7, 0.9) forwards;
+    }
+
+    @keyframes stormDrop {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(112vh) rotate(320deg) scale(1.1); opacity: 0; }
+    }
+
+    /* Now Playing Toast */
+    .music-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      z-index: 60;
+      background: rgba(24, 18, 12, 0.94);
+      border: 1px solid var(--border-bright);
+      color: var(--cheddar-light);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* Sticky Top Navbar */
     .navbar {
       position: sticky;
@@ -126,47 +175,50 @@
     .nav-inner {
       max-width: 860px;
       margin: 0 auto;
-      padding: 11px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .nav-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 850;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
+      min-width: 0;
     }
 
     .nav-brand img.brand-pfp {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       object-fit: cover;
       border: 2px solid var(--cheddar);
+      flex-shrink: 0;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.68rem;
+      gap: 5px;
+      font-size: 0.65rem;
       font-weight: 850;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--cheddar-light);
       background: rgba(255, 183, 3, 0.14);
       border: 1px solid rgba(255, 183, 3, 0.38);
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
 
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--mike-green);
       box-shadow: 0 0 8px var(--mike-green);
@@ -178,24 +230,57 @@
       50% { opacity: 0.4; transform: scale(0.75); }
     }
 
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .icon-btn {
       background: rgba(255, 183, 3, 0.1);
       color: var(--cheddar-light);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
+      padding: 7px 10px;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
     }
 
     .icon-btn:hover {
       background: rgba(255, 183, 3, 0.2);
       border-color: var(--border-bright);
+    }
+
+    /* Music Equalizer Bars inside Audio Button */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--cheddar-light);
+      transition: height 0.2s ease;
+    }
+
+    .music-playing .eq-bar:nth-child(1) { animation: eqBounce 0.65s ease-in-out infinite; }
+    .music-playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s ease-in-out infinite 0.15s; }
+    .music-playing .eq-bar:nth-child(3) { animation: eqBounce 0.75s ease-in-out infinite 0.3s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
     }
 
     .wrap {
@@ -268,7 +353,7 @@
       text-align: center;
     }
 
-    /* Seamless Melted Cheese PFP Frame (Flush Drip Attached to Bottom Curve) */
+    /* Seamless Melted Cheese PFP Frame */
     .mike-avatar-wrap {
       position: relative;
       margin-top: -74px;
@@ -281,6 +366,16 @@
       z-index: 3;
       cursor: pointer;
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mike-avatar-wrap.sparkle-mode {
+      box-shadow: 0 0 26px rgba(255, 224, 102, 0.85), 0 0 50px rgba(255, 183, 3, 0.45);
+      animation: sparklePulse 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparklePulse {
+      from { box-shadow: 0 0 18px rgba(255, 224, 102, 0.65), 0 0 36px rgba(255, 183, 3, 0.35); }
+      to { box-shadow: 0 0 30px rgba(255, 240, 150, 0.95), 0 0 56px rgba(251, 133, 0, 0.6); }
     }
 
     .mike-avatar-wrap.chomp {
@@ -299,7 +394,6 @@
       border: 2.5px solid #24190d;
     }
 
-    /* Flush cheese drip tucked smoothly into the bottom flat edge */
     .pfp-drip-svg {
       position: absolute;
       left: 19px;
@@ -400,7 +494,7 @@
       }
     }
 
-    /* Creator Credit + Interactive Mike Mood Bar */
+    /* Interactive Mike Mood + Last Active Ticker */
     .meta-pills {
       display: flex;
       align-items: center;
@@ -410,35 +504,38 @@
       margin-top: 10px;
     }
 
-    .founder-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--cheddar-light);
-      background: rgba(255, 183, 3, 0.1);
-      border: 1px solid rgba(255, 183, 3, 0.32);
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
     .mood-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 800;
       color: #fde68a;
-      background: rgba(251, 133, 0, 0.12);
-      border: 1px solid rgba(251, 133, 0, 0.35);
+      background: rgba(251, 133, 0, 0.13);
+      border: 1px solid rgba(251, 133, 0, 0.36);
       padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.14s ease;
+      transition: transform 0.14s ease;
     }
 
     .mood-pill:active { transform: scale(0.95); }
+
+    .activity-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 750;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .activity-pill.show { display: inline-flex; }
+    .activity-pill strong { color: var(--cheddar-light); }
 
     .stats-strip {
       display: grid;
@@ -476,11 +573,55 @@
       margin-top: 2px;
     }
 
+    /* Community Cheese Vault Goal Bar */
+    .vault-box {
+      width: 100%;
+      margin-top: 12px;
+      background: rgba(255, 183, 3, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      text-align: left;
+    }
+
+    .vault-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 850;
+      margin-bottom: 6px;
+    }
+
+    .vault-title {
+      color: var(--cheddar-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vault-count { color: var(--muted); }
+
+    .vault-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .vault-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cheddar-deep), var(--cheddar), var(--cheddar-light));
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .hero-cta-row {
       display: flex;
       gap: 10px;
       width: 100%;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .btn-discord {
@@ -886,20 +1027,6 @@
       text-overflow: ellipsis;
     }
 
-    .founder-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.67rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ffe066, #ffb703);
-      color: #1c1205;
-    }
-
     .m-role-badge {
       display: inline-flex;
       align-items: center;
@@ -975,7 +1102,7 @@
       line-height: 1.1;
     }
 
-    /* Responsive Roles Grid with Custom Rat/Cheese Icons */
+    /* Responsive Roles Grid */
     .roadmap {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1168,7 +1295,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .mini-stat {
@@ -1190,6 +1317,17 @@
       font-weight: 900;
       color: var(--cheddar-light);
       margin-top: 2px;
+    }
+
+    .rival-box {
+      background: rgba(251, 133, 0, 0.12);
+      border: 1px solid rgba(251, 133, 0, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 750;
+      color: #fde68a;
+      margin-bottom: 14px;
     }
 
     .pin-pick-item {
@@ -1246,6 +1384,8 @@
 </head>
 <body>
   <div class="cheese-sky" id="cheeseSky"></div>
+  <div class="music-toast" id="musicToast">🎵 Now Playing...</div>
+  <audio id="bgAudio" preload="none"></audio>
 
   <nav class="navbar">
     <div class="nav-inner">
@@ -1254,7 +1394,18 @@
         <span>Mike's Fanclub</span>
         <span class="live-pill"><span class="live-dot"></span>Live</span>
       </div>
-      <button class="icon-btn" id="refreshBtn" type="button">↻ Sync (30s)</button>
+      <div class="nav-controls">
+        <button class="icon-btn" id="musicToggleBtn" type="button" title="Play / Mute Music">
+          <span class="eq-bars" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
+          <span id="musicLabel">Off</span>
+        </button>
+        <button class="icon-btn" id="musicNextBtn" type="button" title="Next Track">⏭</button>
+        <button class="icon-btn" id="refreshBtn" type="button">↻ 30s</button>
+      </div>
     </div>
   </nav>
 
@@ -1288,16 +1439,13 @@
         <!-- Wavy Floating Glowing Swiss Cheese Title -->
         <h1 class="hero-title" id="wavyTitle" aria-label="Mike's Fanclub"></h1>
 
-        <!-- Creator Credit + Interactive Feed-Mike Mood Pill -->
+        <!-- Interactive Feed-Mike Mood + Live Last-Active Ticker -->
         <div class="meta-pills">
-          <span class="founder-pill">
-            <img class="dc-emoji" src="hisrat.png" alt="" onerror="this.remove()" />
-            By @thenomaxolotl
-          </span>
           <button class="mood-pill" id="moodPill" type="button" title="Tap to feed Mike cheese!">
             <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.remove()" />
             <span id="moodText">Feed Mike (0)</span>
           </button>
+          <span class="activity-pill" id="activityPill"></span>
         </div>
 
         <div class="stats-strip">
@@ -1315,6 +1463,20 @@
           </div>
         </div>
 
+        <!-- Community Cheese Vault Goal Bar -->
+        <div class="vault-box">
+          <div class="vault-head">
+            <span class="vault-title">
+              <img class="dc-emoji" src="821186-cheeseface.gif" alt="" />
+              Server Cheese Vault
+            </span>
+            <span class="vault-count" id="vaultCount">0 / 100 Levels</span>
+          </div>
+          <div class="vault-bar">
+            <div class="vault-fill" id="vaultFill"></div>
+          </div>
+        </div>
+
         <div class="hero-cta-row">
           <a class="btn-discord" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
             <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
@@ -1327,7 +1489,7 @@
 
     <div class="pinned-banner" id="pinnedBanner"></div>
 
-    <!-- Mode Tabs using your exact GitHub filenames -->
+    <!-- Mode Tabs -->
     <div class="tabs">
       <button class="tab-btn active" data-tab="rankings" type="button">
         <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
@@ -1445,7 +1607,7 @@
 
     <footer>
       <img class="dc-emoji" src="loverat.GIF" alt="" />
-      Mike's Fanclub • Crafted by <strong>@thenomaxolotl</strong> • Powered by Richard Rat
+      Mike's Fanclub • Website &amp; Richard Rat bot by <strong>@thenomaxolotl</strong>
     </footer>
   </main>
 
@@ -1472,7 +1634,17 @@
   <script>
     const SUPABASE_URL = "https://aedbztuxppynhfcnxqws.supabase.co";
     const SUPABASE_KEY = "sb_publishable_1mi-O5wUR5AR8XS7U0Ev2Q_bSKUpyZ8";
-    const FOUNDER_USERNAME = "thenomaxolotl";
+
+    const PLAYLIST = [
+      { file: "ELEGY.mp3",                                       title: "Elegy" },
+      { file: "EPIC.mp3",                                        title: "Epic" },
+      { file: "Kawaii Side Of Life.mp3",                         title: "Kawaii Side Of Life" },
+      { file: "P.S.mp3",                                         title: "P.S." },
+      { file: "PRELUDE VIP.mp3",                                 title: "Prelude VIP" },
+      { file: "PRELUDE.mp3",                                     title: "Prelude" },
+      { file: "TheFatRat & Shiah Maisel - Genius [Chapter 10].mp3", title: "TheFatRat - Genius" },
+      { file: "TheFatRat - Envelope (DOTA 2 Music Pack).mp3",    title: "TheFatRat - Envelope" }
+    ];
 
     const GALLERY_EMOJIS = [
       "821186-cheeseface.gif",
@@ -1483,7 +1655,6 @@
       "hisrat.png"
     ];
 
-    // All 15 Role Tiers mapped to your custom uploaded rat & cheese emojis!
     const ROLE_TIERS = [
       { level: 5,   name: "Left The Nest",       color: "#57F287", img: "rat.GIF",                    note: "Crossed the border into active chat" },
       { level: 10,  name: "Brain Loading...",    color: "#5DADE2", img: "319111-hamsternoshake.gif",  note: "First neurons firing" },
@@ -1508,7 +1679,81 @@
     let activeFilter = "all";
     let countdown = 30;
 
-    // Build wavy per-letter "Mike's Fanclub" title
+    /* ===== SHUFFLED 8-TRACK BACKGROUND MUSIC PLAYER ===== */
+    const bgAudio = document.getElementById("bgAudio");
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    const musicNextBtn = document.getElementById("musicNextBtn");
+    const musicLabel = document.getElementById("musicLabel");
+    const musicToast = document.getElementById("musicToast");
+
+    const shuffled = [...PLAYLIST].sort(() => Math.random() - 0.5);
+    let trackIdx = 0;
+    let userMuted = false;
+    let toastTimer = null;
+
+    bgAudio.volume = 0.35;
+
+    function showToast(text) {
+      musicToast.textContent = text;
+      musicToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => musicToast.classList.remove("show"), 2600);
+    }
+
+    function updateMusicUI(playing) {
+      musicToggleBtn.classList.toggle("music-playing", playing);
+      musicLabel.textContent = playing ? "On" : "Off";
+    }
+
+    function playTrack(idx, announce = true) {
+      trackIdx = (idx + shuffled.length) % shuffled.length;
+      const track = shuffled[trackIdx];
+      bgAudio.src = encodeURIComponent(track.file);
+      bgAudio.play().then(() => {
+        updateMusicUI(true);
+        if (announce) showToast(`🎵 ${track.title}`);
+      }).catch(() => {
+        updateMusicUI(false);
+      });
+    }
+
+    bgAudio.addEventListener("ended", () => playTrack(trackIdx + 1, true));
+
+    musicToggleBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!bgAudio.paused) {
+        bgAudio.pause();
+        userMuted = true;
+        updateMusicUI(false);
+        showToast("🔇 Music muted");
+      } else {
+        userMuted = false;
+        if (!bgAudio.src) playTrack(trackIdx, true);
+        else {
+          bgAudio.play().then(() => {
+            updateMusicUI(true);
+            showToast(`🎵 ${shuffled[trackIdx].title}`);
+          }).catch(() => {});
+        }
+      }
+    });
+
+    musicNextBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      userMuted = false;
+      playTrack(trackIdx + 1, true);
+    });
+
+    // Auto-start music on first tap anywhere on the page (browser autoplay rule)
+    function unlockAudio() {
+      if (!userMuted && bgAudio.paused && !bgAudio.src) {
+        playTrack(trackIdx, true);
+      }
+      document.removeEventListener("pointerdown", unlockAudio);
+    }
+    document.addEventListener("pointerdown", unlockAudio, { once: true });
+
+    /* ===== WAVY TITLE ===== */
     (function buildWavyTitle() {
       const text = "Mike's Fanclub";
       const el = document.getElementById("wavyTitle");
@@ -1532,7 +1777,6 @@
       `;
     }
 
-    // Falling custom rat/cheese sky
     (function initCheeseSky() {
       const sky = document.getElementById("cheeseSky");
       for (let i = 0; i < 18; i++) {
@@ -1559,13 +1803,31 @@
       }
     })();
 
-    // Interactive Feed Mike Cheese Counter & Mood System
+    /* ===== FEED MIKE + CHEESE STORM REWARDS ===== */
     let cheesesFed = Number(localStorage.getItem("mf_cheeses_fed") || 0);
+
+    function triggerCheeseStorm() {
+      const imgs = ["821186-cheeseface.gif", "loverat.GIF", "rat.GIF", "hisrat.png"];
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("img");
+        p.className = "storm-piece";
+        p.src = imgs[i % imgs.length];
+        p.style.left = `${Math.random() * 94}%`;
+        p.style.animationDelay = `${(Math.random() * 0.65).toFixed(2)}s`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 2500);
+      }
+      showToast(`🧀 CHEESE STORM! (${cheesesFed} fed!)`);
+    }
+
     function updateMikeMood() {
       const label = document.getElementById("moodText");
+      const pfp = document.getElementById("mikePfpBtn");
       let mood = "Hungry";
-      if (cheesesFed >= 50) mood = "Cheese God!";
-      else if (cheesesFed >= 25) mood = "Cheese Overload!";
+      if (cheesesFed >= 50) {
+        mood = "Cheese God!";
+        pfp.classList.add("sparkle-mode");
+      } else if (cheesesFed >= 25) mood = "Cheese Overload!";
       else if (cheesesFed >= 10) mood = "Happy Mouse";
       else if (cheesesFed >= 1) mood = "Nibbling";
       label.textContent = cheesesFed === 0 ? "Feed Mike (0)" : `${mood} • ${cheesesFed} fed`;
@@ -1575,6 +1837,8 @@
       cheesesFed++;
       localStorage.setItem("mf_cheeses_fed", String(cheesesFed));
       updateMikeMood();
+
+      if (cheesesFed % 50 === 0) triggerCheeseStorm();
 
       const pfp = document.getElementById("mikePfpBtn");
       pfp.classList.remove("chomp");
@@ -1618,14 +1882,29 @@
       return `<img class="dc-emoji" src="${tier.img}" alt="" onerror="this.remove()" />`;
     }
 
-    function isFounder(username) {
-      return String(username || "").toLowerCase() === FOUNDER_USERNAME;
+    function timeAgo(iso) {
+      if (!iso) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (sec < 60) return "just now";
+      const mins = Math.floor(sec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
     }
 
     function totalCareerXp(lvl, xp) {
       const L = Math.max(0, Number(lvl) || 0);
       const X = Math.max(0, Number(xp) || 0);
       return 50 * L * (L + 1) + X;
+    }
+
+    function getRivalText(member) {
+      if (member.rank <= 1) return "👑 Defending the #1 Cheese Throne!";
+      const rival = allMembers[member.rank - 2];
+      if (!rival) return "";
+      const gap = Math.max(1, totalCareerXp(rival.level, rival.xp) - totalCareerXp(member.level, member.xp) + 1);
+      return `🔥 Only ${gap.toLocaleString()} XP behind #${rival.rank} ${esc(rival.username)}!`;
     }
 
     function animateCounter(el, target, prefix = "") {
@@ -1746,10 +2025,6 @@
           ? `<img class="m-avatar" src="${esc(m.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'m-fallback\\'>${initial}</div>'" />`
           : `<div class="m-fallback">${initial}</div>`;
 
-        const founderHtml = isFounder(m.username)
-          ? `<span class="founder-tag">Founder</span>`
-          : "";
-
         const badgeHtml = tier
           ? `<span class="m-role-badge" style="color:${tier.color};border:1px solid ${tier.color}44;">${roleImg(tier)} ${esc(tier.name)}</span>`
           : "";
@@ -1761,7 +2036,6 @@
             <div class="m-body">
               <div class="m-top">
                 <span class="m-name">${esc(m.username)}</span>
-                ${founderHtml}
                 ${badgeHtml}
               </div>
               <div class="m-bar-wrap">
@@ -1854,22 +2128,23 @@
       const next = getNextTier(lvl);
       const accent = tier ? tier.color : "#ffb703";
       const shareUrl = `${location.origin}${location.pathname}?user=${encodeURIComponent(m.username)}`;
+      const rivalLine = getRivalText(m);
 
       document.getElementById("modalContent").innerHTML = `
         <button class="modal-close" type="button" onclick="closeModal()">✕</button>
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
           <img src="${esc(m.avatar_url || 'pfp.jpg')}" alt="" onerror="this.src='pfp.jpg'"
             style="width:68px;height:68px;border-radius:18px;object-fit:cover;border:2px solid ${accent};box-shadow:0 0 18px ${accent}55;" />
           <div style="min-width:0;">
-            <div style="font-size:0.75rem;font-weight:850;color:var(--cheddar-light);">
-              RANK #${m.rank} OF ${allMembers.length} ${isFounder(m.username) ? '• FOUNDER' : ''}
-            </div>
+            <div style="font-size:0.75rem;font-weight:850;color:var(--cheddar-light);">RANK #${m.rank} OF ${allMembers.length}</div>
             <div style="font-size:1.25rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</div>
             <div style="font-size:0.83rem;font-weight:800;color:${accent};margin-top:2px;display:flex;align-items:center;gap:5px;">
               ${tier ? `${roleImg(tier)} @${esc(tier.name)}` : `<img class="dc-emoji" src="821186-cheeseface.gif" alt="" /> Fresh Cheese Recruit`}
             </div>
           </div>
         </div>
+
+        ${rivalLine ? `<div class="rival-box">${rivalLine}</div>` : ""}
 
         <div class="mini-stats">
           <div class="mini-stat">
@@ -1967,15 +2242,19 @@
         banner.classList.remove("active");
         return;
       }
+      const rivalSub = getRivalText(m);
       banner.classList.add("active");
       banner.onclick = () => openMemberModal(m.user_id);
       banner.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="font-weight:900;color:var(--cheddar-light);">📌 #${m.rank}</span>
-          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong>
-          <span style="font-size:0.8rem;color:var(--cheddar);font-weight:850;">Level ${m.level}</span>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-weight:900;color:var(--cheddar-light);">📌 #${m.rank}</span>
+            <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong>
+            <span style="font-size:0.8rem;color:var(--cheddar);font-weight:850;">Lvl ${m.level}</span>
+          </div>
+          <div style="font-size:0.74rem;color:#fde68a;margin-top:2px;">${rivalSub}</div>
         </div>
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:750;">View Card →</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:750;flex-shrink:0;">Card →</span>
       `;
     }
 
@@ -1996,13 +2275,13 @@
     async function fetchLeaderboard(silent = false) {
       const btn = document.getElementById("refreshBtn");
       if (!silent) {
-        btn.textContent = "↻ Syncing...";
+        btn.textContent = "↻ ...";
         btn.disabled = true;
       }
 
       try {
         const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/leaderboard?select=user_id,username,avatar_url,level,xp&order=level.desc,xp.desc`,
+          `${SUPABASE_URL}/rest/v1/leaderboard?select=user_id,username,avatar_url,level,xp,updated_at&order=level.desc,xp.desc`,
           { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } }
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2015,6 +2294,22 @@
         animateCounter(document.getElementById("statMembers"), allMembers.length);
         animateCounter(document.getElementById("statTopLvl"), highest, "Lvl ");
         animateCounter(document.getElementById("statTotalLvl"), totalLvls);
+
+        // Update Community Cheese Vault Goal Bar
+        const vaultGoal = Math.max(100, Math.ceil((totalLvls + 1) / 100) * 100);
+        const vaultPct = Math.min(100, Math.round((totalLvls / vaultGoal) * 100));
+        document.getElementById("vaultCount").textContent = `${totalLvls.toLocaleString()} / ${vaultGoal.toLocaleString()} Levels`;
+        document.getElementById("vaultFill").style.width = `${vaultPct}%`;
+
+        // Update Live Last-Active Ticker
+        const withTime = allMembers.filter(m => m.updated_at);
+        if (withTime.length > 0) {
+          withTime.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+          const latest = withTime[0];
+          const pill = document.getElementById("activityPill");
+          pill.innerHTML = `Last active: <strong>${esc(latest.username)}</strong> • ${timeAgo(latest.updated_at)}`;
+          pill.classList.add("show");
+        }
 
         renderPodium();
         renderList();
@@ -2030,12 +2325,12 @@
       } catch (e) {
         if (!silent) {
           document.getElementById("rankList").innerHTML =
-            `<div class="empty-state">Couldn't sync right now (${esc(e.message)}). Tap <strong>↻ Sync</strong> above.</div>`;
+            `<div class="empty-state">Couldn't sync right now (${esc(e.message)}). Tap <strong>↻</strong> above.</div>`;
         }
       } finally {
         countdown = 30;
         btn.disabled = false;
-        btn.textContent = `↻ Sync (${countdown}s)`;
+        btn.textContent = `↻ ${countdown}s`;
       }
     }
 
@@ -2078,7 +2373,7 @@
     setInterval(() => {
       countdown--;
       if (countdown <= 0) fetchLeaderboard(true);
-      else document.getElementById("refreshBtn").textContent = `↻ Sync (${countdown}s)`;
+      else document.getElementById("refreshBtn").textContent = `↻ ${countdown}s`;
     }, 1000);
 
     updateCalculator();
