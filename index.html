@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mike's Fanclub • The Cheese Hall of Fame</title>
   <link rel="icon" href="pfp.jpg" type="image/jpeg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #110d09;
@@ -24,6 +25,8 @@
       --silver: #e2e8f0;
       --bronze: #f59e0b;
       --radius: 20px;
+      --beat: 0;
+      --scroll-y: 0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,7 +41,12 @@
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 68px;
+      padding-bottom: 74px;
+    }
+
+    body.arcade-active {
+      overflow: hidden;
+      touch-action: none;
     }
 
     body::before {
@@ -71,7 +79,25 @@
       border-radius: 8px;
     }
 
-    /* Falling Cheese & Custom Rat Emojis Sky */
+    /* Collapse transition wrapper */
+    .site-shell {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.55s ease;
+      transform-origin: center top;
+    }
+
+    .site-shell.collapsing {
+      transform: translateY(105vh) rotate(-6deg) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .site-shell.hidden-for-arcade {
+      display: none;
+    }
+
+    /* 3-Layer 3D Depth Parallax & Beat-Vibrating Falling Sky */
     .cheese-sky {
       position: fixed;
       inset: 0;
@@ -80,12 +106,32 @@
       z-index: 0;
     }
 
+    .cheese-sky.paused * {
+      animation-play-state: paused !important;
+    }
+
+    .sky-layer {
+      position: absolute;
+      inset: -120px 0;
+      will-change: transform;
+    }
+
+    .sky-layer.layer-far { opacity: 0.42; filter: blur(1.4px); }
+    .sky-layer.layer-mid { opacity: 0.68; }
+    .sky-layer.layer-near { opacity: 0.85; }
+
     .cheese-float {
       position: absolute;
-      top: -64px;
+      top: -70px;
       opacity: 0;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
       animation: cheeseFall linear infinite;
+    }
+
+    .cheese-beat-wrap {
+      display: block;
+      transform: scale(calc(1 + var(--beat) * 0.24)) rotate(calc(var(--beat) * 7deg));
+      transition: transform 0.06s linear;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
     }
 
     .cheese-float img {
@@ -96,10 +142,10 @@
 
     @keyframes cheeseFall {
       0% { transform: translate(0, 0) rotate(-14deg) scale(0.85); opacity: 0; }
-      10% { opacity: 0.65; }
-      50% { transform: translate(22px, 54vh) rotate(12deg) scale(1); opacity: 0.55; }
-      90% { opacity: 0.4; }
-      100% { transform: translate(-14px, 114vh) rotate(32deg) scale(0.95); opacity: 0; }
+      10% { opacity: 0.85; }
+      50% { transform: translate(22px, 58vh) rotate(12deg) scale(1); opacity: 0.72; }
+      90% { opacity: 0.5; }
+      100% { transform: translate(-14px, 122vh) rotate(32deg) scale(0.95); opacity: 0; }
     }
 
     .cheese-burst {
@@ -109,7 +155,7 @@
       width: 28px;
       height: 28px;
       object-fit: contain;
-      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease;
+      transition: transform 0.82s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.82s ease;
     }
 
     .storm-piece {
@@ -129,7 +175,7 @@
       100% { transform: translateY(112vh) rotate(320deg) scale(1.1); opacity: 0; }
     }
 
-    /* Now Playing Toast */
+    /* Non-blocking floating radio prompt & toast */
     .music-toast {
       position: fixed;
       bottom: 18px;
@@ -150,7 +196,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
-      max-width: 90vw;
+      max-width: 92vw;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -159,6 +205,35 @@
     .music-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .radio-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(28, 20, 12, 0.92);
+      border: 1px solid var(--border-bright);
+      color: var(--cheddar-light);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      animation: fadeSlideUp 0.4s ease both;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .radio-hint.gone {
+      opacity: 0;
+      transform: translateX(-50%) translateY(18px);
+      pointer-events: none;
     }
 
     /* Sticky Top Navbar */
@@ -257,30 +332,21 @@
       border-color: var(--border-bright);
     }
 
-    /* Music Equalizer Bars inside Audio Button */
+    /* Real Audio-Reactive Equalizer Bars */
     .eq-bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 12px;
-      width: 14px;
+      height: 13px;
+      width: 15px;
     }
 
     .eq-bar {
       width: 3px;
-      height: 4px;
+      height: 3px;
       border-radius: 2px;
       background: var(--cheddar-light);
-      transition: height 0.2s ease;
-    }
-
-    .music-playing .eq-bar:nth-child(1) { animation: eqBounce 0.65s ease-in-out infinite; }
-    .music-playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s ease-in-out infinite 0.15s; }
-    .music-playing .eq-bar:nth-child(3) { animation: eqBounce 0.75s ease-in-out infinite 0.3s; }
-
-    @keyframes eqBounce {
-      0%, 100% { height: 3px; }
-      50% { height: 12px; }
+      transition: height 0.06s linear;
     }
 
     .wrap {
@@ -291,7 +357,12 @@
       padding: 18px 16px 0;
     }
 
-    /* Hero Card */
+    /* 3D Scroll-Driven Hero Dive */
+    .hero-stage {
+      perspective: 1100px;
+      margin-bottom: 16px;
+    }
+
     .hero-card {
       position: relative;
       border-radius: 26px;
@@ -299,7 +370,8 @@
       border: 1.5px solid var(--border);
       overflow: hidden;
       box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55);
-      margin-bottom: 16px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
       animation: fadeSlideUp 0.45s ease both;
     }
 
@@ -342,6 +414,7 @@
       height: 22px;
       margin-top: -2px;
       z-index: 1;
+      transform-origin: top center;
     }
 
     .hero-body {
@@ -353,7 +426,7 @@
       text-align: center;
     }
 
-    /* Seamless Melted Cheese PFP Frame */
+    /* Beat-Reactive & Trembling Seamless Melted Cheese PFP Frame */
     .mike-avatar-wrap {
       position: relative;
       margin-top: -74px;
@@ -362,24 +435,37 @@
       border-radius: 28px;
       padding: 5px;
       background: linear-gradient(180deg, #ffe066 0%, #ffb703 52%, #fb8500 100%);
-      box-shadow: 0 10px 28px rgba(251, 133, 0, 0.42);
+      box-shadow:
+        0 10px 28px rgba(251, 133, 0, 0.42),
+        0 0 calc(16px + var(--beat) * 34px) rgba(255, 198, 40, calc(0.28 + var(--beat) * 0.58));
       z-index: 3;
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(calc(1 + var(--beat) * 0.085));
+      transition: transform 0.07s linear, box-shadow 0.08s linear;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .mike-avatar-wrap.sparkle-mode {
-      box-shadow: 0 0 26px rgba(255, 224, 102, 0.85), 0 0 50px rgba(255, 183, 3, 0.45);
-      animation: sparklePulse 2.2s ease-in-out infinite alternate;
+      box-shadow:
+        0 0 calc(24px + var(--beat) * 36px) rgba(255, 224, 102, 0.88),
+        0 0 54px rgba(255, 183, 3, 0.48);
     }
 
-    @keyframes sparklePulse {
-      from { box-shadow: 0 0 18px rgba(255, 224, 102, 0.65), 0 0 36px rgba(255, 183, 3, 0.35); }
-      to { box-shadow: 0 0 30px rgba(255, 240, 150, 0.95), 0 0 56px rgba(251, 133, 0, 0.6); }
+    .mike-avatar-wrap.near-unlock {
+      animation: mikeTremble 0.22s ease-in-out infinite;
+      box-shadow: 0 0 34px rgba(255, 224, 102, 0.98), 0 0 65px rgba(251, 133, 0, 0.8);
+    }
+
+    @keyframes mikeTremble {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+      25% { transform: translate(-2px, 1px) rotate(-2deg) scale(1.05); }
+      50% { transform: translate(2px, -1px) rotate(2deg) scale(1.03); }
+      75% { transform: translate(-1px, -2px) rotate(-1.5deg) scale(1.06); }
     }
 
     .mike-avatar-wrap.chomp {
-      transform: scale(1.1) rotate(-3deg);
+      transform: scale(1.13) rotate(-3deg) !important;
     }
 
     .mike-avatar-wrap img.mike-pfp {
@@ -392,6 +478,7 @@
       display: block;
       background: #201811;
       border: 2.5px solid #24190d;
+      pointer-events: none;
     }
 
     .pfp-drip-svg {
@@ -435,6 +522,7 @@
       text-transform: uppercase;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
       border: 1.5px solid #1f1710;
+      pointer-events: none;
     }
 
     .hero-tag {
@@ -494,7 +582,6 @@
       }
     }
 
-    /* Interactive Mike Mood + Last Active Ticker */
     .meta-pills {
       display: flex;
       align-items: center;
@@ -517,6 +604,7 @@
       border-radius: 999px;
       cursor: pointer;
       transition: transform 0.14s ease;
+      user-select: none;
     }
 
     .mood-pill:active { transform: scale(0.95); }
@@ -573,7 +661,6 @@
       margin-top: 2px;
     }
 
-    /* Community Cheese Vault Goal Bar */
     .vault-box {
       width: 100%;
       margin-top: 12px;
@@ -737,13 +824,14 @@
     .view-panel { display: none; }
     .view-panel.active { display: block; animation: fadeSlideUp 0.28s ease both; }
 
-    /* Top 3 Champions Podium */
+    /* 3D Cheese-Block Podium */
     .podium-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       align-items: end;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
+      perspective: 900px;
     }
 
     .podium-grid.single { grid-template-columns: minmax(0, 340px); justify-content: center; }
@@ -754,20 +842,28 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 22px;
-      padding: 16px 10px 14px;
+      padding: 16px 10px 16px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transform: rotateX(4deg);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
       overflow: hidden;
     }
 
-    .podium-card:hover { transform: translateY(-4px); }
+    .podium-card:hover {
+      transform: translateY(-6px) rotateX(0deg);
+    }
 
     .podium-card.p1 {
-      background: linear-gradient(180deg, rgba(255, 183, 3, 0.22) 0%, var(--surface-solid) 70%);
-      border-color: rgba(255, 183, 3, 0.65);
-      padding-top: 20px;
-      box-shadow: 0 14px 36px rgba(255, 183, 3, 0.18);
+      background:
+        radial-gradient(circle at 16% 86%, rgba(180, 83, 9, 0.32) 7px, transparent 7.5px),
+        radial-gradient(circle at 84% 78%, rgba(180, 83, 9, 0.28) 5px, transparent 5.5px),
+        linear-gradient(180deg, rgba(255, 183, 3, 0.26) 0%, var(--surface-solid) 72%);
+      border-color: rgba(255, 183, 3, 0.72);
+      padding-top: 22px;
+      padding-bottom: 22px;
+      box-shadow: 0 9px 0 rgba(180, 83, 9, 0.55), 0 18px 36px rgba(255, 183, 3, 0.2);
     }
 
     .podium-card.p1::after {
@@ -786,13 +882,15 @@
     }
 
     .podium-card.p2 {
-      background: linear-gradient(180deg, rgba(226, 232, 240, 0.12) 0%, var(--surface-solid) 70%);
-      border-color: rgba(226, 232, 240, 0.35);
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.13) 0%, var(--surface-solid) 70%);
+      border-color: rgba(226, 232, 240, 0.38);
+      box-shadow: 0 6px 0 rgba(100, 116, 139, 0.38), 0 12px 24px rgba(0, 0, 0, 0.45);
     }
 
     .podium-card.p3 {
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, var(--surface-solid) 70%);
-      border-color: rgba(245, 158, 11, 0.38);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.15) 0%, var(--surface-solid) 70%);
+      border-color: rgba(245, 158, 11, 0.42);
+      box-shadow: 0 5px 0 rgba(146, 64, 14, 0.45), 0 12px 24px rgba(0, 0, 0, 0.45);
     }
 
     .crown-wrap {
@@ -938,11 +1036,12 @@
       color: var(--cheddar-light);
     }
 
-    /* Ranking Cards */
+    /* 3D Scroll-Tilting Member Cards */
     .rank-list {
       display: flex;
       flex-direction: column;
       gap: 9px;
+      perspective: 950px;
     }
 
     .member-card {
@@ -954,19 +1053,20 @@
       border-radius: 18px;
       padding: 12px 14px;
       cursor: pointer;
-      animation: cardSlideIn 0.35s ease both;
-      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+      opacity: 0;
+      transform: perspective(800px) rotateX(18deg) translateY(18px) scale(0.97);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    @keyframes cardSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .member-card.in-view {
+      opacity: 1;
+      transform: perspective(800px) rotateX(0deg) translateY(0) scale(1);
     }
 
-    .member-card:hover {
+    .member-card.in-view:hover {
       background: var(--surface-hover);
       border-color: var(--border-bright);
-      transform: translateX(3px);
+      transform: translateX(4px);
     }
 
     .rank-num {
@@ -1194,6 +1294,20 @@
       font-weight: 700;
     }
 
+    /* Subtle Hidden Trigger Word ("forever") */
+    .secret-word {
+      color: #ffdfa0;
+      border-bottom: 1px dotted rgba(255, 204, 77, 0.45);
+      text-shadow: 0 0 8px rgba(255, 183, 3, 0.28);
+      cursor: pointer;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
+    }
+
+    .secret-word:hover {
+      color: #ffe066;
+      text-shadow: 0 0 12px rgba(255, 224, 102, 0.7);
+    }
+
     .calc-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1235,8 +1349,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(10, 7, 4, 0.84);
+      z-index: 70;
+      background: rgba(10, 7, 4, 0.86);
       backdrop-filter: blur(12px);
       display: none;
       align-items: center;
@@ -1248,7 +1362,7 @@
 
     .collector-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: linear-gradient(155deg, #271d13 0%, #140f0a 100%);
       border: 1.5px solid rgba(255, 183, 3, 0.5);
       border-radius: 26px;
@@ -1348,6 +1462,34 @@
       border-color: var(--cheddar);
     }
 
+    .arcade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 183, 3, 0.06);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+    }
+
+    .arcade-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .arcade-row-left img {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
     .empty-state {
       text-align: center;
       padding: 36px 18px;
@@ -1380,236 +1522,347 @@
     }
 
     footer strong { color: var(--cheddar-light); }
+
+    /* ===== SECRET 1,500-TAP ARCADE OVERLAY ===== */
+    .arcade-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 183, 3, 0.2), transparent),
+        #0c0905;
+      display: none;
+      flex-direction: column;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .arcade-overlay.open { display: flex; }
+
+    .arcade-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(to bottom, rgba(12, 9, 5, 0.92), transparent);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(31, 24, 17, 0.88);
+      border: 1px solid var(--border-bright);
+      color: var(--cheddar-light);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      pointer-events: auto;
+    }
+
+    #arcadeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .arcade-gameover {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: rgba(10, 7, 4, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .arcade-gameover.open { display: flex; }
+
+    .btn-discord-auth {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: none;
+      background: #5865F2;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(88, 101, 242, 0.35);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep));
+      color: #1c1205;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="cheese-sky" id="cheeseSky"></div>
+  <!-- 3-Layer 3D Depth Parallax Falling Sky -->
+  <div class="cheese-sky" id="cheeseSky">
+    <div class="sky-layer layer-far" id="skyFar"></div>
+    <div class="sky-layer layer-mid" id="skyMid"></div>
+    <div class="sky-layer layer-near" id="skyNear"></div>
+  </div>
+
   <div class="music-toast" id="musicToast">🎵 Now Playing...</div>
+  <button class="radio-hint" id="radioHint" type="button">🎵 Tap anywhere for beat-reactive radio</button>
   <audio id="bgAudio" preload="none"></audio>
 
-  <nav class="navbar">
-    <div class="nav-inner">
-      <div class="nav-brand">
-        <img class="brand-pfp" src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
-        <span>Mike's Fanclub</span>
-        <span class="live-pill"><span class="live-dot"></span>Live</span>
-      </div>
-      <div class="nav-controls">
-        <button class="icon-btn" id="musicToggleBtn" type="button" title="Play / Mute Music">
-          <span class="eq-bars" aria-hidden="true">
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-          </span>
-          <span id="musicLabel">Off</span>
-        </button>
-        <button class="icon-btn" id="musicNextBtn" type="button" title="Next Track">⏭</button>
-        <button class="icon-btn" id="refreshBtn" type="button">↻ 30s</button>
-      </div>
-    </div>
-  </nav>
-
-  <main class="wrap">
-    <!-- Hero Banner -->
-    <section class="hero-card">
-      <div class="hero-banner">
-        <img src="banner.jpg" alt="Mike's Fanclub Banner" onerror="this.style.display='none'" />
-      </div>
-      <svg class="cheese-drip" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,0 L1200,0 L1200,12 C1140,12 1130,36 1080,36 C1030,36 1020,10 950,10 C885,10 875,42 820,42 C765,42 760,14 690,14 C625,14 615,34 560,34 C505,34 495,10 420,10 C355,10 345,40 285,40 C225,40 215,12 145,12 C85,12 70,32 25,32 C10,32 5,20 0,16 Z" fill="#ffb703" opacity="0.28"></path>
-      </svg>
-
-      <div class="hero-body">
-        <!-- Seamless Melted Cheese PFP Frame -->
-        <div class="mike-avatar-wrap" id="mikePfpBtn" title="Tap Mike to feed him cheese!">
-          <img class="mike-pfp" src="pfp.jpg" alt="Mike Icon" onerror="this.style.display='none'" />
-          <span class="tap-hint">Feed Mike!</span>
-          <svg class="pfp-drip-svg" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,0 L100,0 L100,4 C94,4 91,15 84,15 C77,15 74,4 66,4 C58,4 56,21 48,21 C40,21 38,5 30,5 C22,5 20,14 13,14 C6,14 4,4 0,4 Z" fill="#fb8500"/>
-            <ellipse class="drop-fall-1" cx="48" cy="20" rx="3.4" ry="4.6" fill="#ffb703"/>
-            <ellipse class="drop-fall-2" cx="84" cy="14" rx="2.7" ry="3.7" fill="#fb8500"/>
-          </svg>
+  <div class="site-shell" id="siteShell">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="nav-brand">
+          <img class="brand-pfp" src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
+          <span>Mike's Fanclub</span>
+          <span class="live-pill"><span class="live-dot"></span>Live</span>
         </div>
-
-        <div class="hero-tag">
-          <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
-          Official Ratbellion Cheese Board
-        </div>
-
-        <!-- Wavy Floating Glowing Swiss Cheese Title -->
-        <h1 class="hero-title" id="wavyTitle" aria-label="Mike's Fanclub"></h1>
-
-        <!-- Interactive Feed-Mike Mood + Live Last-Active Ticker -->
-        <div class="meta-pills">
-          <button class="mood-pill" id="moodPill" type="button" title="Tap to feed Mike cheese!">
-            <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.remove()" />
-            <span id="moodText">Feed Mike (0)</span>
-          </button>
-          <span class="activity-pill" id="activityPill"></span>
-        </div>
-
-        <div class="stats-strip">
-          <div class="stat-pill">
-            <div class="stat-val" id="statMembers">0</div>
-            <div class="stat-lbl">Ranked Rats</div>
-          </div>
-          <div class="stat-pill">
-            <div class="stat-val" id="statTopLvl">Lvl 0</div>
-            <div class="stat-lbl">Top Cheese</div>
-          </div>
-          <div class="stat-pill">
-            <div class="stat-val" id="statTotalLvl">0</div>
-            <div class="stat-lbl">Total Levels</div>
-          </div>
-        </div>
-
-        <!-- Community Cheese Vault Goal Bar -->
-        <div class="vault-box">
-          <div class="vault-head">
-            <span class="vault-title">
-              <img class="dc-emoji" src="821186-cheeseface.gif" alt="" />
-              Server Cheese Vault
+        <div class="nav-controls">
+          <button class="icon-btn" id="musicToggleBtn" type="button" title="Play / Mute Music">
+            <span class="eq-bars" aria-hidden="true">
+              <span class="eq-bar" id="eq1"></span>
+              <span class="eq-bar" id="eq2"></span>
+              <span class="eq-bar" id="eq3"></span>
             </span>
-            <span class="vault-count" id="vaultCount">0 / 100 Levels</span>
-          </div>
-          <div class="vault-bar">
-            <div class="vault-fill" id="vaultFill"></div>
-          </div>
-        </div>
-
-        <div class="hero-cta-row">
-          <a class="btn-discord" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
-            <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
-            Join Mike's Fanclub ↗
-          </a>
-          <button class="btn-pin" id="pinMeBtn" type="button">📌 Pin My Rank</button>
+            <span id="musicLabel">Off</span>
+          </button>
+          <button class="icon-btn" id="musicNextBtn" type="button" title="Next Track">⏭</button>
+          <button class="icon-btn" id="refreshBtn" type="button">↻ 30s</button>
         </div>
       </div>
-    </section>
+    </nav>
 
-    <div class="pinned-banner" id="pinnedBanner"></div>
-
-    <!-- Mode Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="rankings" type="button">
-        <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
-        Board
-      </button>
-      <button class="tab-btn" data-tab="milestones" type="button">
-        <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
-        Roles
-      </button>
-      <button class="tab-btn" data-tab="compare" type="button">
-        <img class="dc-emoji" src="ratratingtunes.GIF" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
-        Duel
-      </button>
-      <button class="tab-btn" data-tab="calculator" type="button">
-        <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
-        XP Calc
-      </button>
-    </div>
-
-    <!-- TAB 1: LEADERBOARD -->
-    <section class="view-panel active" id="tab-rankings">
-      <div id="podiumContainer"></div>
-
-      <div class="filter-bar">
-        <div class="search-wrap">
-          <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <main class="wrap">
+      <!-- 3D Scroll-Driven Hero Card -->
+      <div class="hero-stage">
+        <section class="hero-card" id="heroCard">
+          <div class="hero-banner">
+            <img src="banner.jpg" alt="Mike's Fanclub Banner" onerror="this.style.display='none'" />
+          </div>
+          <svg class="cheese-drip" id="heroDrip" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,0 L1200,0 L1200,12 C1140,12 1130,36 1080,36 C1030,36 1020,10 950,10 C885,10 875,42 820,42 C765,42 760,14 690,14 C625,14 615,34 560,34 C505,34 495,10 420,10 C355,10 345,40 285,40 C225,40 215,12 145,12 C85,12 70,32 25,32 C10,32 5,20 0,16 Z" fill="#ffb703" opacity="0.28"></path>
           </svg>
-          <input id="searchInput" type="search" placeholder="Search any rat by username or ID..." autocomplete="off" />
-        </div>
-        <div class="chip-row" id="filterChips">
-          <button class="chip active" data-filter="all" type="button">
-            <img class="dc-emoji" src="821186-cheeseface.gif" alt="" /> All Rats
-          </button>
-          <button class="chip" data-filter="5" type="button">
-            <img class="dc-emoji" src="rat.GIF" alt="" /> Lvl 5+
-          </button>
-          <button class="chip" data-filter="25" type="button">
-            <img class="dc-emoji" src="ratratingtunes.GIF" alt="" /> Lvl 25+
-          </button>
-          <button class="chip" data-filter="60" type="button">
-            <img class="dc-emoji" src="loverat.GIF" alt="" /> Lvl 60+
-          </button>
-          <button class="chip" data-filter="100" type="button">
-            <img class="dc-emoji" src="hisrat.png" alt="" /> Lvl 100+
-          </button>
-        </div>
-      </div>
 
-      <div class="rank-list" id="rankList">
-        <div class="empty-state">Sniffing out the latest cheese rankings...</div>
-      </div>
+          <div class="hero-body">
+            <!-- Seamless Melted Cheese PFP Frame -->
+            <div class="mike-avatar-wrap" id="mikePfpBtn" title="Tap Mike to feed him cheese!">
+              <img class="mike-pfp" src="pfp.jpg" alt="Mike Icon" onerror="this.style.display='none'" />
+              <span class="tap-hint">Feed Mike!</span>
+              <svg class="pfp-drip-svg" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,0 L100,0 L100,4 C94,4 91,15 84,15 C77,15 74,4 66,4 C58,4 56,21 48,21 C40,21 38,5 30,5 C22,5 20,14 13,14 C6,14 4,4 0,4 Z" fill="#fb8500"/>
+                <ellipse class="drop-fall-1" cx="48" cy="20" rx="3.4" ry="4.6" fill="#ffb703"/>
+                <ellipse class="drop-fall-2" cx="84" cy="14" rx="2.7" ry="3.7" fill="#fb8500"/>
+              </svg>
+            </div>
 
-      <button class="load-more" id="loadMoreBtn" type="button" style="display:none;">Load more members</button>
-    </section>
+            <div class="hero-tag">
+              <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+              Official Ratbellion Cheese Board
+            </div>
 
-    <!-- TAB 2: 15 MILESTONE ROLES -->
-    <section class="view-panel" id="tab-milestones">
-      <div class="roadmap" id="roadmapList"></div>
-    </section>
+            <h1 class="hero-title" id="wavyTitle" aria-label="Mike's Fanclub"></h1>
 
-    <!-- TAB 3: HEAD-TO-HEAD COMPARE -->
-    <section class="view-panel" id="tab-compare">
-      <div class="info-box">
-        <h3>
-          <img class="dc-emoji" src="ratratingtunes.GIF" alt="" />
-          Cheese-Off Rat Duel
-        </h3>
-        <p>Pick any two members to compare their rank, career cheese XP, and who's ahead.</p>
-        <div class="calc-grid">
-          <div class="calc-field">
-            <label for="cmpA">Rat #1</label>
-            <select id="cmpA"></select>
+            <div class="meta-pills">
+              <button class="mood-pill" id="moodPill" type="button" title="Tap to feed Mike cheese!">
+                <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.remove()" />
+                <span id="moodText">Feed Mike (0)</span>
+              </button>
+              <span class="activity-pill" id="activityPill"></span>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <div class="stat-val" id="statMembers">0</div>
+                <div class="stat-lbl">Ranked Rats</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val" id="statTopLvl">Lvl 0</div>
+                <div class="stat-lbl">Top Cheese</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val" id="statTotalLvl">0</div>
+                <div class="stat-lbl">Total Levels</div>
+              </div>
+            </div>
+
+            <div class="vault-box">
+              <div class="vault-head">
+                <span class="vault-title">
+                  <img class="dc-emoji" src="821186-cheeseface.gif" alt="" />
+                  Server Cheese Vault
+                </span>
+                <span class="vault-count" id="vaultCount">0 / 100 Levels</span>
+              </div>
+              <div class="vault-bar">
+                <div class="vault-fill" id="vaultFill"></div>
+              </div>
+            </div>
+
+            <div class="hero-cta-row">
+              <a class="btn-discord" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
+                <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
+                Join Mike's Fanclub ↗
+              </a>
+              <button class="btn-pin" id="pinMeBtn" type="button">📌 Pin My Rank</button>
+            </div>
           </div>
-          <div class="calc-field">
-            <label for="cmpB">Rat #2</label>
-            <select id="cmpB"></select>
+        </section>
+      </div>
+
+      <div class="pinned-banner" id="pinnedBanner"></div>
+
+      <!-- Mode Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="rankings" type="button">
+          <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
+          Board
+        </button>
+        <button class="tab-btn" data-tab="milestones" type="button">
+          <img class="dc-emoji" src="rat.GIF" alt="" onerror="this.replaceWith(document.createTextNode('🐭'))" />
+          Roles
+        </button>
+        <button class="tab-btn" data-tab="compare" type="button">
+          <img class="dc-emoji" src="ratratingtunes.GIF" alt="" onerror="this.replaceWith(document.createTextNode('⚔️'))" />
+          Duel
+        </button>
+        <button class="tab-btn" data-tab="calculator" type="button">
+          <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" onerror="this.replaceWith(document.createTextNode('⚡'))" />
+          XP Calc
+        </button>
+      </div>
+
+      <!-- TAB 1: LEADERBOARD -->
+      <section class="view-panel active" id="tab-rankings">
+        <div id="podiumContainer"></div>
+
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search any rat by username or ID..." autocomplete="off" />
+          </div>
+          <div class="chip-row" id="filterChips">
+            <button class="chip active" data-filter="all" type="button">
+              <img class="dc-emoji" src="821186-cheeseface.gif" alt="" /> All Rats
+            </button>
+            <button class="chip" data-filter="5" type="button">
+              <img class="dc-emoji" src="rat.GIF" alt="" /> Lvl 5+
+            </button>
+            <button class="chip" data-filter="25" type="button">
+              <img class="dc-emoji" src="ratratingtunes.GIF" alt="" /> Lvl 25+
+            </button>
+            <button class="chip" data-filter="60" type="button">
+              <img class="dc-emoji" src="loverat.GIF" alt="" /> Lvl 60+
+            </button>
+            <button class="chip" data-filter="100" type="button">
+              <img class="dc-emoji" src="hisrat.png" alt="" /> Lvl 100+
+            </button>
           </div>
         </div>
-        <div class="calc-result" id="cmpOutput">Need at least 1 ranked member to compare.</div>
-      </div>
-    </section>
 
-    <!-- TAB 4: XP & CALCULATOR -->
-    <section class="view-panel" id="tab-calculator">
-      <div class="info-box">
-        <h3>
-          <img class="dc-emoji" src="821186-cheeseface.gif" alt="" />
-          How Richard Rat XP Works
-        </h3>
-        <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
-        <p>• Leveling from <code>L</code> to <code>L + 1</code> needs <code>(L + 1) × 100 XP</code>.</p>
-        <p>• Past <strong>Level 100 | The Ultimate Mike</strong>, your level and progress bar keep going forever!</p>
-      </div>
-
-      <div class="info-box">
-        <h3>
-          <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" />
-          Cheese Grind Calculator
-        </h3>
-        <div class="calc-grid">
-          <div class="calc-field">
-            <label for="calcFrom">Current Level</label>
-            <input id="calcFrom" type="number" min="0" max="9999" value="20" />
-          </div>
-          <div class="calc-field">
-            <label for="calcTo">Target Level</label>
-            <input id="calcTo" type="number" min="1" max="9999" value="60" />
-          </div>
+        <div class="rank-list" id="rankList">
+          <div class="empty-state">Sniffing out the latest cheese rankings...</div>
         </div>
-        <div class="calc-result" id="calcOutput"></div>
-      </div>
-    </section>
 
-    <footer>
-      <img class="dc-emoji" src="loverat.GIF" alt="" />
-      Mike's Fanclub • Website &amp; Richard Rat bot by <strong>@thenomaxolotl</strong>
-    </footer>
-  </main>
+        <button class="load-more" id="loadMoreBtn" type="button" style="display:none;">Load more members</button>
+      </section>
+
+      <!-- TAB 2: 15 MILESTONE ROLES -->
+      <section class="view-panel" id="tab-milestones">
+        <div class="roadmap" id="roadmapList"></div>
+      </section>
+
+      <!-- TAB 3: HEAD-TO-HEAD COMPARE -->
+      <section class="view-panel" id="tab-compare">
+        <div class="info-box">
+          <h3>
+            <img class="dc-emoji" src="ratratingtunes.GIF" alt="" />
+            Cheese-Off Rat Duel
+          </h3>
+          <p>Pick any two members to compare their rank, career cheese XP, and who's ahead.</p>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="cmpA">Rat #1</label>
+              <select id="cmpA"></select>
+            </div>
+            <div class="calc-field">
+              <label for="cmpB">Rat #2</label>
+              <select id="cmpB"></select>
+            </div>
+          </div>
+          <div class="calc-result" id="cmpOutput">Need at least 1 ranked member to compare.</div>
+        </div>
+      </section>
+
+      <!-- TAB 4: XP & CALCULATOR (with subtle hidden "forever" scoreboard trigger) -->
+      <section class="view-panel" id="tab-calculator">
+        <div class="info-box">
+          <h3>
+            <img class="dc-emoji" src="821186-cheeseface.gif" alt="" />
+            How Richard Rat XP Works
+          </h3>
+          <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
+          <p>• Leveling from <code>L</code> to <code>L + 1</code> needs <code>(L + 1) × 100 XP</code>.</p>
+          <p>• Past <strong>Level 100 | The Ultimate Mike</strong>, your level and progress bar keep going <span class="secret-word" id="secretForeverTrigger" role="button" tabindex="0">forever</span>!</p>
+        </div>
+
+        <div class="info-box">
+          <h3>
+            <img class="dc-emoji" src="319111-hamsternoshake.gif" alt="" />
+            Cheese Grind Calculator
+          </h3>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="calcFrom">Current Level</label>
+              <input id="calcFrom" type="number" min="0" max="9999" value="20" />
+            </div>
+            <div class="calc-field">
+              <label for="calcTo">Target Level</label>
+              <input id="calcTo" type="number" min="1" max="9999" value="60" />
+            </div>
+          </div>
+          <div class="calc-result" id="calcOutput"></div>
+        </div>
+      </section>
+
+      <footer>
+        <img class="dc-emoji" src="loverat.GIF" alt="" />
+        Mike's Fanclub • Website &amp; Richard Rat bot by <strong>@thenomaxolotl</strong>
+      </footer>
+    </main>
+  </div>
 
   <!-- Holographic Cheese Collector Card Modal -->
   <div class="modal-backdrop" id="memberModal">
@@ -1631,19 +1884,87 @@
     </div>
   </div>
 
+  <!-- Secret Arcade Hall of Fame Modal (Triggered by hidden "forever" word) -->
+  <div class="modal-backdrop" id="secretBoardModal">
+    <div class="collector-card">
+      <button class="modal-close" type="button" onclick="closeSecretBoard()">✕</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <img class="dc-emoji" src="hisrat.png" alt="" />
+        <h3 style="font-size:1.12rem;font-weight:950;color:var(--cheddar-light);">Secret Cheese Arcade</h3>
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Verified high scores from members who unlocked the hidden game.</p>
+      <div id="secretStatusBanner" style="display:none;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;padding:8px 11px;border-radius:11px;font-size:0.8rem;font-weight:800;margin-bottom:10px;"></div>
+      <div id="secretBoardList" style="max-height:270px;overflow-y:auto;"></div>
+      <div id="secretHintFooter" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--muted);font-weight:800;">
+        <span>🔒 Hidden Game</span>
+        <span id="secretProgressText" style="color:var(--cheddar-light);">??? / 1,500</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Secret 1,500-Tap Arcade Overlay -->
+  <div class="arcade-overlay" id="arcadeOverlay">
+    <div class="arcade-hud">
+      <div class="hud-pill" id="hudScore">🧀 0</div>
+      <div class="hud-pill" id="hudCombo">x1</div>
+      <div class="hud-pill" id="hudLives">❤️❤️❤️</div>
+    </div>
+    <canvas id="arcadeCanvas"></canvas>
+
+    <div class="arcade-gameover" id="arcadeGameOver">
+      <div class="collector-card" style="max-height:88vh;overflow-y:auto;">
+        <div style="text-align:center;margin-bottom:12px;">
+          <img src="mike-catch.png" alt="Mike" onerror="this.src='pfp.jpg'" style="width:68px;height:68px;object-fit:contain;margin-bottom:4px;" />
+          <h3 style="font-size:1.35rem;font-weight:950;color:var(--cheddar-light);">CHEESE RUN OVER!</h3>
+          <div style="font-size:0.85rem;color:var(--muted);margin-top:2px;">Next unlock requires 1,500 fresh feeds</div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-lbl">Final Score</div>
+            <div class="mini-stat-val" id="goScore">0</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-lbl">Best Combo</div>
+            <div class="mini-stat-val" id="goCombo">0</div>
+          </div>
+        </div>
+
+        <div id="goSaveBox"></div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:0.76rem;font-weight:900;text-transform:uppercase;color:var(--cheddar-light);letter-spacing:0.06em;margin-bottom:6px;">
+            🏆 Verified Arcade Scoreboard
+          </div>
+          <div id="goScoreboardList" style="max-height:175px;overflow-y:auto;"></div>
+        </div>
+
+        <button class="btn-ghost" type="button" onclick="exitArcade()">Return to Mike's Fanclub</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://aedbztuxppynhfcnxqws.supabase.co";
     const SUPABASE_KEY = "sb_publishable_1mi-O5wUR5AR8XS7U0Ev2Q_bSKUpyZ8";
+    const SITE_REDIRECT_URL = "https://mikefanonly.github.io/mikes-fanclub/";
+    const GITHUB_REPO = "MikeFanonly/mikes-fanclub";
+    const UNLOCK_INTERVAL = 1500;
 
-    const PLAYLIST = [
-      { file: "ELEGY.mp3",                                       title: "Elegy" },
-      { file: "EPIC.mp3",                                        title: "Epic" },
-      { file: "Kawaii Side Of Life.mp3",                         title: "Kawaii Side Of Life" },
-      { file: "P.S.mp3",                                         title: "P.S." },
-      { file: "PRELUDE VIP.mp3",                                 title: "Prelude VIP" },
-      { file: "PRELUDE.mp3",                                     title: "Prelude" },
-      { file: "TheFatRat & Shiah Maisel - Genius [Chapter 10].mp3", title: "TheFatRat - Genius" },
-      { file: "TheFatRat - Envelope (DOTA 2 Music Pack).mp3",    title: "TheFatRat - Envelope" }
+    // Initialize Supabase JS client (handles Discord OAuth + RPC securely)
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    const FALLBACK_PLAYLIST = [
+      { path: "ELEGY.mp3",                                         title: "Elegy" },
+      { path: "EPIC.mp3",                                          title: "Epic" },
+      { path: "Kawaii Side Of Life.mp3",                           title: "Kawaii Side Of Life" },
+      { path: "P.S.mp3",                                           title: "P.S." },
+      { path: "PRELUDE VIP.mp3",                                   title: "Prelude VIP" },
+      { path: "PRELUDE.mp3",                                       title: "Prelude" },
+      { path: "TheFatRat & Shiah Maisel - Genius [Chapter 10].mp3", title: "TheFatRat - Genius" },
+      { path: "TheFatRat - Envelope (DOTA 2 Music Pack).mp3",      title: "TheFatRat - Envelope" }
     ];
 
     const GALLERY_EMOJIS = [
@@ -1678,20 +1999,137 @@
     let visibleCount = PAGE_SIZE;
     let activeFilter = "all";
     let countdown = 30;
+    let arcadeRunning = false;
+    let currentBeatEnergy = 0;
 
-    /* ===== SHUFFLED 8-TRACK BACKGROUND MUSIC PLAYER ===== */
+    /* ===== AUTO-SCANNING SHUFFLED RADIO + REAL BEAT ANALYZER ===== */
     const bgAudio = document.getElementById("bgAudio");
     const musicToggleBtn = document.getElementById("musicToggleBtn");
     const musicNextBtn = document.getElementById("musicNextBtn");
     const musicLabel = document.getElementById("musicLabel");
     const musicToast = document.getElementById("musicToast");
+    const radioHint = document.getElementById("radioHint");
+    const eqBars = [document.getElementById("eq1"), document.getElementById("eq2"), document.getElementById("eq3")];
 
-    const shuffled = [...PLAYLIST].sort(() => Math.random() - 0.5);
+    let playlist = [...FALLBACK_PLAYLIST].sort(() => Math.random() - 0.5);
     let trackIdx = 0;
     let userMuted = false;
+    let consecutiveAudioErrors = 0;
     let toastTimer = null;
 
-    bgAudio.volume = 0.35;
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let audioGraphReady = false;
+    let beatRafId = null;
+
+    bgAudio.volume = 0.36;
+
+    function encodeRepoPath(p) {
+      return p.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function cleanSongTitle(name) {
+      return name.replace(/\.(mp3|wav|ogg|m4a)$/i, "").replace(/[_]+/g, " ").trim();
+    }
+
+    // Automatically scan both root folder and music/ folder on GitHub!
+    async function discoverRepoTracks() {
+      try {
+        const urls = [
+          `https://api.github.com/repos/${GITHUB_REPO}/contents`,
+          `https://api.github.com/repos/${GITHUB_REPO}/contents/music`
+        ];
+        const results = await Promise.allSettled(
+          urls.map(u => fetch(u, { headers: { Accept: "application/vnd.github.v3+json" } }).then(r => r.ok ? r.json() : []))
+        );
+        const foundMap = new Map();
+        FALLBACK_PLAYLIST.forEach(t => foundMap.set(t.path, t));
+
+        for (const res of results) {
+          if (res.status === "fulfilled" && Array.isArray(res.value)) {
+            for (const item of res.value) {
+              if (item && item.type === "file" && /\.(mp3|ogg|wav|m4a)$/i.test(item.name)) {
+                if (!foundMap.has(item.path)) {
+                  foundMap.set(item.path, { path: item.path, title: cleanSongTitle(item.name) });
+                }
+              }
+            }
+          }
+        }
+
+        const currentPath = playlist[trackIdx]?.path;
+        const fresh = [...foundMap.values()].sort(() => Math.random() - 0.5);
+        if (currentPath) {
+          const idx = fresh.findIndex(t => t.path === currentPath);
+          if (idx > 0) {
+            const [cur] = fresh.splice(idx, 1);
+            fresh.unshift(cur);
+            trackIdx = 0;
+          }
+        }
+        playlist = fresh;
+      } catch (_) {}
+    }
+
+    function setupAudioAnalyzer() {
+      if (audioGraphReady) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(bgAudio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.72;
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        audioGraphReady = true;
+      } catch (_) {
+        audioGraphReady = false;
+      }
+    }
+
+    function startBeatLoop() {
+      if (beatRafId) return;
+      function tick() {
+        if (bgAudio.paused) {
+          currentBeatEnergy = 0;
+          document.documentElement.style.setProperty("--beat", "0");
+          eqBars.forEach(b => { b.style.height = "3px"; });
+          beatRafId = null;
+          return;
+        }
+
+        let bassNorm = 0;
+        if (analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          const bassAvg = (freqData[0] + freqData[1] + freqData[2] + freqData[3]) / 4;
+          bassNorm = Math.min(1, Math.max(0, (bassAvg - 95) / 145));
+          const b1 = Math.max(3, Math.round((freqData[1] / 255) * 13));
+          const b2 = Math.max(3, Math.round((freqData[4] / 255) * 13));
+          const b3 = Math.max(3, Math.round((freqData[8] / 255) * 13));
+          eqBars[0].style.height = `${b1}px`;
+          eqBars[1].style.height = `${b2}px`;
+          eqBars[2].style.height = `${b3}px`;
+        } else {
+          // Gentle visual fallback if browser disables Web Audio
+          const t = performance.now() * 0.006;
+          bassNorm = (Math.sin(t) * 0.5 + 0.5) * 0.45;
+          eqBars[0].style.height = `${4 + Math.round(Math.abs(Math.sin(t)) * 8)}px`;
+          eqBars[1].style.height = `${4 + Math.round(Math.abs(Math.sin(t + 1.2)) * 8)}px`;
+          eqBars[2].style.height = `${4 + Math.round(Math.abs(Math.sin(t + 2.4)) * 8)}px`;
+        }
+
+        currentBeatEnergy = bassNorm;
+        if (!arcadeRunning) {
+          document.documentElement.style.setProperty("--beat", bassNorm.toFixed(3));
+        }
+        beatRafId = requestAnimationFrame(tick);
+      }
+      beatRafId = requestAnimationFrame(tick);
+    }
 
     function showToast(text) {
       musicToast.textContent = text;
@@ -1701,15 +2139,28 @@
     }
 
     function updateMusicUI(playing) {
-      musicToggleBtn.classList.toggle("music-playing", playing);
       musicLabel.textContent = playing ? "On" : "Off";
+      if (playing) {
+        radioHint.classList.add("gone");
+        startBeatLoop();
+      } else {
+        eqBars.forEach(b => { b.style.height = "3px"; });
+        document.documentElement.style.setProperty("--beat", "0");
+      }
     }
 
     function playTrack(idx, announce = true) {
-      trackIdx = (idx + shuffled.length) % shuffled.length;
-      const track = shuffled[trackIdx];
-      bgAudio.src = encodeURIComponent(track.file);
+      if (!playlist.length) return;
+      trackIdx = (idx + playlist.length) % playlist.length;
+      const track = playlist[trackIdx];
+      setupAudioAnalyzer();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      bgAudio.src = encodeRepoPath(track.path);
+      bgAudio.load();
       bgAudio.play().then(() => {
+        consecutiveAudioErrors = 0;
         updateMusicUI(true);
         if (announce) showToast(`🎵 ${track.title}`);
       }).catch(() => {
@@ -1717,10 +2168,24 @@
       });
     }
 
-    bgAudio.addEventListener("ended", () => playTrack(trackIdx + 1, true));
+    bgAudio.addEventListener("ended", () => {
+      if (!userMuted) playTrack(trackIdx + 1, true);
+    });
+
+    // Auto-skip smoothly if a file fails to load or buffer on mobile
+    bgAudio.addEventListener("error", () => {
+      if (userMuted || !bgAudio.src) return;
+      consecutiveAudioErrors++;
+      if (consecutiveAudioErrors < playlist.length) {
+        setTimeout(() => playTrack(trackIdx + 1, true), 350);
+      } else {
+        updateMusicUI(false);
+      }
+    });
 
     musicToggleBtn.addEventListener("click", e => {
       e.stopPropagation();
+      radioHint.classList.add("gone");
       if (!bgAudio.paused) {
         bgAudio.pause();
         userMuted = true;
@@ -1728,24 +2193,34 @@
         showToast("🔇 Music muted");
       } else {
         userMuted = false;
+        setupAudioAnalyzer();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         if (!bgAudio.src) playTrack(trackIdx, true);
         else {
           bgAudio.play().then(() => {
             updateMusicUI(true);
-            showToast(`🎵 ${shuffled[trackIdx].title}`);
-          }).catch(() => {});
+            showToast(`🎵 ${playlist[trackIdx].title}`);
+          }).catch(() => playTrack(trackIdx + 1, true));
         }
       }
     });
 
     musicNextBtn.addEventListener("click", e => {
       e.stopPropagation();
+      radioHint.classList.add("gone");
       userMuted = false;
       playTrack(trackIdx + 1, true);
     });
 
-    // Auto-start music on first tap anywhere on the page (browser autoplay rule)
+    radioHint.addEventListener("click", e => {
+      e.stopPropagation();
+      radioHint.classList.add("gone");
+      userMuted = false;
+      playTrack(trackIdx, true);
+    });
+
     function unlockAudio() {
+      radioHint.classList.add("gone");
       if (!userMuted && bgAudio.paused && !bgAudio.src) {
         playTrack(trackIdx, true);
       }
@@ -1753,7 +2228,51 @@
     }
     document.addEventListener("pointerdown", unlockAudio, { once: true });
 
-    /* ===== WAVY TITLE ===== */
+    /* ===== 3D SCROLL EFFECTS & MULTI-LAYER DEPTH PARALLAX ===== */
+    const heroCard = document.getElementById("heroCard");
+    const heroDrip = document.getElementById("heroDrip");
+    const skyFar = document.getElementById("skyFar");
+    const skyMid = document.getElementById("skyMid");
+    const skyNear = document.getElementById("skyNear");
+
+    let scrollScheduled = false;
+    function applyScroll3D() {
+      scrollScheduled = false;
+      if (arcadeRunning) return;
+      const sy = window.scrollY || 0;
+
+      // 3D Hero Dive as you scroll down
+      const p = Math.min(1, sy / 420);
+      const tilt = (p * 12).toFixed(2);
+      const scale = (1 - p * 0.055).toFixed(3);
+      const op = (1 - p * 0.32).toFixed(3);
+      heroCard.style.transform = `rotateX(${tilt}deg) scale(${scale}) translateY(${(p * -10).toFixed(1)}px)`;
+      heroCard.style.opacity = op;
+      heroDrip.style.transform = `scaleY(${(1 + p * 0.45).toFixed(2)})`;
+
+      // 3-layer depth parallax
+      skyFar.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
+      skyMid.style.transform = `translate3d(0, ${(-sy * 0.14).toFixed(1)}px, 0)`;
+      skyNear.style.transform = `translate3d(0, ${(-sy * 0.25).toFixed(1)}px, 0)`;
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!scrollScheduled) {
+        scrollScheduled = true;
+        requestAnimationFrame(applyScroll3D);
+      }
+    }, { passive: true });
+
+    const cardObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          cardObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.08 });
+
+    /* ===== WAVY TITLE & 3-LAYER FALLING SKY ===== */
     (function buildWavyTitle() {
       const text = "Mike's Fanclub";
       const el = document.getElementById("wavyTitle");
@@ -1778,100 +2297,578 @@
     }
 
     (function initCheeseSky() {
-      const sky = document.getElementById("cheeseSky");
-      for (let i = 0; i < 18; i++) {
-        const el = document.createElement("div");
-        el.className = "cheese-float";
-        const size = 28 + (i % 4) * 7;
+      const layers = [
+        { el: skyFar,  count: 7, sizeBase: 20, durBase: 17 },
+        { el: skyMid,  count: 7, sizeBase: 30, durBase: 13 },
+        { el: skyNear, count: 5, sizeBase: 40, durBase: 10 }
+      ];
+      let idx = 0;
+      for (const layer of layers) {
+        for (let i = 0; i < layer.count; i++) {
+          const wrap = document.createElement("div");
+          wrap.className = "cheese-float";
+          const inner = document.createElement("span");
+          inner.className = "cheese-beat-wrap";
+          const size = layer.sizeBase + (i % 3) * 5;
 
-        if (i % 2 === 0) {
-          const img = document.createElement("img");
-          img.src = GALLERY_EMOJIS[(i / 2) % GALLERY_EMOJIS.length];
-          img.width = size;
-          img.height = size;
-          img.alt = "";
-          img.onerror = () => { el.innerHTML = cheeseSvg(size); };
-          el.appendChild(img);
-        } else {
-          el.innerHTML = cheeseSvg(size);
+          if (idx % 2 === 0) {
+            const img = document.createElement("img");
+            img.src = GALLERY_EMOJIS[(idx / 2) % GALLERY_EMOJIS.length];
+            img.width = size;
+            img.height = size;
+            img.alt = "";
+            img.onerror = () => { inner.innerHTML = cheeseSvg(size); };
+            inner.appendChild(img);
+          } else {
+            inner.innerHTML = cheeseSvg(size);
+          }
+
+          wrap.appendChild(inner);
+          wrap.style.left = `${(idx * 19 + 4) % 92}%`;
+          wrap.style.animationDuration = `${layer.durBase + (i % 4) * 2.1}s`;
+          wrap.style.animationDelay = `${-(idx * 1.35)}s`;
+          layer.el.appendChild(wrap);
+          idx++;
         }
-
-        el.style.left = `${(i * 17 + 3) % 93}%`;
-        el.style.animationDuration = `${11 + (i % 6) * 2.2}s`;
-        el.style.animationDelay = `${-(i * 1.4)}s`;
-        sky.appendChild(el);
       }
     })();
 
-    /* ===== FEED MIKE + CHEESE STORM REWARDS ===== */
+    /* ===== FEED MIKE + 1,500-TAP ARCADE TRIGGER ===== */
     let cheesesFed = Number(localStorage.getItem("mf_cheeses_fed") || 0);
+    let activeBursts = 0;
 
     function triggerCheeseStorm() {
       const imgs = ["821186-cheeseface.gif", "loverat.GIF", "rat.GIF", "hisrat.png"];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 22; i++) {
         const p = document.createElement("img");
         p.className = "storm-piece";
         p.src = imgs[i % imgs.length];
         p.style.left = `${Math.random() * 94}%`;
-        p.style.animationDelay = `${(Math.random() * 0.65).toFixed(2)}s`;
+        p.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
         document.body.appendChild(p);
-        setTimeout(() => p.remove(), 2500);
+        setTimeout(() => p.remove(), 2400);
       }
-      showToast(`🧀 CHEESE STORM! (${cheesesFed} fed!)`);
+      showToast(`🧀 CHEESE STORM! (${cheesesFed.toLocaleString()} fed!)`);
     }
 
     function updateMikeMood() {
       const label = document.getElementById("moodText");
       const pfp = document.getElementById("mikePfpBtn");
+      const progress = cheesesFed % UNLOCK_INTERVAL;
       let mood = "Hungry";
+
       if (cheesesFed >= 50) {
         mood = "Cheese God!";
         pfp.classList.add("sparkle-mode");
       } else if (cheesesFed >= 25) mood = "Cheese Overload!";
       else if (cheesesFed >= 10) mood = "Happy Mouse";
       else if (cheesesFed >= 1) mood = "Nibbling";
-      label.textContent = cheesesFed === 0 ? "Feed Mike (0)" : `${mood} • ${cheesesFed} fed`;
+
+      // Subtle tremble buildup starting at 1,350 / 1,500 (or 2,850 / 3,000...)
+      pfp.classList.toggle("near-unlock", progress >= UNLOCK_INTERVAL - 150);
+
+      label.textContent = cheesesFed === 0
+        ? "Feed Mike (0)"
+        : `${mood} • ${cheesesFed.toLocaleString()} fed`;
+
+      const secretProg = document.getElementById("secretProgressText");
+      if (secretProg) secretProg.textContent = `??? / ${UNLOCK_INTERVAL.toLocaleString()}`;
+    }
+
+    function spawnTapBurst(originEl) {
+      if (activeBursts >= 16) return; // Cap burst DOM nodes so rapid 4-finger tapping never lags
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const burstImgs = ["821186-cheeseface.gif", "loverat.GIF", "rat.GIF", "hisrat.png"];
+      const count = Math.min(6, 18 - activeBursts);
+
+      for (let i = 0; i < count; i++) {
+        activeBursts++;
+        const p = document.createElement("img");
+        p.className = "cheese-burst";
+        p.src = burstImgs[(cheesesFed + i) % burstImgs.length];
+        p.style.left = `${cx - 14}px`;
+        p.style.top = `${cy - 14}px`;
+        document.body.appendChild(p);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 58 + Math.random() * 78;
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist - 20}px) rotate(${Math.random() * 180 - 90}deg) scale(1.1)`;
+          p.style.opacity = "0";
+        });
+        setTimeout(() => {
+          p.remove();
+          activeBursts = Math.max(0, activeBursts - 1);
+        }, 860);
+      }
     }
 
     function feedMike(originEl) {
+      if (arcadeRunning) return;
       cheesesFed++;
       localStorage.setItem("mf_cheeses_fed", String(cheesesFed));
       updateMikeMood();
-
-      if (cheesesFed % 50 === 0) triggerCheeseStorm();
 
       const pfp = document.getElementById("mikePfpBtn");
       pfp.classList.remove("chomp");
       void pfp.offsetWidth;
       pfp.classList.add("chomp");
-      setTimeout(() => pfp.classList.remove("chomp"), 190);
+      setTimeout(() => pfp.classList.remove("chomp"), 160);
 
-      const rect = (originEl || pfp).getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const burstImgs = ["821186-cheeseface.gif", "loverat.GIF", "rat.GIF", "hisrat.png"];
-
-      for (let i = 0; i < 10; i++) {
-        const p = document.createElement("img");
-        p.className = "cheese-burst";
-        p.src = burstImgs[i % burstImgs.length];
-        p.style.left = `${cx - 14}px`;
-        p.style.top = `${cy - 14}px`;
-        document.body.appendChild(p);
-        const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
-        const dist = 65 + Math.random() * 85;
-        requestAnimationFrame(() => {
-          p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist - 22}px) rotate(${Math.random() * 180 - 90}deg) scale(1.15)`;
-          p.style.opacity = "0";
-        });
-        setTimeout(() => p.remove(), 900);
+      // Every 1,500 taps (1500, 3000, 4500...) collapses the site into the secret arcade!
+      if (cheesesFed > 0 && cheesesFed % UNLOCK_INTERVAL === 0) {
+        launchSecretArcade();
+        return;
       }
+
+      if (cheesesFed % 50 === 0) triggerCheeseStorm();
+      spawnTapBurst(originEl || pfp);
     }
 
     document.getElementById("mikePfpBtn").addEventListener("click", e => feedMike(e.currentTarget));
     document.getElementById("moodPill").addEventListener("click", () => feedMike(document.getElementById("mikePfpBtn")));
     updateMikeMood();
 
+    /* ===== SECRET 1,500-TAP CANVAS ARCADE GAME ===== */
+    const arcadeOverlay = document.getElementById("arcadeOverlay");
+    const arcadeCanvas = document.getElementById("arcadeCanvas");
+    const arcadeGameOver = document.getElementById("arcadeGameOver");
+    const ctx = arcadeCanvas.getContext("2d");
+
+    // Preload game sprites (mike-catch.png for hands-spreading catching Mike!)
+    const spriteCatch = new Image();
+    spriteCatch.src = "mike-catch.png";
+    const spritePfpFallback = new Image();
+    spritePfpFallback.src = "pfp.jpg";
+    const spriteCheese = new Image();
+    spriteCheese.src = "821186-cheeseface.gif";
+    const spriteKing = new Image();
+    spriteKing.src = "hisrat.png";
+
+    let gameRafId = null;
+    let gameState = null;
+
+    function resizeArcadeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      arcadeCanvas.width = Math.floor(w * dpr);
+      arcadeCanvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (gameState) {
+        gameState.w = w;
+        gameState.h = h;
+        gameState.playerY = h - 105;
+        gameState.playerX = Math.min(w - 45, Math.max(45, gameState.playerX));
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (arcadeRunning) resizeArcadeCanvas();
+    });
+
+    function launchSecretArcade() {
+      arcadeRunning = true;
+      const shell = document.getElementById("siteShell");
+      document.getElementById("cheeseSky").classList.add("paused");
+      shell.classList.add("collapsing");
+      showToast("🧀 MIKE HAS AWAKENED!");
+
+      setTimeout(() => {
+        shell.classList.add("hidden-for-arcade");
+        document.body.classList.add("arcade-active");
+        arcadeGameOver.classList.remove("open");
+        arcadeOverlay.classList.add("open");
+        startArcadeLoop();
+      }, 620);
+    }
+
+    function startArcadeLoop() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      gameState = {
+        w,
+        h,
+        score: 0,
+        lives: 3,
+        combo: 0,
+        bestCombo: 0,
+        playerX: w / 2,
+        targetX: w / 2,
+        playerY: h - 105,
+        playerSize: 82,
+        velX: 0,
+        items: [],
+        pops: [],
+        lastTime: performance.now(),
+        spawnTimer: 0,
+        slowMoUntil: 0,
+        lastBeatBurst: 0,
+        keys: { left: false, right: false },
+        over: false
+      };
+
+      resizeArcadeCanvas();
+      updateArcadeHud();
+
+      function spawnItem(isKing = false, forcedX = null) {
+        const speedMult = 1 + Math.min(1.6, gameState.score / 750);
+        gameState.items.push({
+          x: forcedX !== null ? forcedX : 34 + Math.random() * (gameState.w - 68),
+          y: -36 - Math.random() * 40,
+          vy: (isKing ? 245 : 195 + Math.random() * 95) * speedMult,
+          size: isKing ? 44 : 40,
+          rot: (Math.random() - 0.5) * 0.6,
+          vrot: (Math.random() - 0.5) * 2.2,
+          king: isKing
+        });
+      }
+
+      function addPop(x, y, text, color) {
+        gameState.pops.push({ x, y, text, color, life: 1 });
+      }
+
+      function frame(now) {
+        if (!arcadeRunning || !gameState || gameState.over) return;
+        const rawDt = Math.min(0.05, (now - gameState.lastTime) / 1000);
+        gameState.lastTime = now;
+
+        const slowFactor = now < gameState.slowMoUntil ? 0.52 : 1;
+        const dt = rawDt * slowFactor;
+
+        // Keyboard movement
+        const keySpeed = 520 * rawDt;
+        if (gameState.keys.left) gameState.targetX -= keySpeed;
+        if (gameState.keys.right) gameState.targetX += keySpeed;
+        gameState.targetX = Math.max(44, Math.min(gameState.w - 44, gameState.targetX));
+
+        const prevX = gameState.playerX;
+        gameState.playerX += (gameState.targetX - gameState.playerX) * Math.min(1, rawDt * 18);
+        gameState.velX = gameState.playerX - prevX;
+
+        // Spawn falling cheeses
+        const spawnInterval = Math.max(0.28, 0.78 - gameState.score / 1800);
+        gameState.spawnTimer += dt;
+        if (gameState.spawnTimer >= spawnInterval) {
+          gameState.spawnTimer = 0;
+          spawnItem(Math.random() < 0.11);
+        }
+
+        // Beat-drop bonus burst when music bass hits hard!
+        if (!bgAudio.paused && currentBeatEnergy > 0.72 && now - gameState.lastBeatBurst > 3200) {
+          gameState.lastBeatBurst = now;
+          const base = 50 + Math.random() * (gameState.w - 100);
+          spawnItem(false, Math.max(36, base - 45));
+          spawnItem(false, Math.min(gameState.w - 36, base + 45));
+          addPop(gameState.w / 2, 90, "🎵 BEAT DROP!", "#ffe066");
+        }
+
+        // Render background
+        ctx.clearRect(0, 0, gameState.w, gameState.h);
+        if (now < gameState.slowMoUntil) {
+          ctx.fillStyle = "rgba(255, 215, 0, 0.08)";
+          ctx.fillRect(0, 0, gameState.w, gameState.h);
+        }
+
+        // Update & draw falling items
+        for (let i = gameState.items.length - 1; i >= 0; i--) {
+          const it = gameState.items[i];
+          it.y += it.vy * dt;
+          it.rot += it.vrot * dt;
+
+          // Catch collision with Mike's outstretched arms
+          const dx = Math.abs(it.x - gameState.playerX);
+          const dy = Math.abs(it.y - gameState.playerY);
+          if (dx < 52 && dy < 44) {
+            gameState.combo++;
+            if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+            const mult = 1 + Math.floor(gameState.combo / 10) * 0.5;
+            const pts = Math.round((it.king ? 50 : 10) * mult);
+            gameState.score += pts;
+
+            if (it.king) {
+              gameState.slowMoUntil = now + 3500;
+              addPop(it.x, it.y, `+${pts} SLOW-MO!`, "#ffd700");
+            } else {
+              addPop(it.x, it.y, `+${pts}`, "#ffe066");
+            }
+            gameState.items.splice(i, 1);
+            updateArcadeHud();
+            continue;
+          }
+
+          // Missed item
+          if (it.y > gameState.h + 45) {
+            gameState.items.splice(i, 1);
+            if (!it.king) {
+              gameState.lives--;
+              gameState.combo = 0;
+              addPop(it.x, gameState.h - 48, "MISSED!", "#f87171");
+              updateArcadeHud();
+              if (gameState.lives <= 0) {
+                endArcadeRun();
+                return;
+              }
+            }
+            continue;
+          }
+
+          // Draw item
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.rotate(it.rot);
+          const img = it.king ? spriteKing : spriteCheese;
+          if (img.complete && img.naturalWidth > 0) {
+            if (it.king) {
+              ctx.shadowColor = "#ffd700";
+              ctx.shadowBlur = 16;
+            }
+            ctx.drawImage(img, -it.size / 2, -it.size / 2, it.size, it.size);
+          } else {
+            ctx.fillStyle = it.king ? "#ffd700" : "#ffb703";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Draw Mike Catching Sprite (mike-catch.png)
+        ctx.save();
+        ctx.translate(gameState.playerX, gameState.playerY);
+        ctx.rotate(Math.max(-0.22, Math.min(0.22, gameState.velX * 0.015)));
+        ctx.shadowColor = "rgba(255, 183, 3, 0.7)";
+        ctx.shadowBlur = 18 + currentBeatEnergy * 18;
+        const mikeImg = (spriteCatch.complete && spriteCatch.naturalWidth > 0) ? spriteCatch : spritePfpFallback;
+        const s = gameState.playerSize;
+        if (mikeImg.complete && mikeImg.naturalWidth > 0) {
+          ctx.drawImage(mikeImg, -s / 2, -s / 2, s, s);
+        }
+        ctx.restore();
+
+        // Draw floating score popups
+        for (let i = gameState.pops.length - 1; i >= 0; i--) {
+          const pop = gameState.pops[i];
+          pop.y -= 55 * rawDt;
+          pop.life -= rawDt * 1.45;
+          if (pop.life <= 0) {
+            gameState.pops.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.font = "900 17px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        gameRafId = requestAnimationFrame(frame);
+      }
+
+      gameRafId = requestAnimationFrame(frame);
+    }
+
+    function updateArcadeHud() {
+      if (!gameState) return;
+      document.getElementById("hudScore").textContent = `🧀 ${gameState.score.toLocaleString()}`;
+      const mult = (1 + Math.floor(gameState.combo / 10) * 0.5).toFixed(1).replace(".0", "");
+      document.getElementById("hudCombo").textContent = `x${mult} (${gameState.combo})`;
+      document.getElementById("hudLives").textContent = "❤️".repeat(Math.max(0, gameState.lives)) || "💀";
+    }
+
+    // Touch & pointer controls for catching Mike
+    function handleArcadePointer(e) {
+      if (!arcadeRunning || !gameState || gameState.over) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      gameState.targetX = clientX;
+    }
+
+    arcadeCanvas.addEventListener("pointermove", handleArcadePointer);
+    arcadeCanvas.addEventListener("pointerdown", handleArcadePointer);
+    arcadeCanvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      handleArcadePointer(e);
+    }, { passive: false });
+
+    window.addEventListener("keydown", e => {
+      if (!arcadeRunning || !gameState) return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") gameState.keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") gameState.keys.right = true;
+    });
+
+    window.addEventListener("keyup", e => {
+      if (!arcadeRunning || !gameState) return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") gameState.keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") gameState.keys.right = false;
+    });
+
+    async function endArcadeRun() {
+      if (!gameState) return;
+      gameState.over = true;
+      if (gameRafId) {
+        cancelAnimationFrame(gameRafId);
+        gameRafId = null;
+      }
+
+      const finalScore = gameState.score;
+      document.getElementById("goScore").textContent = finalScore.toLocaleString();
+      document.getElementById("goCombo").textContent = `${gameState.bestCombo}x`;
+      arcadeGameOver.classList.add("open");
+
+      const saveBox = document.getElementById("goSaveBox");
+      saveBox.innerHTML = `<div style="text-align:center;font-size:0.84rem;color:var(--muted);padding:6px;">Checking Discord verification...</div>`;
+
+      await renderArcadeScoreboard("goScoreboardList");
+
+      if (!sbClient) {
+        saveBox.innerHTML = `<div style="font-size:0.82rem;color:#fca5a5;">Could not load Discord verification module.</div>`;
+        return;
+      }
+
+      const { data: { session } } = await sbClient.auth.getSession();
+      if (session) {
+        await submitVerifiedArcadeScore(finalScore, saveBox, "goScoreboardList");
+      } else {
+        saveBox.innerHTML = `
+          <div style="font-size:0.81rem;color:var(--muted);text-align:center;">
+            Verify your Discord account to save your score under your real Mike's Fanclub profile.
+          </div>
+          <button class="btn-discord-auth" type="button" onclick="verifyDiscordAndSave(${finalScore})">
+            Verify with Discord &amp; Save Score
+          </button>
+        `;
+      }
+    }
+
+    async function verifyDiscordAndSave(score) {
+      if (!sbClient) return;
+      localStorage.setItem("mf_pending_arcade", JSON.stringify({ score, ts: Date.now() }));
+      await sbClient.auth.signInWithOAuth({
+        provider: "discord",
+        options: { redirectTo: SITE_REDIRECT_URL }
+      });
+    }
+
+    async function submitVerifiedArcadeScore(score, statusTargetEl, listElId) {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient.rpc("submit_arcade_score", { p_score: Math.floor(score) });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        const msg = row
+          ? (row.is_new_record
+              ? `🎉 New personal best saved for ${esc(row.saved_username)}: ${Number(row.saved_best).toLocaleString()} pts!`
+              : `✓ Verified as ${esc(row.saved_username)} (Best remains ${Number(row.saved_best).toLocaleString()} pts)`)
+          : "✓ Score saved!";
+        if (statusTargetEl) {
+          statusTargetEl.innerHTML = `<div style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;padding:9px 11px;border-radius:12px;font-size:0.81rem;font-weight:800;text-align:center;">${msg}</div>`;
+        }
+        await renderArcadeScoreboard(listElId);
+        return msg;
+      } catch (err) {
+        const errMsg = esc(err?.message || "Could not save score.");
+        if (statusTargetEl) {
+          statusTargetEl.innerHTML = `<div style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.4);color:#fecaca;padding:9px 11px;border-radius:12px;font-size:0.81rem;font-weight:800;text-align:center;">${errMsg}</div>`;
+        }
+        return null;
+      }
+    }
+
+    function exitArcade() {
+      arcadeRunning = false;
+      if (gameRafId) {
+        cancelAnimationFrame(gameRafId);
+        gameRafId = null;
+      }
+      gameState = null;
+      arcadeGameOver.classList.remove("open");
+      arcadeOverlay.classList.remove("open");
+      document.body.classList.remove("arcade-active");
+
+      const shell = document.getElementById("siteShell");
+      shell.classList.remove("hidden-for-arcade");
+      requestAnimationFrame(() => {
+        shell.classList.remove("collapsing");
+      });
+      document.getElementById("cheeseSky").classList.remove("paused");
+      updateMikeMood();
+    }
+
+    /* ===== HIDDEN "FOREVER" SECRET SCOREBOARD MODAL ===== */
+    async function renderArcadeScoreboard(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = `<div style="text-align:center;padding:14px;color:var(--muted);font-size:0.83rem;">Loading verified scores...</div>`;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/arcade_scores?select=user_id,username,avatar_url,best_score,updated_at&order=best_score.desc&limit=25`,
+          { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (!rows.length) {
+          box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--muted);font-size:0.84rem;">No one has conquered the hidden game yet...</div>`;
+          return;
+        }
+        box.innerHTML = rows.map((r, i) => `
+          <div class="arcade-row">
+            <div class="arcade-row-left">
+              <strong style="color:${i === 0 ? '#ffe066' : 'var(--muted)'};min-width:24px;">#${i + 1}</strong>
+              <img src="${esc(r.avatar_url || 'pfp.jpg')}" alt="" onerror="this.src='pfp.jpg'" />
+              <strong style="font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.username)}</strong>
+            </div>
+            <span style="font-weight:900;color:var(--cheddar-light);font-size:0.88rem;flex-shrink:0;">${Number(r.best_score).toLocaleString()} pts</span>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = `<div style="text-align:center;padding:14px;color:var(--muted);font-size:0.83rem;">Could not load scores (${esc(e.message)}).</div>`;
+      }
+    }
+
+    function openSecretBoard(bannerMsg = "") {
+      const banner = document.getElementById("secretStatusBanner");
+      if (bannerMsg) {
+        banner.textContent = bannerMsg;
+        banner.style.display = "block";
+      } else {
+        banner.style.display = "none";
+      }
+      document.getElementById("secretBoardModal").classList.add("open");
+      renderArcadeScoreboard("secretBoardList");
+    }
+
+    function closeSecretBoard() {
+      document.getElementById("secretBoardModal").classList.remove("open");
+    }
+
+    document.getElementById("secretForeverTrigger").addEventListener("click", () => openSecretBoard());
+    document.getElementById("secretBoardModal").addEventListener("click", e => {
+      if (e.target.id === "secretBoardModal") closeSecretBoard();
+    });
+
+    // Complete pending score submission automatically after Discord OAuth returns!
+    async function checkPendingArcadeSave() {
+      if (!sbClient) return;
+      const raw = localStorage.getItem("mf_pending_arcade");
+      if (!raw) return;
+      try {
+        const pending = JSON.parse(raw);
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (session && pending && typeof pending.score === "number") {
+          localStorage.removeItem("mf_pending_arcade");
+          const msg = await submitVerifiedArcadeScore(pending.score, null, "secretBoardList");
+          openSecretBoard(msg || "✓ Verified with Discord!");
+          if (location.search.includes("code=") || location.hash.includes("access_token=")) {
+            history.replaceState({}, document.title, location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+
+    /* ===== MAIN LEADERBOARD LOGIC ===== */
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -2010,7 +3007,7 @@
       }
 
       const slice = filtered.slice(0, visibleCount);
-      listEl.innerHTML = slice.map((m, idx) => {
+      listEl.innerHTML = slice.map(m => {
         const lvl = Number(m.level) || 0;
         const xp = Number(m.xp) || 0;
         const needed = (lvl + 1) * 100;
@@ -2019,7 +3016,6 @@
         const accent = tier ? tier.color : "#ffb703";
         const topCls = m.rank <= 3 ? `top${m.rank}` : "";
         const initial = esc((m.username || "?")[0].toUpperCase());
-        const delay = Math.min(idx * 35, 350);
 
         const avHtml = m.avatar_url
           ? `<img class="m-avatar" src="${esc(m.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'m-fallback\\'>${initial}</div>'" />`
@@ -2030,7 +3026,7 @@
           : "";
 
         return `
-          <article class="member-card" style="animation-delay:${delay}ms" onclick="openMemberModal('${esc(m.user_id)}')">
+          <article class="member-card" onclick="openMemberModal('${esc(m.user_id)}')">
             <div class="rank-num ${topCls}">#${m.rank}</div>
             ${avHtml}
             <div class="m-body">
@@ -2052,6 +3048,8 @@
           </article>
         `;
       }).join("");
+
+      listEl.querySelectorAll(".member-card").forEach(card => cardObserver.observe(card));
 
       if (filtered.length > visibleCount) {
         loadBtn.style.display = "block";
@@ -2273,6 +3271,7 @@
     }
 
     async function fetchLeaderboard(silent = false) {
+      if (arcadeRunning) return;
       const btn = document.getElementById("refreshBtn");
       if (!silent) {
         btn.textContent = "↻ ...";
@@ -2295,13 +3294,11 @@
         animateCounter(document.getElementById("statTopLvl"), highest, "Lvl ");
         animateCounter(document.getElementById("statTotalLvl"), totalLvls);
 
-        // Update Community Cheese Vault Goal Bar
         const vaultGoal = Math.max(100, Math.ceil((totalLvls + 1) / 100) * 100);
         const vaultPct = Math.min(100, Math.round((totalLvls / vaultGoal) * 100));
         document.getElementById("vaultCount").textContent = `${totalLvls.toLocaleString()} / ${vaultGoal.toLocaleString()} Levels`;
         document.getElementById("vaultFill").style.width = `${vaultPct}%`;
 
-        // Update Live Last-Active Ticker
         const withTime = allMembers.filter(m => m.updated_at);
         if (withTime.length > 0) {
           withTime.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
@@ -2371,13 +3368,16 @@
     document.getElementById("refreshBtn").addEventListener("click", () => fetchLeaderboard(false));
 
     setInterval(() => {
+      if (arcadeRunning) return;
       countdown--;
       if (countdown <= 0) fetchLeaderboard(true);
       else document.getElementById("refreshBtn").textContent = `↻ ${countdown}s`;
     }, 1000);
 
     updateCalculator();
+    discoverRepoTracks();
     fetchLeaderboard(false);
+    checkPendingArcadeSave();
   </script>
 </body>
 </html>
