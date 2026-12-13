@@ -40,6 +40,14 @@
       padding-bottom: 64px;
     }
 
+    /* Automatic Golden Cheddar Weekend Atmosphere (Sat & Sun UTC) */
+    body.weekend-mode {
+      background-image:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 215, 0, 0.28), transparent),
+        radial-gradient(ellipse 65% 45% at 85% 20%, rgba(251, 133, 0, 0.18), transparent),
+        radial-gradient(ellipse 65% 45% at 15% 95%, rgba(255, 183, 3, 0.16), transparent);
+    }
+
     body.arcade-active, body.drawer-open { overflow: hidden; }
     body.arcade-active { touch-action: none; }
 
@@ -101,7 +109,7 @@
     .nav-brand span.brand-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nav-brand img.brand-pfp { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 2px solid var(--cheddar); flex-shrink: 0; }
     .live-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cheddar-light); background: rgba(255, 183, 3, 0.14); border: 1px solid rgba(255, 183, 3, 0.38); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
-    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mike-green); box-shadow: 0 0 8px var(--mike-green); animation: pulse 1.6s infinite; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mike-green); box-shadow: 0 0 8px var(--mike-green); animation: pulse 1.6s infinite; display: inline-block; flex-shrink: 0; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
 
     .nav-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -137,6 +145,10 @@
     /* Hero */
     .hero-stage { perspective: 1100px; margin-bottom: 16px; }
     .hero-card { position: relative; border-radius: 26px; background: var(--surface); border: 1.5px solid var(--border); overflow: hidden; box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55); transform-style: preserve-3d; will-change: transform, opacity; animation: fadeSlideUp 0.45s ease both; }
+    body.weekend-mode .hero-card {
+      border-color: rgba(255, 215, 0, 0.72);
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.6), 0 0 34px rgba(255, 183, 3, 0.25);
+    }
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     .hero-banner { position: relative; height: 192px; background: linear-gradient(125deg, #422c12 0%, #24190d 60%, #3d2410 100%); overflow: hidden; }
     .hero-banner img { width: 100%; height: 100%; object-fit: cover; display: block; animation: bannerDrift 16s ease-in-out infinite alternate; }
@@ -144,6 +156,47 @@
     .hero-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #1f1710 6%, rgba(31, 23, 16, 0.25) 55%, transparent 100%); }
     .cheese-drip { position: relative; display: block; width: 100%; height: 22px; margin-top: -2px; z-index: 1; transform-origin: top center; }
     .hero-body { position: relative; padding: 0 20px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+    /* Golden Cheddar Weekend Live Ribbon */
+    .weekend-ribbon {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px 13px;
+      border-radius: 13px;
+      background: linear-gradient(90deg, rgba(255, 224, 102, 0.22), rgba(255, 183, 3, 0.30), rgba(251, 133, 0, 0.22));
+      border: 1px solid rgba(255, 224, 102, 0.65);
+      color: #fff6cc;
+      font-size: 0.77rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 0 18px rgba(255, 183, 3, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    body.weekend-mode .weekend-ribbon { display: flex; }
+    .weekend-ribbon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: weekendShine 3.6s infinite;
+      pointer-events: none;
+    }
+    @keyframes weekendShine { 0%, 45% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    .weekend-timer {
+      background: rgba(20, 12, 5, 0.65);
+      color: var(--cheddar-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      border: 1px solid rgba(255, 224, 102, 0.35);
+    }
 
     .pfp-stage { position: relative; margin-top: -74px; width: 118px; height: 118px; z-index: 3; }
     .beat-halo { position: absolute; inset: -16px; border-radius: 40px; background: conic-gradient(from 0deg, #ffe066, #ffb703, #fb8500, #f472b6, #38bdf8, #ffe066); filter: blur(18px); opacity: calc(0.18 + var(--beat) * 0.72); transform: scale(calc(0.92 + var(--beat) * 0.28)); transition: transform 0.06s linear, opacity 0.06s linear; pointer-events: none; z-index: 0; animation: haloSpin 6s linear infinite; }
@@ -162,8 +215,51 @@
     @keyframes dropletFall { 0%, 22% { transform: translateY(0) scale(0.75); opacity: 0; } 32% { opacity: 1; transform: translateY(2px) scale(1); } 85% { opacity: 0.9; transform: translateY(18px) scale(0.9); } 100% { opacity: 0; transform: translateY(24px) scale(0.45); } }
 
     .tap-hint { position: absolute; top: -10px; right: -12px; z-index: 5; background: var(--cheddar); color: #1c1205; font-size: 0.62rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); border: 1.5px solid #1f1710; pointer-events: none; }
-    .hero-tag { margin-top: 28px; display: inline-flex; align-items: center; gap: 7px; font-size: 0.74rem; font-weight: 850; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cheddar-light); background: rgba(255, 183, 3, 0.12); border: 1px solid rgba(255, 183, 3, 0.35); padding: 5px 13px; border-radius: 999px; }
-    .hero-title { margin-top: 10px; font-size: clamp(1.95rem, 5.4vw, 2.65rem); font-weight: 950; letter-spacing: -0.02em; display: inline-flex; flex-wrap: wrap; justify-content: center; line-height: 1.15; animation: cheeseGlow 2.6s ease-in-out infinite alternate; }
+
+    /* Reactive Hand-Drawn Comic Speech Bubble for Mike */
+    .mike-speech {
+      position: relative;
+      margin-top: 28px;
+      max-width: 92%;
+      background: #fff8e6;
+      color: #1c1205;
+      border: 2.5px solid #1c1205;
+      border-radius: 18px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 850;
+      line-height: 1.35;
+      box-shadow: 0 4px 0 #fb8500, 0 8px 18px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease;
+    }
+    .mike-speech::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 10px solid #1c1205;
+    }
+    .mike-speech::after {
+      content: "";
+      position: absolute;
+      top: -6.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 8px solid #fff8e6;
+    }
+    .mike-speech.pop { animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mike-speech:active { transform: scale(0.96); }
+    @keyframes bubblePop { 0% { transform: scale(0.92); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+    .hero-tag { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 850; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cheddar-light); background: rgba(255, 183, 3, 0.12); border: 1px solid rgba(255, 183, 3, 0.35); padding: 4px 12px; border-radius: 999px; }
+    .hero-title { margin-top: 8px; font-size: clamp(1.95rem, 5.4vw, 2.65rem); font-weight: 950; letter-spacing: -0.02em; display: inline-flex; flex-wrap: wrap; justify-content: center; line-height: 1.15; animation: cheeseGlow 2.6s ease-in-out infinite alternate; }
     .wave-char { display: inline-block; background-color: #ffb703; background-image: radial-gradient(circle at 28% 34%, rgba(180, 83, 9, 0.58) 2.5px, transparent 3px), radial-gradient(circle at 72% 68%, rgba(180, 83, 9, 0.55) 3.2px, transparent 3.7px), linear-gradient(180deg, #fff9d6 0%, #ffd43b 48%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: cheesyWave 2.4s ease-in-out infinite; }
     .wave-space { width: 0.32em; display: inline-block; }
     @keyframes cheesyWave { 0%, 100% { transform: translateY(0px) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
@@ -176,12 +272,12 @@
     .activity-pill.show { display: inline-flex; }
     .activity-pill strong { color: var(--cheddar-light); }
 
-    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 16px; }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 15px; }
     .stat-pill { background: rgba(255, 183, 3, 0.05); border: 1px solid var(--border); border-radius: 15px; padding: 10px 8px; }
-    .stat-val { font-size: 1.18rem; font-weight: 900; color: var(--cheddar-light); }
-    .stat-lbl { font-size: 0.69rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .stat-val { font-size: 1.18rem; font-weight: 900; color: var(--cheddar-light); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .stat-lbl { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
 
-    .hero-cta-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; width: 100%; margin-top: 15px; }
+    .hero-cta-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; width: 100%; margin-top: 14px; }
     .btn-discord { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 13px 12px; border-radius: 15px; background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; text-decoration: none; font-weight: 900; font-size: 0.87rem; white-space: nowrap; box-shadow: 0 10px 24px rgba(251, 133, 0, 0.35); transition: transform 0.15s ease; }
     .btn-discord::after { content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent); animation: btnSweep 4s infinite; }
     @keyframes btnSweep { 0%, 60% { left: -100%; } 100% { left: 160%; } }
@@ -386,7 +482,7 @@
       <div class="drawer-sec-title">Actions</div>
       <button class="drawer-item" type="button" onclick="closeDrawer();openStudioOrLogin();">🎨 Edit My Rank Card</button>
       <button class="drawer-item" type="button" onclick="closeDrawer();openPinModal();">📌 Pin My Rank</button>
-      <button class="drawer-item" type="button" onclick="closeDrawer();fetchLeaderboard(false);">↻ Refresh Board Now</button>
+      <button class="drawer-item" type="button" onclick="closeDrawer();fetchLeaderboard(false);fetchServerStats();">↻ Refresh Board Now</button>
       <a class="drawer-item" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">🐭 Join Mike's Fanclub ↗</a>
       <button class="drawer-item danger" id="drawerLogoutItem" type="button" style="display:none;" onclick="logoutDiscord()">🚪 Log Out of Discord</button>
     </nav>
@@ -463,6 +559,11 @@
               </div>
             </div>
 
+            <!-- Mike's Reactive Comic Speech Bubble -->
+            <button class="mike-speech" id="mikeSpeech" type="button" title="Tap for another Mike quote">
+              "Got any cheddar? Tap my face!"
+            </button>
+
             <div class="hero-tag">
               <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
               Official Ratbellion Cheese Board
@@ -478,10 +579,26 @@
               <span class="activity-pill" id="activityPill"></span>
             </div>
 
+            <!-- Automatic Golden Cheddar Weekend Banner (Sat & Sun UTC) -->
+            <div class="weekend-ribbon" id="weekendRibbon">
+              <span>★ GOLDEN CHEDDAR WEEKEND • 1.5× BOOSTER XP LIVE</span>
+              <span class="weekend-timer" id="weekendTimer">--h --m left</span>
+            </div>
+
+            <!-- Live Discord Server Stats Strip -->
             <div class="stats-strip">
-              <div class="stat-pill"><div class="stat-val" id="statMembers">0</div><div class="stat-lbl">Ranked Rats</div></div>
-              <div class="stat-pill"><div class="stat-val" id="statTopLvl">Lvl 0</div><div class="stat-lbl">Top Cheese</div></div>
-              <div class="stat-pill"><div class="stat-val" id="statTotalLvl">0</div><div class="stat-lbl">Total Levels</div></div>
+              <div class="stat-pill">
+                <div class="stat-val" id="statServerMembers">—</div>
+                <div class="stat-lbl">Server Rats</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val"><span class="live-dot"></span><span id="statOnlineNow">—</span></div>
+                <div class="stat-lbl">Online Now</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val" id="statMembers">0</div>
+                <div class="stat-lbl">Ranked Rats</div>
+              </div>
             </div>
 
             <div class="hero-cta-row">
@@ -541,7 +658,7 @@
         <div class="info-box">
           <h3><img class="dc-emoji" src="821186-cheeseface.gif" alt="" /> How Richard Rat XP Works</h3>
           <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
-          <p>• <strong>★ Golden Cheddar</strong> server boosters earn a <strong>1.5× Weekend XP Boost</strong> (Sat &amp; Sun) plus full animated Rank Card Studio perks &amp; custom uploads.</p>
+          <p>• <strong>★ Golden Cheddar</strong> server boosters earn a <strong>1.5× Weekend XP Boost</strong> (Sat &amp; Sun UTC) plus full animated Rank Card Studio perks &amp; custom uploads.</p>
           <p>• Leveling from <code>L</code> to <code>L + 1</code> needs <code>(L + 1) × 100 XP</code>.</p>
           <p>• Climb the Ratbellion ranks, unlock unique role badges, and chase the cheese <span class="secret-word" id="secretForeverTrigger" role="button" tabindex="0">forever</span>!</p>
         </div>
@@ -685,6 +802,7 @@
     const SUPABASE_KEY = "sb_publishable_1mi-O5wUR5AR8XS7U0Ev2Q_bSKUpyZ8";
     const CARD_API = "https://mikes-rank-card.vercel.app/api/rank";
     const AUTH_API = "https://mikes-rank-card.vercel.app/api/auth";
+    const INVITE_CODE = "zrxMbvxw4N";
     const GITHUB_REPO = "MikeFanonly/mikes-fanclub";
     const UNLOCK_INTERVAL = 1500;
 
@@ -742,8 +860,9 @@
     let activeFilter = "all";
     let arcadeRunning = false;
     let currentBeatEnergy = 0;
+    let serverTotalMembers = null;
+    let serverOnlineMembers = null;
 
-    // Decode signed Discord session token synchronously so login is instant on load
     function decodeTokenPayload(tok) {
       try {
         if (!tok || !tok.includes(".")) return null;
@@ -770,6 +889,94 @@
         localStorage.removeItem("mf_auth_token");
       }
     }
+
+    /* ===== AUTOMATIC GOLDEN CHEDDAR WEEKEND MODE (SAT & SUN UTC) ===== */
+    function isWeekendUTC() {
+      const d = new Date().getUTCDay();
+      return d === 0 || d === 6;
+    }
+
+    function updateWeekendMode() {
+      const active = isWeekendUTC();
+      document.body.classList.toggle("weekend-mode", active);
+      if (!active) return;
+
+      const now = new Date();
+      const day = now.getUTCDay(); // 6 = Sat, 0 = Sun
+      const daysUntilMon = day === 6 ? 2 : 1;
+      const monUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMon, 0, 0, 0);
+      const diffMs = Math.max(0, monUtc - now.getTime());
+      const hrs = Math.floor(diffMs / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      const el = document.getElementById("weekendTimer");
+      if (el) el.textContent = `${hrs}h ${mins}m left`;
+    }
+    updateWeekendMode();
+    setInterval(updateWeekendMode, 30000);
+
+    /* ===== LIVE DISCORD SERVER MEMBER & ONLINE COUNTS ===== */
+    async function fetchServerStats() {
+      try {
+        const res = await fetch(`https://discord.com/api/v10/invites/${INVITE_CODE}?with_counts=true`, {
+          cache: "no-store",
+          credentials: "omit"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.approximate_member_count === "number") {
+          serverTotalMembers = data.approximate_member_count;
+          animateCounter(document.getElementById("statServerMembers"), serverTotalMembers);
+        }
+        if (typeof data.approximate_presence_count === "number") {
+          serverOnlineMembers = data.approximate_presence_count;
+          animateCounter(document.getElementById("statOnlineNow"), serverOnlineMembers);
+        }
+      } catch (_) {}
+    }
+
+    /* ===== MIKE'S REACTIVE COMIC SPEECH BUBBLE ===== */
+    const speechEl = document.getElementById("mikeSpeech");
+    let speechIdx = 0;
+    let tapStreakTimes = [];
+
+    function sayMike(text) {
+      if (!speechEl) return;
+      speechEl.textContent = `"${text}"`;
+      speechEl.classList.remove("pop");
+      void speechEl.offsetWidth;
+      speechEl.classList.add("pop");
+    }
+
+    function getDynamicMikeQuips() {
+      const quips = [
+        "Got any cheddar? Tap my face!",
+        "Blue jacket stays ON during cheese raids.",
+        "Run /rank in Discord to flex your animated foil card!"
+      ];
+      if (isWeekendUTC()) {
+        quips.unshift("★ Golden Cheddar Weekend is LIVE! Boosters get 1.5× XP!");
+      }
+      if (allMembers.length > 0) {
+        const top = allMembers[0];
+        quips.push(`${top.username} is hogging the #1 throne at Level ${top.level}!`);
+      }
+      if (currentDiscordUser) {
+        quips.push(`Yo ${currentDiscordUser.username}! Looking sharp today.`);
+      }
+      if (serverOnlineMembers && serverOnlineMembers > 1) {
+        quips.push(`${serverOnlineMembers} rats online right now—go start chaos in chat!`);
+      }
+      if (!bgAudio.paused && playlist[trackIdx]) {
+        quips.push(`Vibing to ${playlist[trackIdx].title} rn 🎵`);
+      }
+      return quips;
+    }
+
+    speechEl.addEventListener("click", () => {
+      const quips = getDynamicMikeQuips();
+      speechIdx = (speechIdx + 1) % quips.length;
+      sayMike(quips[speechIdx]);
+    });
 
     /* ===== SLIDE-OUT CHEESE DRAWER ===== */
     function openDrawer() {
@@ -1097,7 +1304,10 @@
       bgAudio.load();
       bgAudio.play().then(() => {
         consecutiveAudioErrors = 0; updateMusicUI(true);
-        if (announce) showToast(`🎵 ${track.title}`);
+        if (announce) {
+          showToast(`🎵 ${track.title}`);
+          sayMike(`Vibing to ${track.title} rn 🎵`);
+        }
       }).catch(() => updateMusicUI(false));
     }
 
@@ -1111,12 +1321,12 @@
 
     musicToggleBtn.addEventListener("click", e => {
       e.stopPropagation();
-      if (!bgAudio.paused) { bgAudio.pause(); userMuted = true; updateMusicUI(false); showToast("🔇 Music muted"); }
+      if (!bgAudio.paused) { bgAudio.pause(); userMuted = true; updateMusicUI(false); showToast("🔇 Music muted"); sayMike("Aw, turning off the beats?"); }
       else {
         userMuted = false; setupAudioAnalyzer();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         if (!bgAudio.src) playTrack(trackIdx, true);
-        else bgAudio.play().then(() => { updateMusicUI(true); showToast(`🎵 ${playlist[trackIdx].title}`); }).catch(() => playTrack(trackIdx + 1, true));
+        else bgAudio.play().then(() => { updateMusicUI(true); showToast(`🎵 ${playlist[trackIdx].title}`); sayMike(`Vibing to ${playlist[trackIdx].title} rn 🎵`); }).catch(() => playTrack(trackIdx + 1, true));
       }
     });
     musicNextBtn.addEventListener("click", e => { e.stopPropagation(); userMuted = false; playTrack(trackIdx + 1, true); });
@@ -1149,7 +1359,7 @@
       ).join("");
     })();
 
-    /* ===== FEED MIKE (CHEESE-ONLY BURSTS + 1,500-TAP TRIGGER) ===== */
+    /* ===== FEED MIKE (CHEESE-ONLY BURSTS + COMIC REACTIONS + 1,500-TAP TRIGGER) ===== */
     let cheesesFed = Number(localStorage.getItem("mf_cheeses_fed") || 0);
     let activeBursts = 0;
     const CHEESE_ONLY_IMGS = ["821186-cheeseface.gif", "emojis/597125-cheesewedge.gif"];
@@ -1165,6 +1375,7 @@
         setTimeout(() => p.remove(), 2400);
       }
       showToast(`🧀 CHEESE STORM! (${cheesesFed.toLocaleString()} fed!)`);
+      sayMike("CHEESE STORM!! IT'S RAINING CHEDDAR!!");
     }
 
     function updateMikeMood() {
@@ -1209,11 +1420,32 @@
       cheesesFed++;
       localStorage.setItem("mf_cheeses_fed", String(cheesesFed));
       updateMikeMood();
+
       const pfp = document.getElementById("mikePfpBtn");
       pfp.classList.remove("chomp"); void pfp.offsetWidth; pfp.classList.add("chomp");
       setTimeout(() => pfp.classList.remove("chomp"), 160);
+
       if (cheesesFed > 0 && cheesesFed % UNLOCK_INTERVAL === 0) { launchSecretArcade(); return; }
-      if (cheesesFed % 50 === 0) triggerCheeseStorm();
+      if (cheesesFed % 50 === 0) { triggerCheeseStorm(); spawnTapBurst(originEl || pfp); return; }
+
+      // Reactive comic lines while feeding Mike
+      const now = Date.now();
+      tapStreakTimes.push(now);
+      tapStreakTimes = tapStreakTimes.filter(ts => now - ts < 1600);
+      const prog = cheesesFed % UNLOCK_INTERVAL;
+
+      if (prog >= UNLOCK_INTERVAL - 150 && prog % 20 === 0) {
+        sayMike("Wait... why is the whole website shaking?!");
+      } else if (tapStreakTimes.length >= 10 && cheesesFed % 6 === 0) {
+        const panics = ["WHOA SLOW DOWN I CAN'T CHEW THAT FAST!", "MY CHEEKS ARE FULL!!", "STOP SPAMMING CHEDDAR AHH!"];
+        sayMike(panics[cheesesFed % panics.length]);
+      } else if (cheesesFed === 1) {
+        sayMike("Ooh, fresh cheddar! More please!");
+      } else if (cheesesFed % 12 === 0) {
+        const happy = ["*cronch* Elite cheese quality.", "Keep 'em coming, rat!", "Approved by Mike himself."];
+        sayMike(happy[cheesesFed % happy.length]);
+      }
+
       spawnTapBurst(originEl || pfp);
     }
 
@@ -1221,7 +1453,7 @@
     document.getElementById("moodPill").addEventListener("click", () => feedMike(document.getElementById("mikePfpBtn")));
     updateMikeMood();
 
-    /* ===== HARDCORE BALANCED SECRET ARCADE (Rare Perks + Cheese-Only Magnet + Auto-Save) ===== */
+    /* ===== HARDCORE BALANCED SECRET ARCADE ===== */
     const arcadeOverlay = document.getElementById("arcadeOverlay");
     const arcadeCanvas = document.getElementById("arcadeCanvas");
     const arcadeGameOver = document.getElementById("arcadeGameOver");
@@ -1275,7 +1507,7 @@
       gameState = {
         w, h, score: 0, lives: 3, maxLives: 3, combo: 0, bestCombo: 0,
         shield: false, magnetUntil: 0, slowMoUntil: 0,
-        nextPerkAt: startNow + 11000, // No perks for the first 11 seconds
+        nextPerkAt: startNow + 11000,
         startToken,
         playerX: w / 2, targetX: w / 2, playerY: h - 105, playerSize: 80, velX: 0,
         items: [], pops: [], lastTime: startNow, spawnTimer: 0, lastBeatBurst: 0,
@@ -1286,8 +1518,6 @@
       function spawnItem(now, forcedType = null, forcedX = null) {
         const speedMult = 1 + Math.min(1.7, gameState.score / 850);
         let type = forcedType || "cheese";
-
-        // Perks are strictly rare and gated behind a 13–19s global cooldown
         if (!forcedType && now >= gameState.nextPerkAt && Math.random() < 0.12) {
           const pool = ["king", "magnet"];
           if (gameState.lives < gameState.maxLives) pool.push("heart");
@@ -1295,7 +1525,6 @@
           type = pool[Math.floor(Math.random() * pool.length)];
           gameState.nextPerkAt = now + 13000 + Math.random() * 6000;
         }
-
         const baseVy = type === "cheese" ? 160 + Math.random() * 72 : 195;
         gameState.items.push({
           x: forcedX !== null ? forcedX : 34 + Math.random() * (gameState.w - 68),
@@ -1348,7 +1577,6 @@
           it.y += it.vy * dt;
           it.rot += it.vrot * dt;
 
-          // Magnet ONLY attracts normal cheeses (never pulls power-ups!)
           if (magnetActive && it.type === "cheese" && it.y > 40) {
             it.x += (gameState.playerX - it.x) * Math.min(1, rawDt * 3.8);
           }
@@ -1362,38 +1590,23 @@
               if (gameState.lives < gameState.maxLives) { gameState.lives++; addPop(it.x, it.y, "❤️ +1 HEART!", "#fb7185"); }
               else { const pts = Math.round(25 * mult); gameState.score += pts; addPop(it.x, it.y, `+${pts}`, "#fb7185"); }
             } else if (it.type === "shield") {
-              gameState.shield = true;
-              gameState.score += Math.round(20 * mult);
-              addPop(it.x, it.y, "🛡️ SHIELD!", "#38bdf8");
+              gameState.shield = true; gameState.score += Math.round(20 * mult); addPop(it.x, it.y, "🛡️ SHIELD!", "#38bdf8");
             } else if (it.type === "magnet") {
-              gameState.magnetUntil = now + 3000;
-              gameState.score += Math.round(20 * mult);
-              addPop(it.x, it.y, "🧲 MAGNET!", "#c084fc");
+              gameState.magnetUntil = now + 3000; gameState.score += Math.round(20 * mult); addPop(it.x, it.y, "🧲 MAGNET!", "#c084fc");
             } else if (it.type === "king") {
-              const pts = Math.round(35 * mult);
-              gameState.score += pts;
-              gameState.slowMoUntil = now + 2600;
-              addPop(it.x, it.y, `+${pts} SLOW-MO!`, "#ffd700");
+              const pts = Math.round(35 * mult); gameState.score += pts; gameState.slowMoUntil = now + 2600; addPop(it.x, it.y, `+${pts} SLOW-MO!`, "#ffd700");
             } else {
-              const pts = Math.round(10 * mult);
-              gameState.score += pts;
-              addPop(it.x, it.y, `+${pts}`, "#ffe066");
+              const pts = Math.round(10 * mult); gameState.score += pts; addPop(it.x, it.y, `+${pts}`, "#ffe066");
             }
-            gameState.items.splice(i, 1);
-            updateArcadeHud(now);
-            continue;
+            gameState.items.splice(i, 1); updateArcadeHud(now); continue;
           }
 
           if (it.y > gameState.h + 45) {
             gameState.items.splice(i, 1);
             if (it.type === "cheese") {
-              if (gameState.shield) {
-                gameState.shield = false;
-                addPop(it.x, gameState.h - 52, "🛡️ SAVED!", "#38bdf8");
-              } else {
-                gameState.lives--;
-                gameState.combo = 0;
-                addPop(it.x, gameState.h - 52, "MISSED!", "#f87171");
+              if (gameState.shield) { gameState.shield = false; addPop(it.x, gameState.h - 52, "🛡️ SAVED!", "#38bdf8"); }
+              else {
+                gameState.lives--; gameState.combo = 0; addPop(it.x, gameState.h - 52, "MISSED!", "#f87171");
                 if (gameState.lives <= 0) { updateArcadeHud(now); endArcadeRun(); return; }
               }
               updateArcadeHud(now);
@@ -1545,6 +1758,7 @@
       shell.classList.remove("hidden-for-arcade");
       requestAnimationFrame(() => shell.classList.remove("collapsing"));
       updateMikeMood();
+      sayMike("Whew, that was wild! Ready for round 2?");
     }
 
     async function renderArcadeScoreboard(containerId) {
@@ -2075,6 +2289,7 @@
         if (!res.ok) throw new Error(res.error || "Could not save card.");
         savedCardCache = res.card || { ...stCfg };
         showToast("✓ Animated Rank Card saved! Try /rank in Discord!");
+        sayMike("Sheesh, that new card design goes hard!");
         closeStudio();
       } catch (err) { showToast(`⚠️ ${err?.message || "Could not save card."}`); }
       finally { btn.disabled = false; btn.textContent = "💾 Save Animated Card"; }
@@ -2100,6 +2315,7 @@
       return `🔥 Only ${gap.toLocaleString()} XP behind #${rival.rank} ${esc(rival.username)}!`;
     }
     function animateCounter(el, target, prefix = "") {
+      if (!el) return;
       const startTime = performance.now();
       function tick(now) {
         const t = Math.min(1, (now - startTime) / 600);
@@ -2239,6 +2455,7 @@
       document.getElementById("calcOutput").innerHTML = `Going from <strong>Level ${from}</strong> to <strong>Level ${to}</strong> takes <strong style="color:var(--cheddar-light);">${totalXp.toLocaleString()} XP</strong> (~${avgMins.toLocaleString()} active chat mins / ~${(avgMins / 60).toFixed(1)} hrs at 20 XP/min).`;
     }
 
+    let firstSpeechDone = false;
     async function fetchLeaderboard(silent = false) {
       if (arcadeRunning) return;
       try {
@@ -2246,12 +2463,8 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         allMembers = rows.map((r, i) => ({ ...r, rank: i + 1 }));
-        const highest = allMembers.length ? Number(allMembers[0].level) || 0 : 0;
-        const totalLvls = allMembers.reduce((sum, r) => sum + (Number(r.level) || 0), 0);
 
         animateCounter(document.getElementById("statMembers"), allMembers.length);
-        animateCounter(document.getElementById("statTopLvl"), highest, "Lvl ");
-        animateCounter(document.getElementById("statTotalLvl"), totalLvls);
 
         const withTime = allMembers.filter(m => m.updated_at);
         if (withTime.length) {
@@ -2262,6 +2475,12 @@
         }
 
         renderPodium(); renderList(); renderMilestones(); populateCompare(); renderPinnedBanner(); renderDrawerAccount();
+
+        if (!firstSpeechDone) {
+          firstSpeechDone = true;
+          const quips = getDynamicMikeQuips();
+          sayMike(quips[0]);
+        }
 
         const targetUser = new URLSearchParams(location.search).get("user");
         if (targetUser && !silent) {
@@ -2285,12 +2504,17 @@
     document.getElementById("calcFrom").addEventListener("input", updateCalculator);
     document.getElementById("calcTo").addEventListener("input", updateCalculator);
 
-    setInterval(() => { if (!arcadeRunning && !document.hidden) fetchLeaderboard(true); }, 30000);
+    setInterval(() => {
+      if (!arcadeRunning && !document.hidden) {
+        fetchLeaderboard(true);
+        fetchServerStats();
+      }
+    }, 30000);
 
     updateCalculator();
     discoverRepoTracks();
-    // Run auth hydration immediately in parallel with leaderboard so login is instant!
     initAuthAndRedirects();
+    fetchServerStats();
     fetchLeaderboard(false);
   </script>
 </body>
