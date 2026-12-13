@@ -331,9 +331,11 @@
     .rank-list { display: flex; flex-direction: column; gap: 9px; perspective: 950px; }
     .member-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; cursor: pointer; opacity: 0; transform: perspective(800px) rotateX(16deg) translateY(16px) scale(0.97); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, background 0.15s ease; }
     .member-card.in-view { opacity: 1; transform: perspective(800px) rotateX(0deg) translateY(0) scale(1); }
-    .member-card.in-view:hover { background: var(--surface-hover); border-color: var(--border-bright); transform: translateX(4px); }
+    .member-card.left-member.in-view { opacity: 0.76; }
+    .member-card.in-view:hover { background: var(--surface-hover); border-color: var(--border-bright); transform: translateX(4px); opacity: 1; }
 
     .gc-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 0.64rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #ffe066, #ffb703); color: #1c1005; letter-spacing: 0.03em; white-space: nowrap; }
+    .left-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 0.64rem; font-weight: 850; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.38); color: #cbd5e1; letter-spacing: 0.03em; white-space: nowrap; }
     .rank-num { min-width: 36px; height: 32px; border-radius: 11px; background: rgba(255, 183, 3, 0.08); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.84rem; color: var(--muted); flex-shrink: 0; }
     .rank-num.top1 { background: rgba(255, 183, 3, 0.24); color: var(--cheddar-light); }
     .rank-num.top2 { background: rgba(226, 232, 240, 0.18); color: var(--silver); }
@@ -863,6 +865,10 @@
     let serverTotalMembers = null;
     let serverOnlineMembers = null;
 
+    function isLeftServer(m) {
+      return Boolean(m && m.in_server === false);
+    }
+
     function decodeTokenPayload(tok) {
       try {
         if (!tok || !tok.includes(".")) return null;
@@ -902,7 +908,7 @@
       if (!active) return;
 
       const now = new Date();
-      const day = now.getUTCDay(); // 6 = Sat, 0 = Sun
+      const day = now.getUTCDay();
       const daysUntilMon = day === 6 ? 2 : 1;
       const monUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMon, 0, 0, 0);
       const diffMs = Math.max(0, monUtc - now.getTime());
@@ -1003,21 +1009,25 @@
       const m = currentDiscordUser ? (allMembers.find(x => String(x.user_id) === currentDiscordUser.id) || currentMemberRecord) : null;
 
       if (currentDiscordUser) {
-        const isGC = Boolean(m?.is_booster);
+        const left = isLeftServer(m);
+        const isGC = !left && Boolean(m?.is_booster);
+        const badge = left
+          ? `<span class="left-pill">Left Server</span>`
+          : isGC
+            ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>`
+            : `<span style="font-size:0.72rem;color:var(--muted);font-weight:750;">${m ? `Rank #${m.rank || "-"} • Lvl ${m.level}` : "Connected"}</span>`;
         box.innerHTML = `
           <div style="display:flex;align-items:center;gap:10px;">
             <img src="${esc(currentDiscordUser.avatar)}" alt="" onerror="this.src='pfp.jpg'"
               style="width:44px;height:44px;border-radius:13px;object-fit:cover;border:2px solid ${isGC ? '#ffe066' : 'var(--cheddar)'};" />
             <div style="min-width:0;flex:1;">
               <div style="font-weight:900;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(currentDiscordUser.username)}</div>
-              <div style="margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${isGC ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>` : `<span style="font-size:0.72rem;color:var(--muted);font-weight:750;">${m ? `Rank #${m.rank || "-"} • Lvl ${m.level}` : "Connected"}</span>`}
-              </div>
+              <div style="margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${badge}</div>
             </div>
           </div>
         `;
         logoutItem.style.display = "flex";
-        heroBtn.textContent = "🎨 Edit My Card";
+        heroBtn.textContent = left ? "🔒 Rejoin to Edit" : "🎨 Edit My Card";
       } else {
         box.innerHTML = `
           <div style="font-size:0.8rem;color:var(--muted);line-height:1.45;">
@@ -1428,7 +1438,6 @@
       if (cheesesFed > 0 && cheesesFed % UNLOCK_INTERVAL === 0) { launchSecretArcade(); return; }
       if (cheesesFed % 50 === 0) { triggerCheeseStorm(); spawnTapBurst(originEl || pfp); return; }
 
-      // Reactive comic lines while feeding Mike
       const now = Date.now();
       tapStreakTimes.push(now);
       tapStreakTimes = tapStreakTimes.filter(ts => now - ts < 1600);
@@ -1936,7 +1945,7 @@
       const lvl = Number(m.level) || 0, xp = Number(m.xp) || 0, needed = (lvl + 1) * 100;
       const pct = Math.min(100, Math.max(0, Math.round((xp / needed) * 100)));
       const rem = Math.max(0, needed - xp), career = totalCareerXp(lvl, xp), tier = getTier(lvl);
-      const isGC = Boolean(m.is_booster), style = stCfg.card_style;
+      const isGC = !isLeftServer(m) && Boolean(m.is_booster), style = stCfg.card_style;
 
       const [W, H] = style === "wanted" ? [480, 572] : style === "arcade" ? [540, 444] : [440, 612];
       if (studioCanvas.width !== W || studioCanvas.height !== H) { studioCanvas.width = W; studioCanvas.height = H; }
@@ -2121,7 +2130,7 @@
     }
 
     function renderStudioControls() {
-      const m = studioMember, lvl = Number(m?.level) || 0, isGC = Boolean(m?.is_booster);
+      const m = studioMember, lvl = Number(m?.level) || 0, isGC = !isLeftServer(m) && Boolean(m?.is_booster);
       document.getElementById("studioUserSub").textContent = m ? `${m.username} • Rank #${m.rank || "-"} • Level ${lvl}` : "Chat in Mike's Fanclub first to appear on the board!";
       document.getElementById("studioTierTag").innerHTML = isGC ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>` : `<span style="font-size:0.7rem;color:var(--muted);font-weight:800;">Standard</span>`;
 
@@ -2234,6 +2243,7 @@
     async function handleStudioUpload(input, slot) {
       const file = input.files?.[0];
       if (!file) return;
+      if (isLeftServer(studioMember)) { showToast("🔒 Rejoin Mike's Fanclub to upload!"); input.value = ""; return; }
       try {
         showToast("Compressing & uploading image...");
         const dataUrl = await compressFileToDataUrl(file);
@@ -2254,6 +2264,10 @@
     async function openStudio() {
       if (!currentDiscordUser) { loginWithDiscord(true); return; }
       studioMember = allMembers.find(x => String(x.user_id) === currentDiscordUser.id) || currentMemberRecord || null;
+      if (isLeftServer(studioMember)) {
+        showToast("🔒 Rejoin Mike's Fanclub to customize your rank card!");
+        return;
+      }
       const tier = getTier(Number(studioMember?.level) || 0);
       stCfg = {
         card_style: "tcg", bg_type: "theme", bg_value: "cheese-cave", shell_type: "theme", shell_value: "cheese-dark",
@@ -2279,6 +2293,7 @@
 
     async function saveStudioCard() {
       if (!currentDiscordUser || !authToken) { loginWithDiscord(true); return; }
+      if (isLeftServer(studioMember)) { showToast("🔒 Rejoin Mike's Fanclub to edit your card!"); return; }
       if (stCfg.bg_type === "upload" && !stCfg.bg_value.includes("/rank-bgs/")) { showToast("Choose a portrait photo first!"); return; }
       if (stCfg.shell_type === "upload" && !stCfg.shell_value.includes("/rank-bgs/")) { showToast("Choose a shell photo first!"); return; }
       if (stCfg.bg_type === "banner" && !currentDiscordUser.banner) { showToast("No Nitro banner found—pick another background!"); return; }
@@ -2348,7 +2363,8 @@
         const initial = esc((m.username || "?")[0].toUpperCase());
         const av = m.avatar_url ? `<img class="podium-av" src="${esc(m.avatar_url)}" alt="" onerror="this.src='pfp.jpg'" />` : `<div class="podium-av" style="display:flex;align-items:center;justify-content:center;font-weight:900;">${initial}</div>`;
         const lvlIcon = tier ? roleImg(tier) : `<img class="dc-emoji" src="821186-cheeseface.gif" alt="" />`;
-        return `<div class="podium-card ${cls}" onclick="openMemberModal('${esc(m.user_id)}')">${topIcon}<div class="podium-av-wrap">${av}<span class="podium-rank-tag">#${m.rank}</span></div><div class="podium-name">${esc(m.username)}</div><div class="podium-lvl">${lvlIcon} Level ${m.level}</div></div>`;
+        const leftBadge = isLeftServer(m) ? `<div style="margin-top:5px;"><span class="left-pill">Left Server</span></div>` : "";
+        return `<div class="podium-card ${cls}" onclick="openMemberModal('${esc(m.user_id)}')">${topIcon}<div class="podium-av-wrap">${av}<span class="podium-rank-tag">#${m.rank}</span></div><div class="podium-name">${esc(m.username)}</div><div class="podium-lvl">${lvlIcon} Level ${m.level}</div>${leftBadge}</div>`;
       }).join("")}</div>`;
     }
 
@@ -2361,11 +2377,13 @@
 
       listEl.innerHTML = filtered.slice(0, visibleCount).map(m => {
         const lvl = Number(m.level) || 0, xp = Number(m.xp) || 0, needed = (lvl + 1) * 100, pct = Math.min(100, Math.max(0, Math.round((xp / needed) * 100)));
+        const left = isLeftServer(m);
         const tier = getTier(lvl), accent = tier ? tier.color : "#ffb703", topCls = m.rank <= 3 ? `top${m.rank}` : "", initial = esc((m.username || "?")[0].toUpperCase());
         const avHtml = m.avatar_url ? `<img class="m-avatar" src="${esc(m.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'m-fallback\\'>${initial}</div>'" />` : `<div class="m-fallback">${initial}</div>`;
         const badgeHtml = tier ? `<span class="m-role-badge" style="color:${tier.color};border:1px solid ${tier.color}44;">${roleImg(tier)} ${esc(tier.name)}</span>` : "";
-        const gcTag = m.is_booster ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>` : "";
-        return `<article class="member-card" onclick="openMemberModal('${esc(m.user_id)}')"><div class="rank-num ${topCls}">#${m.rank}</div>${avHtml}<div class="m-body"><div class="m-top"><span class="m-name">${esc(m.username)}</span>${gcTag}${badgeHtml}</div><div class="m-bar-wrap"><div class="m-bar"><div class="m-bar-fill" style="width:${pct}%;background:linear-gradient(90deg, ${accent}, #ffe066);"></div></div><span class="m-xp-txt">${xp}/${needed} XP</span></div></div><div class="m-lvl-box"><div class="m-lvl-label">LVL</div><div class="m-lvl-val" style="color:${accent};">${lvl}</div></div></article>`;
+        const leftTag = left ? `<span class="left-pill">Left Server</span>` : "";
+        const gcTag = (!left && m.is_booster) ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>` : "";
+        return `<article class="member-card${left ? " left-member" : ""}" onclick="openMemberModal('${esc(m.user_id)}')"><div class="rank-num ${topCls}">#${m.rank}</div>${avHtml}<div class="m-body"><div class="m-top"><span class="m-name">${esc(m.username)}</span>${leftTag}${gcTag}${badgeHtml}</div><div class="m-bar-wrap"><div class="m-bar"><div class="m-bar-fill" style="width:${pct}%;background:linear-gradient(90deg, ${accent}, #ffe066);"></div></div><span class="m-xp-txt">${xp}/${needed} XP</span></div></div><div class="m-lvl-box"><div class="m-lvl-label">LVL</div><div class="m-lvl-val" style="color:${accent};">${lvl}</div></div></article>`;
       }).join("");
 
       listEl.querySelectorAll(".member-card").forEach(card => cardObserver.observe(card));
@@ -2383,7 +2401,7 @@
     function populateCompare() {
       const selA = document.getElementById("cmpA"), selB = document.getElementById("cmpB");
       if (!allMembers.length) return;
-      const opts = allMembers.map(m => `<option value="${esc(m.user_id)}">#${m.rank} ${esc(m.username)} (Lvl ${m.level})</option>`).join("");
+      const opts = allMembers.map(m => `<option value="${esc(m.user_id)}">#${m.rank} ${esc(m.username)} (Lvl ${m.level})${isLeftServer(m) ? " [Left]" : ""}</option>`).join("");
       selA.innerHTML = opts; selB.innerHTML = opts;
       if (allMembers.length > 1) selB.selectedIndex = 1;
       renderCompare();
@@ -2401,20 +2419,27 @@
     function openMemberModal(userId) {
       const m = allMembers.find(x => String(x.user_id) === String(userId));
       if (!m) return;
+      const left = isLeftServer(m);
       const isMe = currentDiscordUser && currentDiscordUser.id === String(m.user_id);
       const shareUrl = `${location.origin}${location.pathname}?user=${encodeURIComponent(m.username)}`;
       const cardGifUrl = `${CARD_API}?id=${encodeURIComponent(m.user_id)}&v=${Date.now()}`;
       const rivalLine = getRivalText(m);
+      const statusBadge = left
+        ? `<span class="left-pill">Left Server</span>`
+        : m.is_booster
+          ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>`
+          : "";
       document.getElementById("modalContent").innerHTML = `
         <button class="modal-close" type="button" onclick="closeModal()">✕</button>
         <div style="margin-bottom:10px;padding-right:34px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:1.05rem;color:var(--cheddar-light);">#${m.rank} ${esc(m.username)}</strong>
-          ${m.is_booster ? `<span class="gc-pill">★ GOLDEN CHEDDAR</span>` : ""}
+          ${statusBadge}
         </div>
         <div class="live-gif-wrap"><span class="gif-loader">Rendering animated card...</span><img src="${cardGifUrl}" alt="${esc(m.username)} Animated Rank Card" /></div>
         ${rivalLine ? `<div class="rival-box">${rivalLine}</div>` : ""}
+        ${isMe && left ? `<div style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;text-align:center;">Rejoin Mike's Fanclub to unlock Rank Card Studio editing again.</div>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${isMe ? `<button class="btn-gold" type="button" onclick="closeModal();openStudio();">🎨 Customize My Card</button>` : ""}
+          ${isMe && !left ? `<button class="btn-gold" type="button" onclick="closeModal();openStudio();">🎨 Customize My Card</button>` : ""}
           <button class="btn-ghost" style="flex:1;" type="button" onclick="pinUsername('${esc(m.username)}')">📌 Pin Card</button>
           <button class="btn-gold" style="flex:1;" type="button" onclick="copyShare('${esc(shareUrl)}', this)">🔗 Copy Link</button>
         </div>
@@ -2430,7 +2455,7 @@
       const q = document.getElementById("pinSearchInput").value.trim().toLowerCase(), box = document.getElementById("pinPickList");
       const matches = allMembers.filter(m => !q || m.username.toLowerCase().includes(q)).slice(0, 20);
       if (!matches.length) { box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.85rem;">No ranked rats found yet.</div>`; return; }
-      box.innerHTML = matches.map(m => `<div class="pin-pick-item" onclick="pinUsername('${esc(m.username)}');closePinModal();"><div><strong>#${m.rank}</strong> ${esc(m.username)}</div><span style="color:var(--cheddar-light);font-weight:850;font-size:0.82rem;">Lvl ${m.level}</span></div>`).join("");
+      box.innerHTML = matches.map(m => `<div class="pin-pick-item" onclick="pinUsername('${esc(m.username)}');closePinModal();"><div><strong>#${m.rank}</strong> ${esc(m.username)}${isLeftServer(m) ? ` <span class="left-pill" style="margin-left:4px;">Left</span>` : ""}</div><span style="color:var(--cheddar-light);font-weight:850;font-size:0.82rem;">Lvl ${m.level}</span></div>`).join("");
     }
 
     function copyShare(url, btn) { navigator.clipboard?.writeText(url); btn.textContent = "✓ Copied!"; setTimeout(() => { btn.textContent = "🔗 Copy Link"; }, 1600); }
@@ -2443,7 +2468,7 @@
       if (!m) { banner.classList.remove("active"); return; }
       banner.classList.add("active");
       banner.onclick = () => openMemberModal(m.user_id);
-      banner.innerHTML = `<div style="min-width:0;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:900;color:var(--cheddar-light);">📌 #${m.rank}</span><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong><span style="font-size:0.8rem;color:var(--cheddar);font-weight:850;">Lvl ${m.level}</span></div><div style="font-size:0.74rem;color:#fde68a;margin-top:2px;">${getRivalText(m)}</div></div><span style="font-size:0.78rem;color:var(--muted);font-weight:750;flex-shrink:0;">Card →</span>`;
+      banner.innerHTML = `<div style="min-width:0;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:900;color:var(--cheddar-light);">📌 #${m.rank}</span><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.username)}</strong><span style="font-size:0.8rem;color:var(--cheddar);font-weight:850;">Lvl ${m.level}</span>${isLeftServer(m) ? `<span class="left-pill">Left Server</span>` : ""}</div><div style="font-size:0.74rem;color:#fde68a;margin-top:2px;">${getRivalText(m)}</div></div><span style="font-size:0.78rem;color:var(--muted);font-weight:750;flex-shrink:0;">Card →</span>`;
     }
 
     function updateCalculator() {
@@ -2459,7 +2484,7 @@
     async function fetchLeaderboard(silent = false) {
       if (arcadeRunning) return;
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?select=user_id,username,avatar_url,level,xp,is_booster,updated_at&order=level.desc,xp.desc`, { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } });
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?select=user_id,username,avatar_url,level,xp,is_booster,in_server,updated_at&order=level.desc,xp.desc`, { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         allMembers = rows.map((r, i) => ({ ...r, rank: i + 1 }));
