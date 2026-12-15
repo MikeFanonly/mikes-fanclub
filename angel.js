@@ -78,24 +78,42 @@
     ["Divinity Crumb Orb","orb","#FFF8EB","#FFB703"],["Ascended God Wings","wings","#FFE066","#38BDF8"]
   ];
 
-  const FEST_GEAR = {
-    newyear: ["NEW YEAR","New Year Party Hat","party","#3B82F6","#FDE047"],
-    lunar: ["LUNAR NEW YEAR","Golden Lantern Crown","lantern","#DC2626","#FACC15"],
-    carnival: ["CARNIVAL","Masquerade Mask","carnival","#9333EA","#FACC15"],
-    valentine: ["VALENTINE'S","Heart Shades","valentine","#EC4899","#FBCFE8"],
-    stpatrick: ["ST. PATRICK'S","Lucky Top Hat","stpatrick","#16A34A","#FACC15"],
-    holi: ["HOLI","Holi Splash Bandana","holi","#EC4899","#22D3EE"],
-    eid: ["EID MUBARAK","Crescent Star Cap","eid","#059669","#FDE047"],
-    easter: ["EASTER","Easter Bunny Ears","bunny","#F8FAFC","#F9A8D4"],
-    songkran: ["SONGKRAN","Splash Goggles","goggles","#0EA5E9","#FEF08A"],
-    tanabata: ["TANABATA","Star-Wish Halo","halo","#FEF08A","#60A5FA"],
-    midautumn: ["MOON FESTIVAL","Moon-Cheese Halo","orb","#FACC15","#FEF08A"],
-    oktoberfest: ["OKTOBERFEST","Alpine Feather Hat","alpine","#15803D","#EF4444"],
-    halloween: ["HALLOWEEN","Spooky Witch Hat","witch","#581C87","#F97316"],
-    muertos: ["DIA DE MUERTOS","Marigold Sombrero","sombrero","#F59E0B","#EC4899"],
-    diwali: ["DIWALI","Diya Glow Crown","diya","#F59E0B","#FEF08A"],
-    thanksgiving: ["THANKSGIVING","Harvest Pilgrim Hat","pilgrim","#27272A","#FACC15"],
-    christmas: ["CHRISTMAS","Santa Hat & Scarf","santa","#DC2626","#FFFFFF"]
+  const FESTIVALS = {
+    newyear:      { key:"newyear",      tag:"NEW YEAR",       bg:"#0a0e1f", g1:"rgba(250,204,21,0.28)", g2:"rgba(56,189,248,0.22)",  gear:{ name:"New Year Party Hat",   kind:"party",     c1:"#3B82F6", c2:"#FDE047" } },
+    lunar:        { key:"lunar",        tag:"LUNAR NEW YEAR", bg:"#1c0909", g1:"rgba(239,68,68,0.32)",  g2:"rgba(250,204,21,0.22)",  gear:{ name:"Golden Lantern Crown", kind:"lantern",   c1:"#DC2626", c2:"#FACC15" } },
+    carnival:     { key:"carnival",     tag:"CARNIVAL",       bg:"#140921", g1:"rgba(168,85,247,0.30)", g2:"rgba(34,197,94,0.22)",   gear:{ name:"Masquerade Mask",      kind:"carnival",  c1:"#9333EA", c2:"#FACC15" } },
+    valentine:    { key:"valentine",    tag:"VALENTINE'S",    bg:"#1c0b16", g1:"rgba(244,114,182,0.28)",g2:"rgba(251,113,133,0.20)", gear:{ name:"Heart Shades",         kind:"valentine", c1:"#EC4899", c2:"#FBCFE8" } },
+    stpatrick:    { key:"stpatrick",    tag:"ST. PATRICK'S",  bg:"#071a10", g1:"rgba(34,197,94,0.30)",  g2:"rgba(250,204,21,0.20)",  gear:{ name:"Lucky Top Hat",        kind:"stpatrick", c1:"#16A34A", c2:"#FACC15" } },
+    holi:         { key:"holi",         tag:"HOLI",           bg:"#140c1f", g1:"rgba(236,72,153,0.28)", g2:"rgba(34,211,238,0.22)",  gear:{ name:"Holi Splash Bandana",  kind:"holi",      c1:"#EC4899", c2:"#22D3EE" } },
+    eid:          { key:"eid",          tag:"EID MUBARAK",    bg:"#081715", g1:"rgba(16,185,129,0.28)", g2:"rgba(250,204,21,0.20)",  gear:{ name:"Crescent Star Cap",    kind:"eid",       c1:"#059669", c2:"#FDE047" } },
+    easter:       { key:"easter",       tag:"EASTER",         bg:"#141022", g1:"rgba(192,132,252,0.25)",g2:"rgba(110,231,183,0.22)", gear:{ name:"Easter Bunny Ears",    kind:"bunny",     c1:"#F8FAFC", c2:"#F9A8D4" } },
+    songkran:     { key:"songkran",     tag:"SONGKRAN",       bg:"#081726", g1:"rgba(56,189,248,0.30)", g2:"rgba(250,204,21,0.20)",  gear:{ name:"Splash Goggles",       kind:"goggles",   c1:"#0EA5E9", c2:"#FEF08A" } },
+    tanabata:     { key:"tanabata",     tag:"TANABATA",       bg:"#090f24", g1:"rgba(99,102,241,0.28)", g2:"rgba(52,211,153,0.20)",  gear:{ name:"Star-Wish Halo",       kind:"halo",      c1:"#FEF08A", c2:"#60A5FA" } },
+    midautumn:    { key:"midautumn",    tag:"MOON FESTIVAL",  bg:"#0c1026", g1:"rgba(253,224,71,0.28)", g2:"rgba(251,146,60,0.20)",  gear:{ name:"Moon-Cheese Halo",     kind:"orb",       c1:"#FACC15", c2:"#FEF08A" } },
+    oktoberfest:  { key:"oktoberfest",  tag:"OKTOBERFEST",    bg:"#0b1424", g1:"rgba(59,130,246,0.28)", g2:"rgba(245,158,11,0.20)",  gear:{ name:"Alpine Feather Hat",   kind:"alpine",    c1:"#15803D", c2:"#EF4444" } },
+    halloween:    { key:"halloween",    tag:"HALLOWEEN",      bg:"#140b1c", g1:"rgba(249,115,22,0.30)", g2:"rgba(147,51,234,0.24)",  gear:{ name:"Spooky Witch Hat",     kind:"witch",     c1:"#581C87", c2:"#F97316" } },
+    muertos:      { key:"muertos",      tag:"DIA DE MUERTOS", bg:"#190c1c", g1:"rgba(245,158,11,0.30)", g2:"rgba(236,72,153,0.24)",  gear:{ name:"Marigold Sombrero",    kind:"sombrero",  c1:"#F59E0B", c2:"#EC4899" } },
+    diwali:       { key:"diwali",       tag:"DIWALI",         bg:"#1a0e07", g1:"rgba(245,158,11,0.32)", g2:"rgba(236,72,153,0.20)",  gear:{ name:"Diya Glow Crown",      kind:"diya",      c1:"#F59E0B", c2:"#FEF08A" } },
+    thanksgiving: { key:"thanksgiving", tag:"THANKSGIVING",   bg:"#1a0f07", g1:"rgba(234,88,12,0.28)",  g2:"rgba(250,204,21,0.22)",  gear:{ name:"Harvest Pilgrim Hat",  kind:"pilgrim",   c1:"#27272A", c2:"#FACC15" } },
+    christmas:    { key:"christmas",    tag:"CHRISTMAS",      bg:"#091812", g1:"rgba(220,38,38,0.26)",  g2:"rgba(34,197,94,0.24)",   gear:{ name:"Santa Hat & Scarf",    kind:"santa",     c1:"#DC2626", c2:"#FFFFFF" } }
+  };
+
+  const SEASONS = {
+    winter: { key:"winter", tag:"WINTER", bg:"#0c1324", g1:"rgba(125,211,252,0.22)", g2:"rgba(255,183,3,0.14)" },
+    spring: { key:"spring", tag:"SPRING", bg:"#150e1a", g1:"rgba(244,114,182,0.22)", g2:"rgba(255,183,3,0.16)" },
+    summer: { key:"summer", tag:"SUMMER", bg:"#120e0b", g1:"rgba(255,183,3,0.26)",   g2:"rgba(251,133,0,0.18)" },
+    autumn: { key:"autumn", tag:"AUTUMN", bg:"#160d0a", g1:"rgba(234,88,12,0.26)",   g2:"rgba(245,158,11,0.18)" }
+  };
+
+  const MOOD_THEMES = {
+    fainted: { key:"fainted", label:"GROGGY • DIZZY", urgent:true,  bg:"#130c1f", g1:"rgba(168,85,247,0.32)", g2:"rgba(236,72,153,0.18)", accent:"#C084FC", accent2:"#F0ABFC", border:"#A855F7" },
+    frozen:  { key:"frozen",  label:"WEAK • FROZEN",  urgent:true,  bg:"#0d1320", g1:"rgba(56,189,248,0.28)", g2:"rgba(239,68,68,0.22)",  accent:"#F87171", accent2:"#7DD3FC", border:"#EF4444" },
+    ambush:  { key:"ambush",  label:"BATTLE-TESTED",  urgent:true,  bg:"#190d0a", g1:"rgba(249,115,22,0.32)", g2:"rgba(239,68,68,0.20)",  accent:"#FB923C", accent2:"#FDE047", border:"#F97316" },
+    golden:  { key:"golden",  label:"GOLDEN FEAST",   urgent:false, bg:"#171106", g1:"rgba(255,215,0,0.34)",  g2:"rgba(251,146,60,0.22)", accent:"#FFE066", accent2:"#FFF8EB", border:"#FACC15" },
+    hungry:  { key:"hungry",  label:"HUNGRY • ROUGH", urgent:false, bg:"#0f141e", g1:"rgba(96,165,250,0.22)", g2:"rgba(148,163,184,0.14)",accent:"#93C5FD", accent2:"#FBBF24", border:"#60A5FA" },
+    cozy:    { key:"cozy",    label:"LUCKY • COZY",   urgent:false, bg:"#101024", g1:"rgba(129,140,248,0.26)",g2:"rgba(255,183,3,0.18)",  accent:"#A5B4FC", accent2:"#FFE066", border:"#818CF8" },
+    cosmic:  { key:"cosmic",  label:"UNSTABLE POWER", urgent:false, bg:"#0c081a", g1:"rgba(139,92,246,0.32)", g2:"rgba(250,204,21,0.22)", accent:"#FDE047", accent2:"#C084FC", border:"#C084FC" },
+    happy:   { key:"happy",   label:"HAPPY • FED",    urgent:false, bg:"#0e132b", g1:"rgba(255,224,102,0.24)",g2:"rgba(129,140,248,0.18)",accent:"#FFB703", accent2:"#FFE066", border:"#FFE066" }
   };
 
   const MOVABLE = [
@@ -113,6 +131,7 @@
     <circle cx="18" cy="16" r="2.7" fill="#FFE066"/>
   </svg>`;
 
+  const urlParams = new URLSearchParams(location.search);
   let angelActive = false;
   let transitioning = false;
   let angelData = {
@@ -126,18 +145,38 @@
   let rafId = null;
   let spinAngle = 0, dragVel = 0, isDragging = false, lastDragX = 0, manualSpinUntil = 0;
 
-  const feathers = Array.from({ length: 14 }, (_, i) => ({
-    x: ((i * 137) % 100) / 100,
-    y: Math.random(),
-    len: 18 + (i % 4) * 6,
-    speed: 0.025 + (i % 3) * 0.012,
-    sway: 14 + (i % 5) * 6,
-    rot0: (i % 2 === 0 ? -0.35 : 0.35),
-    alpha: 0.20 + (i % 4) * 0.07
-  }));
-
   function esc(str) {
     return String(str ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+  }
+
+  function rRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y); c.lineTo(x + w - rad, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rad);
+    c.lineTo(x + w, y + h - rad);
+    c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    c.lineTo(x + rad, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rad);
+    c.lineTo(x, y + rad);
+    c.quadraticCurveTo(x, y, x + rad, y);
+    c.closePath();
+  }
+
+  function drawMiniCheese(c, size) {
+    const k = size / 64;
+    c.scale(k, k); c.translate(-32, -32);
+    c.beginPath();
+    c.moveTo(6, 34); c.lineTo(48, 12); c.lineTo(58, 28); c.lineTo(58, 49);
+    c.quadraticCurveTo(58, 54, 52, 54); c.lineTo(10, 54);
+    c.quadraticCurveTo(6, 54, 6, 49); c.closePath();
+    c.fillStyle = "#FFB703"; c.fill();
+    c.beginPath();
+    c.moveTo(6, 34); c.lineTo(48, 12); c.lineTo(58, 28); c.lineTo(10, 36); c.closePath();
+    c.fillStyle = "#FFE066"; c.fill();
+    c.fillStyle = "#B45309";
+    c.beginPath(); c.arc(23, 43, 4.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(40, 41, 6, 0, Math.PI * 2); c.fill();
   }
 
   function getLevelProgress(totalXp) {
@@ -153,40 +192,103 @@
   }
 
   function detectWorldEvent() {
+    const fOv = (urlParams.get("fest") || "").toLowerCase().trim();
+    if (fOv && FESTIVALS[fOv]) return { festival: FESTIVALS[fOv], season: SEASONS.winter };
+    const sOv = (urlParams.get("season") || "").toLowerCase().trim();
+    if (sOv && SEASONS[sOv]) return { festival: null, season: SEASONS[sOv] };
+
     const d = new Date(Date.now() + 6 * 3600000);
     const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
-    let fk = null;
-    if ((m === 12 && day === 31) || (m === 1 && day <= 2)) fk = "newyear";
-    else if (m === 2 && day >= 13 && day <= 14) fk = "valentine";
-    else if (m === 3 && day >= 16 && day <= 18) fk = "stpatrick";
-    else if (m === 4 && day >= 13 && day <= 15) fk = "songkran";
-    else if (m === 7 && day >= 6 && day <= 8) fk = "tanabata";
-    else if (m === 9 && day >= 19 && day <= 21) fk = "oktoberfest";
-    else if ((m === 10 && day >= 30) || (m === 11 && day === 1)) fk = "halloween";
-    else if (m === 11 && day >= 2 && day <= 3) fk = "muertos";
-    else if (m === 12 && day >= 24 && day <= 26) fk = "christmas";
+    let festival = null;
+    if ((m === 12 && day === 31) || (m === 1 && day <= 2)) festival = FESTIVALS.newyear;
+    else if (m === 2 && day >= 13 && day <= 14) festival = FESTIVALS.valentine;
+    else if (m === 3 && day >= 16 && day <= 18) festival = FESTIVALS.stpatrick;
+    else if (m === 4 && day >= 13 && day <= 15) festival = FESTIVALS.songkran;
+    else if (m === 7 && day >= 6 && day <= 8) festival = FESTIVALS.tanabata;
+    else if (m === 9 && day >= 19 && day <= 21) festival = FESTIVALS.oktoberfest;
+    else if ((m === 10 && day >= 30) || (m === 11 && day === 1)) festival = FESTIVALS.halloween;
+    else if (m === 11 && day >= 2 && day <= 3) festival = FESTIVALS.muertos;
+    else if (m === 12 && day >= 24 && day <= 26) festival = FESTIVALS.christmas;
     else {
       const mv = MOVABLE.find(e => e[1] === y && e[2] === m && day >= e[3] && day <= e[4]);
-      if (mv) fk = mv[0];
+      if (mv) festival = FESTIVALS[mv[0]];
     }
-    if (fk && FEST_GEAR[fk]) {
-      const [tag, name, kind, c1, c2] = FEST_GEAR[fk];
-      return { isFest: true, tag, gear: { name, kind, c1, c2 } };
-    }
-    const tag = (m === 12 || m <= 2) ? "WINTER" : (m <= 5 ? "SPRING" : (m <= 8 ? "SUMMER" : "AUTUMN"));
-    return { isFest: false, tag, gear: null };
+
+    let season = SEASONS.summer;
+    if (m === 12 || m <= 2) season = SEASONS.winter;
+    else if (m <= 5) season = SEASONS.spring;
+    else if (m >= 9 && m <= 11) season = SEASONS.autumn;
+    return { festival, season };
   }
 
   function detectMood(scene, hp, level) {
+    const ov = (urlParams.get("mood") || "").toLowerCase().trim();
+    if (ov && MOOD_THEMES[ov]) return MOOD_THEMES[ov];
     const s = String(scene || "").toLowerCase();
-    if (/faint|passed out|groggy|dizzy|zero hp|0 hp|reviv|sacrific/.test(s)) return { key: "fainted", label: "GROGGY • DIZZY" };
-    if (hp <= 20) return { key: "frozen", label: "WEAK • FROZEN" };
-    if (/ambush|cat|roomba|vacuum|broom|trap|rescued|bruised|escaped|disaster|scrape|scrambled/.test(s)) return { key: "ambush", label: "BATTLE-TESTED" };
-    if (/golden cheese|glowing wheel|legendary/.test(s)) return { key: "golden", label: "GOLDEN FEAST" };
-    if (hp <= 50 || /hungry|starv|rough|nobody showed|waited|missed|rummaged|stale crumb|worn out|stuck/.test(s)) return { key: "hungry", label: "HUNGRY • ROUGH" };
-    if (/towel|sock|cozy|rest|lucky|vent|slipper|earbud|nap|bless|warm|nudged/.test(s)) return { key: "cozy", label: "LUCKY • COZY" };
-    if (level >= 90) return { key: "cosmic", label: "UNSTABLE POWER" };
-    return { key: "happy", label: "HAPPY • FED" };
+    if (/faint|passed out|groggy|dizzy|zero hp|0 hp|reviv|sacrific|knocked out/.test(s)) return MOOD_THEMES.fainted;
+    if (hp <= 20) return MOOD_THEMES.frozen;
+    if (/ambush|cat|roomba|vacuum|broom|trap|rescued|bruised|escaped|disaster|defender|scrape|scrambled/.test(s)) return MOOD_THEMES.ambush;
+    if (/golden cheese|glowing wheel|legendary/.test(s)) return MOOD_THEMES.golden;
+    if (hp <= 50 || /hungry|starv|rough|nobody showed|waited|missed|rummaged|empty kitchen|stale crumb|worn out|stuck|wedged/.test(s)) return MOOD_THEMES.hungry;
+    if (/towel|sock|cozy|rest|lucky|vent|slipper|earbud|nap|bless|shook it off|warm|nudged/.test(s)) return MOOD_THEMES.cozy;
+    if (level >= 90) return MOOD_THEMES.cosmic;
+    return MOOD_THEMES.happy;
+  }
+
+  function getActiveState() {
+    const m = angelData.mike || {};
+    const xp = Math.max(0, Number(m.xp) || 0);
+    const hp = Math.max(0, Math.min(100, Number(m.hp ?? 100)));
+    const prog = getLevelProgress(xp);
+    const lvOv = parseInt(urlParams.get("lv") || "0", 10);
+    const level = lvOv > 0 ? Math.min(100, lvOv) : prog.level;
+    const xpNeeded = level >= 100 ? 334 : (40 + 3 * (level - 1));
+    const xpInLevel = lvOv > 0 ? Math.floor(xpNeeded * 0.45) : prog.xpInLevel;
+    const scene = m.last_scene || "Sniffing around under the floorboards.";
+    const mood = detectMood(scene, hp, level);
+    const world = detectWorldEvent();
+    const activeEvent = world.festival || world.season;
+    const accTuple = ACCESSORIES[Math.min(99, level - 1)] || ACCESSORIES[0];
+    const levelGear = { name: accTuple[0], kind: accTuple[1], c1: accTuple[2], c2: accTuple[3] };
+    const worn = world.festival ? world.festival.gear : levelGear;
+    return { m, xp, hp, level, xpInLevel, xpNeeded, scene, mood, world, activeEvent, levelGear, worn };
+  }
+
+  function applyDynamicTheme(st) {
+    if (!angelActive) {
+      document.body.style.backgroundColor = "";
+      document.body.style.backgroundImage = "";
+      return;
+    }
+    const { mood, activeEvent } = st;
+    const bgBase = mood.urgent ? mood.bg : activeEvent.bg;
+    const glow1 = mood.urgent ? mood.g1 : activeEvent.g1;
+    const glow2 = mood.urgent ? mood.g2 : activeEvent.g2;
+
+    document.body.style.backgroundColor = bgBase;
+    document.body.style.backgroundImage =
+      `radial-gradient(ellipse 85% 48% at 50% 0%, ${glow1}, transparent 68%),` +
+      `radial-gradient(ellipse 65% 45% at 85% 22%, ${glow2}, transparent 70%),` +
+      `linear-gradient(180deg, ${bgBase} 0%, #151428 55%, ${bgBase} 100%)`;
+
+    const mainCard = document.getElementById("angelMainCard");
+    if (mainCard) {
+      mainCard.style.borderColor = `${mood.border}99`;
+      mainCard.style.boxShadow = `0 24px 60px rgba(6,8,22,0.65), 0 0 36px ${mood.g1}`;
+    }
+    const stage = document.getElementById("angelMikeStage");
+    if (stage) {
+      stage.style.background =
+        `radial-gradient(ellipse 65% 85% at 50% 10%, ${glow1}, transparent 72%),` +
+        `radial-gradient(ellipse 55% 35% at 50% 88%, ${mood.g1}, transparent 75%)`;
+    }
+    const moodPill = document.getElementById("angelMoodPill");
+    if (moodPill) {
+      moodPill.style.borderColor = mood.border;
+      moodPill.style.color = mood.accent2;
+    }
+    const sceneBox = document.getElementById("angelSceneBox");
+    if (sceneBox) sceneBox.style.borderLeftColor = mood.accent;
   }
 
   function injectUI() {
@@ -202,7 +304,6 @@
     veil.className = "angel-flash-veil";
     document.body.appendChild(veil);
 
-    // 1. Navbar wing button
     let toggleBtn = document.getElementById("angelToggleBtn");
     if (!toggleBtn) {
       const navBrand = document.querySelector(".nav-brand");
@@ -223,7 +324,6 @@
       toggleBtn.addEventListener("click", () => toggleAngelMode());
     }
 
-    // 2. Side drawer button
     let drawerBtn = document.getElementById("drawerAngelBtn");
     if (!drawerBtn) {
       const drawerNav = document.querySelector(".drawer-nav");
@@ -246,7 +346,6 @@
       });
     }
 
-    // Make existing Fanclub drawer tabs exit Angel mode automatically
     if (typeof window.navDrawerTab === "function" && !window.__angelWrappedDrawer) {
       window.__angelWrappedDrawer = true;
       const origNav = window.navDrawerTab;
@@ -256,7 +355,6 @@
       };
     }
 
-    // Auto-swap wing icons to creator's angel.png once uploaded to repo
     const probe = new Image();
     probe.onload = () => {
       const tb = document.getElementById("angelToggleBtn");
@@ -266,13 +364,12 @@
     };
     probe.src = "angel.png";
 
-    // 3. Angel Sanctuary View Container inside #siteShell
     const shell = document.getElementById("siteShell") || document.body;
     const wrap = document.createElement("section");
     wrap.id = "angelWrap";
     wrap.className = "angel-wrap";
     wrap.innerHTML = `
-      <div class="angel-card">
+      <div class="angel-card" id="angelMainCard">
         <div class="angel-head">
           <div class="angel-head-left">
             <div class="angel-emblem" id="angelEmblemBox">${WING_SVG}</div>
@@ -288,7 +385,7 @@
           </div>
         </div>
 
-        <div class="angel-mike-stage">
+        <div class="angel-mike-stage" id="angelMikeStage">
           <div class="angel-stage-badges">
             <span class="angel-pill gold" id="angelLvPill">LV. 1</span>
             <span class="angel-pill" id="angelEventPill">WINTER</span>
@@ -297,7 +394,6 @@
           <div class="angel-plate-row">
             <span class="angel-gear-plate" id="angelGearPlate">BOTTLE-CAP HELMET</span>
           </div>
-          <div class="angel-drag-hint">↔ Drag Mike to spin 360°</div>
         </div>
 
         <div class="angel-stats-body">
@@ -348,7 +444,7 @@
             </div>
           </div>
 
-          <div class="angel-scene-box">
+          <div class="angel-scene-box" id="angelSceneBox">
             <div class="angel-sub-lbl" style="color:#ffe066;">Observed From Above</div>
             <div class="angel-scene-txt" id="angelSceneTxt">Sniffing around under the floorboards.</div>
           </div>
@@ -421,23 +517,20 @@
   }
 
   function applyAngelUI() {
-    const m = angelData.mike || {};
-    const xp = Math.max(0, Number(m.xp) || 0);
-    const hp = Math.max(0, Math.min(100, Number(m.hp ?? 100)));
+    const st = getActiveState();
+    const { m, xp, hp, level, xpInLevel, xpNeeded, scene, mood, world, activeEvent, levelGear, worn } = st;
     const tl = Math.max(1, Number(m.timeline) || 1);
     const streak = Math.max(0, Number(m.streak) || 0);
     const bestStreak = Math.max(streak, Number(m.best_streak) || 0);
-    const scene = m.last_scene || "Sniffing around under the floorboards.";
-
-    const prog = getLevelProgress(xp);
-    const rank = RANKS[prog.level - 1] || RANKS[0];
-    const accTuple = ACCESSORIES[Math.min(99, prog.level - 1)] || ACCESSORIES[0];
-    const world = detectWorldEvent();
-    const mood = detectMood(scene, hp, prog.level);
+    const rank = RANKS[level - 1] || RANKS[0];
     const isFrozen = hp <= 20;
 
-    document.getElementById("angelLvPill").textContent = `LV. ${prog.level}`;
-    document.getElementById("angelEventPill").textContent = world.tag;
+    applyDynamicTheme(st);
+
+    document.getElementById("angelLvPill").textContent = `LV. ${level}`;
+    const evPill = document.getElementById("angelEventPill");
+    evPill.textContent = activeEvent.tag;
+    evPill.classList.toggle("gold", Boolean(world.festival));
     document.getElementById("angelMoodPill").textContent = mood.label;
 
     const tlPill = document.getElementById("angelTimelinePill");
@@ -448,15 +541,15 @@
       tlPill.style.display = "none";
     }
 
-    const plateTxt = world.isFest ? `FESTIVAL: ${world.gear.name}` : accTuple[0];
+    const plateTxt = world.festival ? `FESTIVAL: ${worn.name}` : worn.name;
     document.getElementById("angelGearPlate").textContent = plateTxt.toUpperCase();
     document.getElementById("angelRankName").textContent = rank;
-    document.getElementById("angelAccLine").textContent = `Accessory: ${accTuple[0]}`;
+    document.getElementById("angelAccLine").textContent = `Accessory: ${levelGear.name}`;
     document.getElementById("angelTotalXp").textContent = `${xp.toLocaleString()} XP`;
 
-    const xpPct = prog.level >= 100 ? 100 : Math.max(3, Math.round((prog.xpInLevel / prog.xpNeeded) * 100));
+    const xpPct = level >= 100 ? 100 : Math.max(3, Math.round((xpInLevel / xpNeeded) * 100));
     document.getElementById("angelXpLabel").textContent = isFrozen ? "ASCENSION (FROZEN!)" : "ASCENSION";
-    document.getElementById("angelXpTxt").textContent = prog.level >= 100 ? "MAX LV" : `${prog.xpInLevel} / ${prog.xpNeeded} XP`;
+    document.getElementById("angelXpTxt").textContent = level >= 100 ? "MAX LV" : `${xpInLevel} / ${xpNeeded} XP`;
     const xpBar = document.getElementById("angelXpBar");
     xpBar.style.width = `${xpPct}%`;
     xpBar.classList.toggle("frozen", isFrozen);
@@ -567,82 +660,223 @@
     } catch (_) {}
   }
 
-  function drawAngelSky(now) {
+  /* ===== DYNAMIC WORLD, SEASON, FESTIVAL & MOOD AMBIENT SKY (NO FEATHERS!) ===== */
+  function drawAmbientWorldSky(now, st) {
     const t = now * 0.001;
+    const fk = st.world.festival?.key || null;
+    const sk = st.world.season.key;
+    const moodKey = st.mood.key;
     bgCtx.clearRect(0, 0, bgW, bgH);
 
+    // Subtle atmospheric light beams tinted by mood/event
     for (let r = -2; r <= 2; r++) {
-      const sway = Math.sin(t * 0.65 + r) * 28;
-      const rayG = bgCtx.createLinearGradient(bgW / 2, 0, bgW / 2 + r * 210 + sway, bgH * 0.78);
-      rayG.addColorStop(0, "rgba(255, 244, 194, 0.13)");
-      rayG.addColorStop(0.65, "rgba(255, 224, 130, 0.03)");
-      rayG.addColorStop(1, "rgba(255, 224, 130, 0)");
+      const sway = Math.sin(t * 0.55 + r) * 24;
+      const rayG = bgCtx.createLinearGradient(bgW / 2, 0, bgW / 2 + r * 200 + sway, bgH * 0.72);
+      rayG.addColorStop(0, st.mood.urgent ? "rgba(255,255,255,0.06)" : "rgba(255,244,194,0.10)");
+      rayG.addColorStop(1, "rgba(0,0,0,0)");
       bgCtx.fillStyle = rayG;
       bgCtx.beginPath();
-      bgCtx.moveTo(bgW / 2 + r * 36 - 24, 0);
-      bgCtx.lineTo(bgW / 2 + r * 36 + 24, 0);
-      bgCtx.lineTo(bgW / 2 + r * 240 + 95 + sway, bgH * 0.82);
-      bgCtx.lineTo(bgW / 2 + r * 240 - 95 + sway, bgH * 0.82);
+      bgCtx.moveTo(bgW / 2 + r * 34 - 22, 0);
+      bgCtx.lineTo(bgW / 2 + r * 34 + 22, 0);
+      bgCtx.lineTo(bgW / 2 + r * 220 + 85 + sway, bgH * 0.75);
+      bgCtx.lineTo(bgW / 2 + r * 220 - 85 + sway, bgH * 0.75);
       bgCtx.closePath();
       bgCtx.fill();
     }
 
-    const drift = Math.sin(t * 0.45) * 20;
-    for (let i = 0; i < 6; i++) {
-      const cx = (bgW / 5) * i + drift * (i % 2 === 0 ? 1 : -0.7);
-      const cy = bgH - 22 + (i % 2) * 18;
-      const rad = Math.max(120, bgW * 0.16);
-      const cg = bgCtx.createRadialGradient(cx, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
-      cg.addColorStop(0, "rgba(255, 248, 220, 0.18)");
-      cg.addColorStop(0.55, "rgba(165, 180, 252, 0.08)");
-      cg.addColorStop(1, "rgba(0,0,0,0)");
-      bgCtx.fillStyle = cg;
-      bgCtx.beginPath();
-      bgCtx.arc(cx, cy, rad, 0, Math.PI * 2);
-      bgCtx.fill();
+    // Festival & Season Weather FX (1-to-1 match with /mike-status)
+    if (fk === "christmas") {
+      const bulbs = ["#EF4444", "#22C55E", "#FACC15", "#38BDF8"];
+      const count = Math.max(10, Math.floor(bgW / 48));
+      for (let i = 0; i < count; i++) {
+        bgCtx.fillStyle = bulbs[i % 4];
+        bgCtx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(t * 2 + i));
+        bgCtx.beginPath();
+        bgCtx.arc(24 + i * (bgW / count), 66 + Math.sin(i * 0.9) * 6, 4.2, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+      for (let i = 0; i < 32; i++) {
+        bgCtx.fillStyle = "rgba(255,255,255,0.52)";
+        const sx = ((i * 113 + Math.sin(t * 0.9 + i) * 22) % bgW + bgW) % bgW;
+        const sy = ((i * 79 + t * (44 + (i % 4) * 10)) % (bgH + 30)) - 15;
+        bgCtx.beginPath(); bgCtx.arc(sx, sy, 2 + (i % 3), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (fk === "halloween") {
+      for (let i = 0; i < 14; i++) {
+        const px = ((i * 127 + Math.sin(t + i) * 22) % bgW + bgW) % bgW;
+        const py = ((i * 91 + t * 38) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(px, py); bgCtx.globalAlpha = 0.36;
+        if (i % 2 === 0) {
+          bgCtx.fillStyle = "#F97316"; bgCtx.beginPath(); bgCtx.ellipse(0, 0, 9, 7, 0, 0, Math.PI * 2); bgCtx.fill();
+          bgCtx.fillStyle = "#22C55E"; bgCtx.fillRect(-1.5, -10, 3, 4);
+        } else {
+          bgCtx.fillStyle = "#C084FC"; bgCtx.beginPath();
+          bgCtx.moveTo(-10, -2); bgCtx.quadraticCurveTo(-4, -8, 0, -2);
+          bgCtx.quadraticCurveTo(4, -8, 10, -2); bgCtx.quadraticCurveTo(0, 4, -10, -2); bgCtx.fill();
+        }
+        bgCtx.restore();
+      }
+    } else if (fk === "newyear") {
+      const cols = ["#FDE047", "#38BDF8", "#F472B6", "#34D399"];
+      for (let b = 0; b < 4; b++) {
+        const cx = (bgW * (0.18 + b * 0.21)), cy = 110 + (b % 2) * 140;
+        const r = ((t * 52 + b * 24) % 72);
+        bgCtx.globalAlpha = Math.max(0.04, 0.55 - r / 120);
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          bgCtx.fillStyle = cols[(b + k) % 4];
+          bgCtx.beginPath(); bgCtx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3, 0, Math.PI * 2); bgCtx.fill();
+        }
+      }
+      bgCtx.globalAlpha = 1;
+    } else if (fk === "lunar") {
+      for (let i = 0; i < 14; i++) {
+        const lx = ((i * 119 + Math.sin(t + i) * 16) % bgW + bgW) % bgW;
+        const ly = bgH - ((i * 89 + t * 36) % (bgH + 50));
+        bgCtx.save(); bgCtx.globalAlpha = 0.36;
+        bgCtx.fillStyle = "#EF4444"; bgCtx.beginPath(); bgCtx.ellipse(lx, ly, 8, 11, 0, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.fillStyle = "#FACC15"; bgCtx.fillRect(lx - 4, ly - 12, 8, 3); bgCtx.fillRect(lx - 4, ly + 9, 8, 3);
+        bgCtx.restore();
+      }
+    } else if (fk === "carnival") {
+      const cols = ["#A855F7", "#FACC15", "#22C55E", "#EC4899", "#38BDF8"];
+      for (let i = 0; i < 28; i++) {
+        const cx = ((i * 97 + Math.sin(t * 1.2 + i) * 20) % bgW + bgW) % bgW;
+        const cy = ((i * 73 + t * 48) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(cx, cy); bgCtx.rotate(t * 2 + i);
+        bgCtx.fillStyle = cols[i % cols.length]; bgCtx.globalAlpha = 0.42; bgCtx.fillRect(-5, -2.5, 10, 5);
+        bgCtx.restore();
+      }
+    } else if (fk === "valentine") {
+      for (let i = 0; i < 18; i++) {
+        const hx = ((i * 107 + Math.sin(t + i) * 16) % bgW + bgW) % bgW;
+        const hy = bgH - ((i * 83 + t * 40) % (bgH + 50));
+        bgCtx.save(); bgCtx.translate(hx, hy); bgCtx.globalAlpha = 0.36;
+        bgCtx.fillStyle = i % 2 === 0 ? "#F472B6" : "#FB7185";
+        bgCtx.beginPath(); bgCtx.arc(-4, -2, 4.5, 0, Math.PI * 2); bgCtx.arc(4, -2, 4.5, 0, Math.PI * 2);
+        bgCtx.moveTo(-8.5, -1); bgCtx.lineTo(0, 9); bgCtx.lineTo(8.5, -1); bgCtx.fill();
+        bgCtx.restore();
+      }
+    } else if (fk === "stpatrick") {
+      for (let i = 0; i < 18; i++) {
+        const cx = ((i * 113 + Math.sin(t + i) * 16) % bgW + bgW) % bgW;
+        const cy = ((i * 89 + t * 44) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(cx, cy); bgCtx.globalAlpha = 0.38;
+        bgCtx.fillStyle = i % 4 === 0 ? "#FACC15" : "#22C55E";
+        bgCtx.beginPath(); bgCtx.arc(-3.5, -2, 3.8, 0, Math.PI * 2); bgCtx.arc(3.5, -2, 3.8, 0, Math.PI * 2); bgCtx.arc(0, 3.5, 3.8, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.restore();
+      }
+    } else if (fk === "holi") {
+      const holiCols = ["#EC4899", "#22D3EE", "#FACC15", "#4ADE80", "#A855F7", "#FB923C"];
+      for (let i = 0; i < 26; i++) {
+        bgCtx.fillStyle = holiCols[i % holiCols.length]; bgCtx.globalAlpha = 0.28;
+        const hx = ((i * 101 + Math.sin(t + i) * 18) % bgW + bgW) % bgW;
+        const hy = ((i * 79 + t * 42) % (bgH + 40)) - 20;
+        bgCtx.beginPath(); bgCtx.arc(hx, hy, 5 + (i % 5) * 2, 0, Math.PI * 2); bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+    } else if (fk === "easter") {
+      const eggCols = ["#F9A8D4", "#A7F3D0", "#FDE68A", "#C4B5FD", "#BAE6FD"];
+      for (let i = 0; i < 18; i++) {
+        bgCtx.save(); bgCtx.globalAlpha = 0.36; bgCtx.fillStyle = eggCols[i % eggCols.length];
+        const ex = ((i * 109 + Math.sin(t + i) * 16) % bgW + bgW) % bgW;
+        const ey = ((i * 83 + t * 40) % (bgH + 40)) - 20;
+        bgCtx.beginPath(); bgCtx.ellipse(ex, ey, 5.5, 7.5, Math.sin(t + i) * 0.2, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.restore();
+      }
+    } else if (fk === "songkran") {
+      for (let i = 0; i < 26; i++) {
+        bgCtx.fillStyle = i % 2 === 0 ? "rgba(56,189,248,0.44)" : "rgba(186,230,253,0.38)";
+        const sx = ((i * 97 + Math.sin(t * 1.1 + i) * 16) % bgW + bgW) % bgW;
+        const sy = ((i * 73 + t * 56) % (bgH + 40)) - 20;
+        bgCtx.beginPath(); bgCtx.arc(sx, sy, 3 + (i % 4), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (fk === "tanabata" || fk === "eid" || fk === "midautumn") {
+      for (let i = 0; i < 24; i++) {
+        const sx = ((i * 131 + Math.sin(t + i) * 12) % bgW + bgW) % bgW;
+        const sy = ((i * 83 + Math.cos(t + i) * 10) % bgH + bgH) % bgH;
+        bgCtx.fillStyle = i % 2 === 0 ? "rgba(253,224,71,0.46)" : (fk === "eid" ? "rgba(52,211,153,0.40)" : "rgba(147,197,253,0.40)");
+        bgCtx.beginPath(); bgCtx.arc(sx, sy, 2.4 + Math.abs(Math.sin(t * 1.6 + i)) * 2.4, 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (fk === "oktoberfest") {
+      for (let i = 0; i < 18; i++) {
+        const ox = ((i * 113 + Math.sin(t + i) * 14) % bgW + bgW) % bgW;
+        const oy = ((i * 83 + t * 40) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(ox, oy); bgCtx.rotate(Math.PI / 4);
+        bgCtx.globalAlpha = 0.32; bgCtx.fillStyle = i % 2 === 0 ? "#38BDF8" : "#F8FAFC";
+        bgCtx.fillRect(-5, -5, 10, 10); bgCtx.restore();
+      }
+    } else if (fk === "muertos" || fk === "diwali") {
+      for (let i = 0; i < 26; i++) {
+        const dx = ((i * 101 + Math.sin(t + i) * 16) % bgW + bgW) % bgW;
+        const dy = bgH - ((i * 79 + t * 44) % (bgH + 40));
+        bgCtx.fillStyle = i % 2 === 0 ? "rgba(251,146,60,0.48)" : (fk === "muertos" ? "rgba(236,72,153,0.44)" : "rgba(253,224,71,0.50)");
+        bgCtx.beginPath(); bgCtx.arc(dx, dy, 3 + (i % 3), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (fk === "thanksgiving" || sk === "autumn") {
+      const leafCols = ["rgba(249,115,22,0.44)", "rgba(239,68,68,0.36)", "rgba(245,158,11,0.44)"];
+      for (let i = 0; i < 22; i++) {
+        const lx = ((i * 117 + Math.sin(t * 0.9 + i) * 26) % bgW + bgW) % bgW;
+        const ly = ((i * 89 + t * 38) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(lx, ly); bgCtx.rotate(t * 0.9 + i);
+        bgCtx.fillStyle = leafCols[i % 3]; bgCtx.beginPath(); bgCtx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.restore();
+      }
+    } else if (sk === "winter") {
+      for (let i = 0; i < 32; i++) {
+        const sx = ((i * 113 + Math.sin(t * 0.8 + i) * 20) % bgW + bgW) % bgW;
+        const sy = ((i * 79 + t * (36 + (i % 4) * 9)) % (bgH + 30)) - 15;
+        bgCtx.fillStyle = "rgba(224,242,254,0.46)";
+        bgCtx.beginPath(); bgCtx.arc(sx, sy, 2 + (i % 3), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (sk === "spring") {
+      for (let i = 0; i < 22; i++) {
+        const px = ((i * 109 + Math.sin(t * 0.9 + i) * 24) % bgW + bgW) % bgW;
+        const py = ((i * 83 + t * 34) % (bgH + 40)) - 20;
+        bgCtx.save(); bgCtx.translate(px, py); bgCtx.rotate(t + i);
+        bgCtx.fillStyle = "rgba(249,168,212,0.44)"; bgCtx.beginPath(); bgCtx.ellipse(0, 0, 6.5, 3.2, 0, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.restore();
+      }
+    } else {
+      for (let i = 0; i < 16; i++) {
+        const sx = ((i * 149 + Math.sin(t + i) * 14) % bgW + bgW) % bgW;
+        const sy = ((i * 97 + t * 32) % (bgH + 50)) - 25;
+        bgCtx.save(); bgCtx.globalAlpha = 0.24; bgCtx.translate(sx, sy); bgCtx.rotate(Math.sin(t + i) * 0.25);
+        drawMiniCheese(bgCtx, 24); bgCtx.restore();
+      }
     }
 
-    for (let i = 0; i < 18; i++) {
-      const sx = ((i * 193 + 50) % Math.max(1, bgW - 40)) + 20;
-      const sy = ((i * 97 + 30) % Math.max(1, bgH - 120)) + 20;
-      const tw = 0.22 + 0.65 * Math.abs(Math.sin(t * 1.4 + i));
-      const sr = 3.5 + (i % 3) * 2.2;
+    // Mood Overlay FX on top of Season/Festival
+    if (moodKey === "hungry") {
       bgCtx.save();
-      bgCtx.globalAlpha = tw;
-      bgCtx.translate(sx, sy);
-      bgCtx.fillStyle = i % 3 === 0 ? "#FFFBEB" : "#FFE066";
-      bgCtx.beginPath();
-      bgCtx.moveTo(0, -sr); bgCtx.quadraticCurveTo(0, 0, sr * 0.85, 0);
-      bgCtx.quadraticCurveTo(0, 0, 0, sr); bgCtx.quadraticCurveTo(0, 0, -sr * 0.85, 0);
-      bgCtx.quadraticCurveTo(0, 0, 0, -sr);
-      bgCtx.fill();
+      bgCtx.strokeStyle = "rgba(147, 197, 253, 0.28)";
+      bgCtx.lineWidth = 2;
+      bgCtx.lineCap = "round";
+      for (let i = 0; i < 26; i++) {
+        const rx = ((i * 97 + 20) % bgW);
+        const ry = ((i * 113 + t * 230) % (bgH + 60)) - 30;
+        bgCtx.beginPath(); bgCtx.moveTo(rx, ry); bgCtx.lineTo(rx - 7, ry + 20); bgCtx.stroke();
+      }
       bgCtx.restore();
-    }
-
-    for (const ft of feathers) {
-      ft.y = (ft.y + ft.speed * 0.012) % 1.12;
-      const fx = ft.x * bgW + Math.sin(t * 1.1 + ft.x * 9) * ft.sway;
-      const fy = (ft.y - 0.06) * bgH;
-      const rot = ft.rot0 + Math.sin(t * 1.3 + ft.len) * 0.28;
-      bgCtx.save();
-      bgCtx.globalAlpha = ft.alpha;
-      bgCtx.translate(fx, fy);
-      bgCtx.rotate(rot);
-      const fg = bgCtx.createLinearGradient(-ft.len * 0.5, 0, ft.len * 0.5, 0);
-      fg.addColorStop(0, "rgba(255,248,225,0.22)");
-      fg.addColorStop(0.55, "#FFF9E6");
-      fg.addColorStop(1, "#FDE047");
-      bgCtx.fillStyle = fg;
-      bgCtx.beginPath();
-      bgCtx.moveTo(-ft.len * 0.55, 1);
-      bgCtx.quadraticCurveTo(-ft.len * 0.1, -ft.len * 0.34, ft.len * 0.55, -2);
-      bgCtx.quadraticCurveTo(ft.len * 0.2, ft.len * 0.14, ft.len * 0.1, ft.len * 0.05);
-      bgCtx.quadraticCurveTo(-ft.len * 0.1, ft.len * 0.24, -ft.len * 0.55, 1);
-      bgCtx.fill();
-      bgCtx.restore();
+    } else if (moodKey === "ambush") {
+      for (let i = 0; i < 20; i++) {
+        const ex = ((i * 103 + Math.sin(t * 1.4 + i) * 18) % bgW + bgW) % bgW;
+        const ey = bgH - ((i * 83 + t * 75) % (bgH + 40));
+        bgCtx.fillStyle = "rgba(251, 146, 60, 0.52)";
+        bgCtx.beginPath(); bgCtx.arc(ex, ey, 2.8 + (i % 2), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (moodKey === "golden") {
+      for (let i = 0; i < 12; i++) {
+        const gx = ((i * 137 + Math.sin(t + i) * 14) % bgW + bgW) % bgW;
+        const gy = ((i * 97 + t * 50) % (bgH + 60)) - 30;
+        bgCtx.save(); bgCtx.globalAlpha = 0.34; bgCtx.translate(gx, gy); bgCtx.rotate(Math.sin(t + i) * 0.25);
+        drawMiniCheese(bgCtx, 26); bgCtx.restore();
+      }
     }
   }
 
+  /* ===== INTERACTIVE 3D MIKE WITH FULL MOOD EXPRESSIONS ===== */
   function makeProj(cx, cy, angle, bobY) {
     const cosA = Math.cos(angle), sinA = Math.sin(angle), cam = 460, sc = 1.04;
     return (x, y, z) => {
@@ -775,21 +1009,28 @@
         addBall(prims, proj, -9, -64, 24, 9, 8.5, "#FFFFFF", c1, "#0369A1", c2, 2.2, 10);
         addBall(prims, proj, 9, -64, 24, 9, 8.5, "#FFFFFF", c1, "#0369A1", c2, 2.2, 10);
       }
+    } else if (kind === "monocle") {
+      if (Math.cos(angle) > 0) {
+        const p = proj(9, -50, 29);
+        prims.push({
+          z: p.z + 12,
+          draw(c) {
+            c.save(); c.beginPath(); c.arc(p.x, p.y, 9.2 * p.s, 0, Math.PI * 2);
+            c.fillStyle = "rgba(186,230,253,0.32)"; c.fill();
+            c.lineWidth = 2.4; c.strokeStyle = c1; c.stroke(); c.restore();
+          }
+        });
+      }
     } else {
       addBall(prims, proj, 0, 14, 21, 9, 9, "#FFFFFF", c1, c2, "#16110e", 1.8, 9);
     }
   }
 
-  function drawInteractiveMike(now) {
-    const m = angelData.mike || {};
-    const prog = getLevelProgress(m.xp);
-    const hp = Number(m.hp ?? 100);
-    const moodKey = detectMood(m.last_scene, hp, prog.level).key;
-    const world = detectWorldEvent();
-    const accT = ACCESSORIES[Math.min(99, prog.level - 1)] || ACCESSORIES[0];
-    const worn = world.isFest ? world.gear : { name: accT[0], kind: accT[1], c1: accT[2], c2: accT[3] };
-
+  function drawInteractiveMike(now, st) {
+    const { mood, level, worn } = st;
+    const moodKey = mood.key;
     const t = now * 0.001;
+
     if (!isDragging) {
       if (now < manualSpinUntil) {
         spinAngle += dragVel;
@@ -805,12 +1046,13 @@
     const cx = 160, pedY = 232;
     mikeCtx.clearRect(0, 0, 320, 280);
 
+    // Mood-tinted pedestal
     mikeCtx.beginPath();
     mikeCtx.ellipse(cx, pedY + 8, 86, 21, 0, 0, Math.PI * 2);
     mikeCtx.fillStyle = "#1c1830";
     mikeCtx.fill();
     mikeCtx.lineWidth = 2.2;
-    mikeCtx.strokeStyle = "#ffb703";
+    mikeCtx.strokeStyle = mood.accent;
     mikeCtx.stroke();
 
     mikeCtx.beginPath();
@@ -818,24 +1060,28 @@
     mikeCtx.fillStyle = "#2b2546";
     mikeCtx.fill();
     mikeCtx.lineWidth = 1.5;
-    mikeCtx.strokeStyle = "#ffe066";
+    mikeCtx.strokeStyle = mood.accent2;
     mikeCtx.stroke();
 
     for (let k = 0; k < 8; k++) {
       const ka = spinAngle + (k / 8) * Math.PI * 2;
       mikeCtx.beginPath();
       mikeCtx.arc(cx + Math.cos(ka) * 68, pedY + Math.sin(ka) * 14, 2.3, 0, Math.PI * 2);
-      mikeCtx.fillStyle = "#ffe066";
+      mikeCtx.fillStyle = mood.accent2;
       mikeCtx.fill();
     }
 
     const phase = t * 2.4;
     const blink = (t % 4.5) > 4.34;
-    const floatY = Math.sin(phase * 1.4) * 3.2;
-    const proj = makeProj(cx, pedY - 88, spinAngle, floatY);
+    const shiverX = moodKey === "frozen" ? Math.sin(phase * 10) * 2.6 : 0;
+    const slumpY = moodKey === "fainted" ? 7 : (moodKey === "hungry" ? 4 : 0);
+    const floatY = moodKey === "cosmic"
+      ? -9 + Math.sin(phase) * 4.5
+      : Math.sin(phase * 1.4) * (moodKey === "golden" ? 5.5 : 3);
+    const proj = makeProj(cx + shiverX, pedY - 88 + slumpY, spinAngle, floatY);
     const prims = [];
 
-    const wag = Math.sin(phase * 1.6) * 6;
+    const wag = Math.sin(phase * 1.6) * (moodKey === "hungry" || moodKey === "fainted" ? 2 : 6.5);
     const tail = [[0,44,-15],[-12,48,-26],[-28+wag*0.3,41,-32],[-40+wag*0.6,25,-34],[-38+wag*0.8,5,-30],[-47+wag,-13,-25],[-57+wag*1.1,-25,-21]];
     for (let i = 0; i < tail.length - 1; i++) addSeg(prims, proj, tail[i], tail[i + 1], 10 - i * 1.1, "#EC859B");
 
@@ -850,27 +1096,29 @@
     addBall(prims, proj, -13, 14, 7, 10, 24, "#60AEEC", "#2E84CC", "#1B5587", "#16110e", 1.9, 2);
     addBall(prims, proj, 13, 14, 7, 10, 24, "#60AEEC", "#2E84CC", "#1B5587", "#16110e", 1.9, 2);
 
+    const pawLift = moodKey === "golden" ? -10 : (moodKey === "ambush" ? -4 : 0);
     addSeg(prims, proj, [-21,0,2], [-31,14,6], 11, "#2E84CC");
     addSeg(prims, proj, [21,0,2], [31,14,6], 11, "#2E84CC");
-    addSeg(prims, proj, [-31,14,6], [-32,25,13], 8.5, "#94949D");
-    addSeg(prims, proj, [31,14,6], [32,23,15], 8.5, "#94949D");
-    addBall(prims, proj, -32, 28, 15, 8, 7, "#BCBCC4", "#94949D", "#5E5E66");
-    addBall(prims, proj, 33, 24, 17, 8, 7, "#BCBCC4", "#94949D", "#5E5E66");
+    addSeg(prims, proj, [-31,14,6], [-32,25+pawLift,13], 8.5, "#94949D");
+    addSeg(prims, proj, [31,14,6], [32,23+pawLift,15], 8.5, "#94949D");
+    addBall(prims, proj, -32, 28+pawLift, 15, 8, 7, "#BCBCC4", "#94949D", "#5E5E66");
+    addBall(prims, proj, 33, 24+pawLift, 17, 8, 7, "#BCBCC4", "#94949D", "#5E5E66");
 
     addBall(prims, proj, 0, -45, 0, 29, 27, "#B5B5BE", "#8B8B94", "#55555E", "#16110e", 2.2);
 
     const cosA = Math.cos(spinAngle), earW = Math.max(0.32, Math.abs(cosA));
+    const earDrop = (moodKey === "hungry" || moodKey === "fainted" || moodKey === "frozen") ? 5 : 0;
     for (const side of [-1, 1]) {
-      const ep = proj(side * 28, -73, -2);
+      const ep = proj(side * 28, -73 + earDrop, -2);
       prims.push({
         z: ep.z - 1,
         draw(c) {
           const erx = 18 * earW * ep.s, ery = 18 * ep.s;
           c.save(); c.translate(ep.x, ep.y);
-          c.beginPath(); c.ellipse(0, 0, erx, ery, side * 0.14, 0, Math.PI * 2);
+          c.beginPath(); c.ellipse(0, 0, erx, ery, side * (earDrop ? 0.28 : 0.14), 0, Math.PI * 2);
           c.fillStyle = "#8B8B94"; c.fill(); c.lineWidth = 2.2; c.strokeStyle = "#16110e"; c.stroke();
           if (cosA > -0.15) {
-            c.beginPath(); c.ellipse(0, 1, erx * 0.62, ery * 0.62, side * 0.14, 0, Math.PI * 2);
+            c.beginPath(); c.ellipse(0, 1, erx * 0.62, ery * 0.62, side * (earDrop ? 0.28 : 0.14), 0, Math.PI * 2);
             c.fillStyle = "#E89BAE"; c.fill();
           }
           c.restore();
@@ -883,6 +1131,33 @@
 
     if (cosA > 0.08) {
       const exS = Math.max(0.32, cosA);
+
+      if (moodKey === "happy" || moodKey === "golden" || moodKey === "cozy") {
+        for (const side of [-1, 1]) {
+          const cp = proj(side * 15, -35, 24);
+          prims.push({
+            z: cp.z + 4,
+            draw(c) {
+              c.save(); c.beginPath(); c.ellipse(cp.x, cp.y, 4.5 * exS * cp.s, 2.8 * cp.s, 0, 0, Math.PI * 2);
+              c.fillStyle = "rgba(244,114,182,0.44)"; c.fill(); c.restore();
+            }
+          });
+        }
+      }
+
+      if (moodKey === "fainted" || moodKey === "ambush") {
+        const bp = proj(14, -36, 25);
+        prims.push({
+          z: bp.z + 6,
+          draw(c) {
+            c.save(); c.translate(bp.x, bp.y); c.rotate(-0.28);
+            rRect(c, -7 * exS * bp.s, -3 * bp.s, 14 * exS * bp.s, 6 * bp.s, 2.5);
+            c.fillStyle = "#FDE68A"; c.fill(); c.lineWidth = 1.3; c.strokeStyle = "#92400E"; c.stroke();
+            c.restore();
+          }
+        });
+      }
+
       for (const side of [-1, 1]) {
         const ep = proj(side * 8.5, -50, 25);
         prims.push({
@@ -896,31 +1171,94 @@
               c.restore(); return;
             }
             c.beginPath(); c.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2);
-            c.fillStyle = "#FFFFFF"; c.fill(); c.lineWidth = 1.9; c.strokeStyle = "#16110e"; c.stroke();
-            c.beginPath(); c.ellipse(side * -0.7 * exS, 1.3, 3.6 * exS * ep.s, 5 * ep.s, 0, 0, Math.PI * 2);
-            c.fillStyle = "#111111"; c.fill();
-            c.beginPath(); c.arc(side * -1.3 * exS, -0.8, 1.4 * ep.s, 0, Math.PI * 2);
-            c.fillStyle = "#FFFFFF"; c.fill();
+            c.fillStyle = moodKey === "cosmic" ? "#FEF08A" : "#FFFFFF";
+            c.fill(); c.lineWidth = 1.9; c.strokeStyle = "#16110e"; c.stroke();
+
+            if (moodKey === "fainted") {
+              c.strokeStyle = "#7E22CE"; c.lineWidth = 1.8; c.beginPath();
+              for (let k = 0; k <= 14; k++) {
+                const a = phase * 1.5 + k * 0.65, rr = (k / 14) * rw * 0.85;
+                if (k === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr * 1.1);
+                else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 1.1);
+              }
+              c.stroke();
+            } else if (moodKey === "frozen") {
+              c.strokeStyle = "#DC2626"; c.lineWidth = 2.1;
+              const r = 3.6 * ep.s;
+              c.beginPath(); c.moveTo(-r * exS, -r); c.lineTo(r * exS, r);
+              c.moveTo(r * exS, -r); c.lineTo(-r * exS, r); c.stroke();
+            } else if (moodKey === "golden") {
+              c.fillStyle = "#F59E0B"; c.beginPath();
+              for (let i = 0; i < 10; i++) {
+                const r = (i % 2 === 0 ? 5.6 : 2.5) * ep.s, a = -Math.PI / 2 + (i * Math.PI) / 5;
+                if (i === 0) c.moveTo(Math.cos(a) * r * exS, Math.sin(a) * r);
+                else c.lineTo(Math.cos(a) * r * exS, Math.sin(a) * r);
+              }
+              c.closePath(); c.fill();
+            } else {
+              c.beginPath(); c.ellipse(side * -0.7 * exS, 1.3, 3.6 * exS * ep.s, 5 * ep.s, 0, 0, Math.PI * 2);
+              c.fillStyle = moodKey === "cosmic" ? "#7C3AED" : "#111111"; c.fill();
+              c.beginPath(); c.arc(side * -1.3 * exS, -0.8, 1.4 * ep.s, 0, Math.PI * 2);
+              c.fillStyle = "#FFFFFF"; c.fill();
+
+              if (moodKey === "ambush") {
+                c.strokeStyle = "#16110e"; c.lineWidth = 2.5; c.lineCap = "round";
+                c.beginPath(); c.moveTo(-rw, -rh * 0.9 - side * 2); c.lineTo(rw, -rh * 0.9 + side * 4); c.stroke();
+              } else if (moodKey === "hungry") {
+                c.fillStyle = "#8B8B94"; c.beginPath();
+                c.ellipse(0, -rh * 0.45, rw * 1.05, rh * 0.55, side * -0.25, Math.PI, Math.PI * 2); c.fill();
+                c.strokeStyle = "#16110e"; c.lineWidth = 1.9;
+                c.beginPath(); c.moveTo(-rw, -rh * 0.35 + side * 2); c.lineTo(rw, -rh * 0.35 - side * 2); c.stroke();
+              }
+            }
             c.restore();
           }
         });
       }
+
       const mp = proj(0, -30, 29);
       prims.push({
         z: mp.z + 7,
         draw(c) {
           c.save(); c.translate(mp.x, mp.y); c.strokeStyle = "#16110e"; c.lineWidth = 2.1; c.lineCap = "round";
           c.beginPath();
-          if (moodKey === "hungry" || moodKey === "fainted") { c.moveTo(-6*exS, 3); c.quadraticCurveTo(0, -2, 6*exS, 3); }
-          else { c.moveTo(-7*exS, -1); c.quadraticCurveTo(-3.5*exS, 4, 0, 0); c.quadraticCurveTo(3.5*exS, 4, 7*exS, -1); }
+          if (moodKey === "fainted" || moodKey === "frozen") {
+            c.moveTo(-7*exS, 2); c.quadraticCurveTo(-3*exS, -2, 0, 2); c.quadraticCurveTo(3*exS, 6, 7*exS, 2);
+          } else if (moodKey === "hungry") {
+            c.moveTo(-6*exS, 3); c.quadraticCurveTo(0, -2, 6*exS, 3);
+          } else if (moodKey === "ambush") {
+            c.moveTo(-6*exS, 1); c.quadraticCurveTo(2*exS, 4, 8*exS, -2);
+          } else if (moodKey === "golden") {
+            c.fillStyle = "#991B1B"; c.arc(0, -1, 6.2*exS, 0, Math.PI); c.fill();
+          } else {
+            c.moveTo(-7*exS, -1); c.quadraticCurveTo(-3.5*exS, 4, 0, 0); c.quadraticCurveTo(3.5*exS, 4, 7*exS, -1);
+          }
           c.stroke(); c.restore();
         }
       });
     }
 
+    if (moodKey === "fainted") {
+      for (let i = 0; i < 3; i++) {
+        const sa = phase * 1.4 + (i * Math.PI * 2) / 3;
+        addBall(prims, proj, Math.cos(sa) * 32, -88 + Math.sin(sa) * 4, Math.sin(sa) * 26, 4.5, 4.5, "#FFFFFF", "#FDE047", "#F59E0B", "#92400E", 1.2, 12);
+      }
+    }
+
     buildAccPrims(prims, proj, worn, phase, spinAngle);
     prims.sort((a, b) => a.z - b.z);
     for (const pr of prims) pr.draw(mikeCtx);
+
+    if (level >= 90) {
+      mikeCtx.save();
+      mikeCtx.strokeStyle = "rgba(253, 224, 71, 0.50)";
+      mikeCtx.lineWidth = 2;
+      mikeCtx.setLineDash([7, 7]);
+      mikeCtx.beginPath();
+      mikeCtx.ellipse(cx, pedY - 84, 78, 108, Math.sin(phase) * 0.08, 0, Math.PI * 2);
+      mikeCtx.stroke();
+      mikeCtx.restore();
+    }
   }
 
   function startLoop() {
@@ -928,8 +1266,9 @@
     function tick(now) {
       if (!angelActive) { rafId = null; return; }
       if (!document.hidden) {
-        drawAngelSky(now);
-        drawInteractiveMike(now);
+        const st = getActiveState();
+        drawAmbientWorldSky(now, st);
+        drawInteractiveMike(now, st);
       }
       rafId = requestAnimationFrame(tick);
     }
@@ -947,10 +1286,13 @@
     if (angelActive) {
       if (location.hash.toLowerCase() !== "#angel") history.replaceState(null, "", "#angel");
       resizeCanvases();
+      applyAngelUI();
       fetchAngelData();
       startLoop();
       if (!instant) window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
+      document.body.style.backgroundColor = "";
+      document.body.style.backgroundImage = "";
       if (location.hash.toLowerCase() === "#angel") history.replaceState(null, "", location.pathname + location.search);
       if (!instant) window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -978,7 +1320,7 @@
   window.toggleAngelMode = toggleAngelMode;
 
   function shouldStartInAngel() {
-    return location.hash.toLowerCase() === "#angel" || new URLSearchParams(location.search).get("view") === "angel";
+    return location.hash.toLowerCase() === "#angel" || urlParams.get("view") === "angel";
   }
 
   function boot() {
