@@ -465,6 +465,23 @@
     .btn-discord-auth { width: 100%; padding: 11px 14px; border-radius: 12px; border: none; background: #5865F2; color: #fff; font-weight: 900; font-size: 0.86rem; cursor: pointer; margin-top: 8px; box-shadow: 0 6px 18px rgba(88, 101, 242, 0.35); }
     .btn-gold { flex: 1; padding: 11px 14px; border-radius: 13px; border: none; background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
     .btn-ghost { padding: 10px 14px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+
+    /* about, credits, and terms modal */
+    .about-tabs { display: flex; gap: 4px; background: rgba(0, 0, 0, 0.44); border: 1px solid var(--border); padding: 4px; border-radius: 12px; margin: 10px 0 12px; }
+    .about-tab-btn { flex: 1; background: transparent; border: none; color: var(--muted); padding: 7px 8px; border-radius: 9px; font-size: 0.74rem; font-weight: 850; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
+    .about-tab-btn.active { background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1005; }
+    .about-pane { display: none; font-size: 0.82rem; color: #e6d5bf; line-height: 1.55; }
+    .about-pane.active { display: block; }
+    .about-block { background: rgba(255, 183, 3, 0.05); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; margin-bottom: 10px; }
+    .about-block:last-child { margin-bottom: 0; }
+    .about-block h4 { font-size: 0.8rem; font-weight: 900; color: var(--cheddar-light); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .about-block p { margin-bottom: 6px; }
+    .about-block p:last-child { margin-bottom: 0; }
+    .about-block a { color: var(--cheddar-light); text-decoration: underline; }
+    .about-link-list { display: flex; flex-direction: column; gap: 7px; }
+    .about-link-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 800; transition: all 0.14s ease; }
+    .about-link-row:hover { background: rgba(255, 183, 3, 0.14); border-color: var(--border-bright); color: var(--cheddar-light); }
+    .about-link-sub { font-size: 0.7rem; color: var(--muted); font-weight: 700; display: block; margin-top: 1px; }
   </style>
   <link rel="stylesheet" href="angel.css?v=2" />
 </head>
@@ -499,6 +516,9 @@
       <button class="drawer-item" type="button" onclick="closeDrawer();fetchLeaderboard(false);fetchServerStats();">↻ Refresh Board Now</button>
       <a class="drawer-item" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">🐭 Join Mike's Fanclub ↗</a>
       <button class="drawer-item danger" id="drawerLogoutItem" type="button" style="display:none;" onclick="logoutDiscord()">🚪 Log Out of Discord</button>
+
+      <div class="drawer-sec-title">Info &amp; Legal</div>
+      <button class="drawer-item" type="button" onclick="closeDrawer();openAboutModal('about');">ℹ️ About the Server &amp; Terms</button>
     </nav>
 
     <div class="drawer-footer">
@@ -776,6 +796,94 @@
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--muted);font-weight:800;">
         <span>🔒 Hidden Game</span>
         <span id="secretProgressText" style="color:var(--cheddar-light);">??? / 1,500</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- about the server, credits, terms, and github links popup -->
+  <div class="modal-backdrop" id="aboutModal">
+    <div class="collector-card" style="max-width:470px;">
+      <button class="modal-close" type="button" onclick="closeAboutModal()">✕</button>
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:2px;padding-right:32px;">
+        <img src="pfp.jpg" alt="" style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--cheddar);" />
+        <h3 style="font-size:1.08rem;font-weight:950;color:var(--cheddar-light);">About Mike's Fanclub</h3>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);">Server info, credits, terms of use, privacy, and GitHub links.</p>
+
+      <div class="about-tabs">
+        <button class="about-tab-btn active" data-about-tab="about" type="button" onclick="switchAboutTab('about')">About &amp; Credits</button>
+        <button class="about-tab-btn" data-about-tab="terms" type="button" onclick="switchAboutTab('terms')">Terms &amp; Privacy</button>
+        <button class="about-tab-btn" data-about-tab="links" type="button" onclick="switchAboutTab('links')">GitHub &amp; Files</button>
+      </div>
+
+      <div class="about-pane active" id="about-pane-about">
+        <div class="about-block">
+          <h4>What Is This Place?</h4>
+          <p><strong>Mike's Fanclub</strong> is a community hangout for fans of Mike the mouse and the Ratbellion. This site syncs live with our Discord server for XP rankings, custom animated rank cards, and the Cheesian Angel tracker.</p>
+          <p>Dedicated to Mike, created by <strong>@Pixelmouse</strong>. Website, rank card engine, and server bots built by <strong>@thenomaxolotl</strong>.</p>
+        </div>
+
+        <div class="about-block">
+          <h4>Music Credits</h4>
+          <p>All background music tracks on this site are by <strong>TheFatRat</strong> (including <em>Elegy</em>, <em>Epic</em>, <em>Kawaii Side Of Life</em>, <em>P.S.</em>, <em>Prelude</em>, <em>Prelude VIP</em>, <em>Genius</em> with Shiah Maisel, and <em>Envelope</em>).</p>
+          <p>We do not own or claim any of the music. Check out the original tracks on <a href="https://www.thefatrat.com/" target="_blank" rel="noopener noreferrer">thefatrat.com</a> or <a href="https://www.youtube.com/@TheFatRat" target="_blank" rel="noopener noreferrer">TheFatRat's YouTube channel</a>.</p>
+        </div>
+
+        <div class="about-block">
+          <h4>Emojis &amp; Artwork</h4>
+          <p>The rat and cheese emojis used around the board were grabbed from public Discord emoji websites and belong to their original creators. Mike's character belongs to <strong>@Pixelmouse</strong>.</p>
+        </div>
+      </div>
+
+      <div class="about-pane" id="about-pane-terms">
+        <div class="about-block">
+          <h4>Terms of Use</h4>
+          <p>• This is an unofficial fan community website for our Discord server and is not affiliated with or endorsed by Discord Inc.</p>
+          <p>• By using the site or logging in, you agree to follow our server rules (<code>#Mouse-Laws</code>) and Discord's Terms of Service.</p>
+          <p>• Do not upload NSFW or stolen images to Rank Card Studio, and do not exploit or fake scores on the leaderboard or arcade. Staff can reset cards or remove scores if rules are broken.</p>
+          <p>• The website code itself is shared under the <strong>MIT License</strong> (see GitHub). That license only covers our code and does not apply to third-party music, emojis, or character art.</p>
+        </div>
+
+        <div class="about-block">
+          <h4>Privacy Policy</h4>
+          <p>• Logging in with Discord only requests basic identity info (your Discord ID, username, avatar, and banner if you have Nitro). We never see your email, password, or private messages.</p>
+          <p>• We store your leaderboard XP, level, booster flag, Rank Card Studio settings (plus any card background you upload), and arcade high scores in Supabase so the site and Discord bots stay in sync.</p>
+          <p>• We use browser <code>localStorage</code> only to keep you logged in, remember your pinned rank, and count how many times you fed Mike. No ads or tracking cookies.</p>
+          <p>• Want your saved card or site data removed? Open a ticket in Discord and staff will wipe it for you.</p>
+        </div>
+      </div>
+
+      <div class="about-pane" id="about-pane-links">
+        <div class="about-link-list">
+          <a class="about-link-row" href="https://github.com/MikeFanonly/mikes-fanclub" target="_blank" rel="noopener noreferrer">
+            <span>💻 GitHub Repository<span class="about-link-sub">Full source code for this website</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://github.com/MikeFanonly/mikes-fanclub/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+            <span>📄 README.md<span class="about-link-sub">Project overview, stack, and credits</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://github.com/MikeFanonly/mikes-fanclub/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+            <span>⚖️ MIT License<span class="about-link-sub">Open-source license for our site code</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://mikefanonly.github.io/mikes-fanclub/humans.txt" target="_blank" rel="noopener noreferrer">
+            <span>🐭 humans.txt<span class="about-link-sub">Credits &amp; tech stack</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://mikefanonly.github.io/mikes-fanclub/robots.txt" target="_blank" rel="noopener noreferrer">
+            <span>🤖 robots.txt<span class="about-link-sub">Search engine crawler rules</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://mikefanonly.github.io/mikes-fanclub/sitemap.xml" target="_blank" rel="noopener noreferrer">
+            <span>🗺️ sitemap.xml<span class="about-link-sub">Site URL map</span></span>
+            <span>↗</span>
+          </a>
+          <a class="about-link-row" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">
+            <span>💬 Mike's Fanclub Discord<span class="about-link-sub">Join the server or open a support ticket</span></span>
+            <span>↗</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -2539,6 +2647,19 @@
     document.getElementById("pinSearchInput").addEventListener("input", renderPinList);
     document.getElementById("memberModal").addEventListener("click", e => { if (e.target.id === "memberModal") closeModal(); });
     document.getElementById("pinModal").addEventListener("click", e => { if (e.target.id === "pinModal") closePinModal(); });
+
+    function openAboutModal(tab = "about") {
+      switchAboutTab(tab);
+      document.getElementById("aboutModal").classList.add("open");
+    }
+    function closeAboutModal() {
+      document.getElementById("aboutModal").classList.remove("open");
+    }
+    function switchAboutTab(tab) {
+      document.querySelectorAll(".about-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.aboutTab === tab));
+      document.querySelectorAll(".about-pane").forEach(p => p.classList.toggle("active", p.id === `about-pane-${tab}`));
+    }
+    document.getElementById("aboutModal").addEventListener("click", e => { if (e.target.id === "aboutModal") closeAboutModal(); });
     document.getElementById("cmpA").addEventListener("change", renderCompare);
     document.getElementById("cmpB").addEventListener("change", renderCompare);
     document.getElementById("calcFrom").addEventListener("input", updateCalculator);
