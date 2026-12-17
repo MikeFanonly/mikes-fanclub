@@ -1,4 +1,4 @@
-/* ===== CHEESIAN ANGEL SANCTUARY THEME & TRANSITION ===== */
+/* angel mode theme + fade between the cheese canvas and the sky canvas */
 #bgCanvas {
   transition: opacity 0.55s ease;
 }
@@ -40,7 +40,7 @@ body.angel-mode .brand-pfp {
   box-shadow: 0 0 12px rgba(255, 224, 102, 0.45);
 }
 
-/* Glowing Wing Toggle Button Beside "Mike's Fanclub" */
+/* wing button next to the navbar title */
 .angel-toggle-btn {
   position: relative;
   display: inline-flex;
@@ -95,7 +95,7 @@ body.angel-mode .brand-pfp {
   50% { transform: translateY(-1.5px) scale(1.08); }
 }
 
-/* Golden Celestial Light-Wash Transition Veil */
+/* quick flash overlay when switching between normal mode and angel mode */
 .angel-flash-veil {
   position: fixed;
   inset: 0;
@@ -116,7 +116,7 @@ body.angel-mode .brand-pfp {
     radial-gradient(circle at 28% 8%, rgba(255, 244, 180, 0.95) 0%, rgba(255, 183, 3, 0.76) 42%, rgba(251, 133, 0, 0.48) 74%, rgba(17, 13, 9, 0.94) 100%);
 }
 
-/* Swap Main Content Cleanly */
+/* hide the normal board when angel mode is on */
 body.angel-mode main.wrap {
   display: none !important;
 }
@@ -137,7 +137,7 @@ body.angel-mode .angel-wrap {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Top Sanctuary Stage Card (3D Mike + Live Stats) */
+/* top card for 3d mike and live stats, webkit prefix needed for ios blur */
 .angel-card {
   position: relative;
   border-radius: 26px;
@@ -232,7 +232,7 @@ body.angel-mode .angel-wrap {
   border-color: #ffe066;
 }
 
-/* 3D Mike Interactive Stage */
+/* 3d mike stage, pan-y lets mobile scroll vertically while still dragging mike left/right */
 .angel-mike-stage {
   position: relative;
   padding: 14px 16px 12px;
@@ -288,7 +288,7 @@ body.angel-mode .angel-wrap {
   color: rgba(230, 217, 197, 0.72);
 }
 
-/* Mike Live Stats Under the Model */
+/* rank, xp/hp bars, and current scene */
 .angel-stats-body {
   padding: 16px 18px 18px;
   display: flex;
@@ -414,7 +414,7 @@ body.angel-mode .angel-wrap {
   color: #f6efe2;
 }
 
-/* Angel Helpers Leaderboard Section */
+/* helpers leaderboard */
 .angel-board-head {
   padding: 15px 18px;
   display: flex;
