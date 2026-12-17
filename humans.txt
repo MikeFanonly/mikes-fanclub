@@ -1,0 +1,13 @@
+/* TEAM */
+Developer & Server Owner: @thenomaxolotl
+Character Creator (Mike): @Pixelmouse
+Community: Mike's Fanclub (Discord)
+
+/* CREDITS */
+Music: TheFatRat (https://www.thefatrat.com / https://www.youtube.com/@TheFatRat)
+Emojis: Collected from public Discord emoji websites (credit to their original creators)
+
+/* SITE */
+Last update: 2026-12-17
+Standards: HTML5, CSS3, Vanilla JavaScript, Canvas 2D
+Backend & Storage: Supabase, Vercel, GitHub Pages

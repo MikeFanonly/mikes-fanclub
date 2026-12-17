@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mikefanonly.github.io/mikes-fanclub/sitemap.xml
