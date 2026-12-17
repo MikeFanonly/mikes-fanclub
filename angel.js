@@ -191,6 +191,7 @@
     return { level: 100, xpInLevel: 334, xpNeeded: 334 };
   }
 
+  // shift utc by +6h so festivals roll over a bit earlier for most of the server
   function detectWorldEvent() {
     const fOv = (urlParams.get("fest") || "").toLowerCase().trim();
     if (fOv && FESTIVALS[fOv]) return { festival: FESTIVALS[fOv], season: SEASONS.winter };
@@ -346,6 +347,7 @@
       });
     }
 
+    // wrap the main drawer tab switcher so picking a normal tab exits angel mode first
     if (typeof window.navDrawerTab === "function" && !window.__angelWrappedDrawer) {
       window.__angelWrappedDrawer = true;
       const origNav = window.navDrawerTab;
@@ -355,6 +357,7 @@
       };
     }
 
+    // check if angel.png exists before swapping out the fallback wing svg
     const probe = new Image();
     probe.onload = () => {
       const tb = document.getElementById("angelToggleBtn");
@@ -438,7 +441,7 @@
                 <div class="angel-helper-fallback">?</div>
                 <div>
                   <div style="font-weight:900;font-size:1rem;color:#fffbf0;">Nobody Yet</div>
-                  <div style="font-size:0.78rem;color:#ffe066;font-weight:750;">Answer a call in Discord!</div>
+                  <div style="font-size:0.78rem;color:#ffe066;font-weight:750;">Help Mike out in Discord!</div>
                 </div>
               </div>
             </div>
@@ -457,7 +460,7 @@
             <span style="color:#ffe066;font-size:1.1rem;">✦</span>
             <div>
               <div style="font-weight:950;font-size:1.05rem;color:#fff3c4;">Angel Helpers Board</div>
-              <div style="font-size:0.74rem;color:#d6c9b8;font-weight:700;">Hall of Angel Helpers watching over Mike</div>
+              <div style="font-size:0.74rem;color:#d6c9b8;font-weight:700;">People helping Mike out in Discord</div>
             </div>
           </div>
           <span class="angel-pill gold" id="angelHelperCount">0 HELPERS</span>
@@ -471,7 +474,7 @@
           <div class="angel-helper-list" id="angelHelperList">
             <div class="empty-state" style="background:rgba(14,16,34,0.6);">Loading Angel Helpers...</div>
           </div>
-          <button class="angel-back-btn" type="button" id="angelBackBtn">🧀 Return to Mike's Fanclub Board</button>
+          <button class="angel-back-btn" type="button" id="angelBackBtn">🧀 Back to Mike's Fanclub</button>
         </div>
       </div>
     `;
@@ -577,7 +580,7 @@
         : `<div class="angel-helper-fallback">${init}</div>`;
       archBox.innerHTML = `${av}<div style="min-width:0;"><div style="font-weight:900;font-size:1rem;color:#fffbf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(top.username)}</div><div style="font-size:0.8rem;color:#ffe066;font-weight:800;">${Number(top.assists || 0).toLocaleString()} assists</div></div>`;
     } else {
-      archBox.innerHTML = `<div class="angel-helper-fallback">?</div><div><div style="font-weight:900;font-size:1rem;color:#fffbf0;">Nobody Yet</div><div style="font-size:0.78rem;color:#ffe066;font-weight:750;">Answer a call in Discord!</div></div>`;
+      archBox.innerHTML = `<div class="angel-helper-fallback">?</div><div><div style="font-weight:900;font-size:1rem;color:#fffbf0;">Nobody Yet</div><div style="font-size:0.78rem;color:#ffe066;font-weight:750;">Help Mike out in Discord!</div></div>`;
     }
 
     renderHelpersList();
@@ -592,7 +595,7 @@
 
     const filtered = helpers.filter(h => !q || h.username.toLowerCase().includes(q) || String(h.user_id).includes(q));
     if (!helpers.length) {
-      listEl.innerHTML = `<div class="empty-state" style="background:rgba(14,16,34,0.6);">Nobody has answered the Cheesian Angel's call yet!</div>`;
+      listEl.innerHTML = `<div class="empty-state" style="background:rgba(14,16,34,0.6);">Nobody has helped Mike out yet!</div>`;
       return;
     }
     if (!filtered.length) {
@@ -660,7 +663,7 @@
     } catch (_) {}
   }
 
-  /* ===== DYNAMIC WORLD, SEASON, FESTIVAL & MOOD AMBIENT SKY (NO FEATHERS!) ===== */
+  // background weather particles for whatever season, festival, or mood is active (took out feathers, looked messy)
   function drawAmbientWorldSky(now, st) {
     const t = now * 0.001;
     const fk = st.world.festival?.key || null;
@@ -668,7 +671,7 @@
     const moodKey = st.mood.key;
     bgCtx.clearRect(0, 0, bgW, bgH);
 
-    // Subtle atmospheric light beams tinted by mood/event
+    // soft light beams from the top
     for (let r = -2; r <= 2; r++) {
       const sway = Math.sin(t * 0.55 + r) * 24;
       const rayG = bgCtx.createLinearGradient(bgW / 2, 0, bgW / 2 + r * 200 + sway, bgH * 0.72);
@@ -684,7 +687,7 @@
       bgCtx.fill();
     }
 
-    // Festival & Season Weather FX (1-to-1 match with /mike-status)
+    // weather particles matching the /mike-status gif
     if (fk === "christmas") {
       const bulbs = ["#EF4444", "#22C55E", "#FACC15", "#38BDF8"];
       const count = Math.max(10, Math.floor(bgW / 48));
@@ -847,7 +850,7 @@
       }
     }
 
-    // Mood Overlay FX on top of Season/Festival
+    // extra rain/embers/cheese depending on mike's mood
     if (moodKey === "hungry") {
       bgCtx.save();
       bgCtx.strokeStyle = "rgba(147, 197, 253, 0.28)";
@@ -876,7 +879,7 @@
     }
   }
 
-  /* ===== INTERACTIVE 3D MIKE WITH FULL MOOD EXPRESSIONS ===== */
+  // simple pseudo-3d painter's algorithm for mike, sorted by z each frame so overlapping shapes draw in order
   function makeProj(cx, cy, angle, bobY) {
     const cosA = Math.cos(angle), sinA = Math.sin(angle), cam = 460, sc = 1.04;
     return (x, y, z) => {
@@ -1046,7 +1049,7 @@
     const cx = 160, pedY = 232;
     mikeCtx.clearRect(0, 0, 320, 280);
 
-    // Mood-tinted pedestal
+    // little pedestal under mike
     mikeCtx.beginPath();
     mikeCtx.ellipse(cx, pedY + 8, 86, 21, 0, 0, Math.PI * 2);
     mikeCtx.fillStyle = "#1c1830";
