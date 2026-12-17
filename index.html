@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mike's Fanclub • The Cheese Hall of Fame</title>
+  <title>Mike's Fanclub | Cheese Leaderboard</title>
+  <meta name="description" content="Live cheese leaderboard, role milestones, XP calculator, and rank card editor for the Mike's Fanclub Discord server." />
+  <link rel="canonical" href="https://mikefanonly.github.io/mikes-fanclub/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mikefanonly.github.io/mikes-fanclub/" />
+  <meta property="og:title" content="Mike's Fanclub | Cheese Leaderboard" />
+  <meta property="og:description" content="Check live server ranks, compare XP with friends, and customize your animated Discord rank card." />
+  <meta property="og:image" content="https://mikefanonly.github.io/mikes-fanclub/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mike's Fanclub | Cheese Leaderboard" />
+  <meta name="twitter:description" content="Live cheese leaderboard, role milestones, and rank card editor for Mike's Fanclub." />
+  <meta name="twitter:image" content="https://mikefanonly.github.io/mikes-fanclub/banner.jpg" />
   <link rel="icon" href="pfp.jpg" type="image/jpeg" />
   <style>
     :root {
@@ -40,7 +51,7 @@
       padding-bottom: 64px;
     }
 
-    /* Automatic Golden Cheddar Weekend Atmosphere (Sat & Sun UTC) */
+    /* extra gold glow on weekends when booster 1.5x is on */
     body.weekend-mode {
       background-image:
         radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 215, 0, 0.28), transparent),
@@ -102,7 +113,7 @@
     }
     .music-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Sticky Top Navbar */
+    /* top bar, webkit prefix needed or blur breaks on iphone safari */
     .navbar { position: sticky; top: 0; z-index: 35; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); background: rgba(17, 13, 9, 0.88); border-bottom: 1px solid var(--border); }
     .nav-inner { max-width: 860px; margin: 0 auto; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .nav-brand { display: flex; align-items: center; gap: 7px; font-weight: 850; font-size: 0.92rem; min-width: 0; }
@@ -124,7 +135,7 @@
     .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; width: 14px; }
     .eq-bar { width: 3px; height: 3px; border-radius: 2px; background: var(--cheddar-light); transition: height 0.06s linear; }
 
-    /* Slide-Out Cheese Drawer */
+    /* side drawer for mobile so the top bar doesnt get crowded */
     .drawer-backdrop { position: fixed; inset: 0; z-index: 65; background: rgba(8, 5, 3, 0.72); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .cheese-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(315px, 86vw); z-index: 68; background: linear-gradient(180deg, #1f160d 0%, #120d08 100%); border-left: 1.5px solid var(--border-bright); box-shadow: -18px 0 50px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; transform: translateX(104%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -142,7 +153,7 @@
 
     .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 18px 16px 0; }
 
-    /* Hero */
+    /* main top card */
     .hero-stage { perspective: 1100px; margin-bottom: 16px; }
     .hero-card { position: relative; border-radius: 26px; background: var(--surface); border: 1.5px solid var(--border); overflow: hidden; box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55); transform-style: preserve-3d; will-change: transform, opacity; animation: fadeSlideUp 0.45s ease both; }
     body.weekend-mode .hero-card {
@@ -157,7 +168,7 @@
     .cheese-drip { position: relative; display: block; width: 100%; height: 22px; margin-top: -2px; z-index: 1; transform-origin: top center; }
     .hero-body { position: relative; padding: 0 20px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-    /* Golden Cheddar Weekend Live Ribbon */
+    /* weekend booster banner, hidden on weekdays */
     .weekend-ribbon {
       display: none;
       width: 100%;
@@ -216,7 +227,7 @@
 
     .tap-hint { position: absolute; top: -10px; right: -12px; z-index: 5; background: var(--cheddar); color: #1c1205; font-size: 0.62rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); border: 1.5px solid #1f1710; pointer-events: none; }
 
-    /* Reactive Hand-Drawn Comic Speech Bubble for Mike */
+    /* little speech bubble under mike pfp, triangle pointer was annoying to center */
     .mike-speech {
       position: relative;
       margin-top: 28px;
@@ -288,14 +299,14 @@
     .pinned-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, rgba(255, 183, 3, 0.18), rgba(251, 133, 0, 0.12)); border: 1px solid var(--border-bright); border-radius: 16px; padding: 12px 15px; margin-bottom: 16px; cursor: pointer; }
     .pinned-banner.active { display: flex; }
 
-    /* Navigation Tabs */
+    /* main tabs */
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: var(--surface); border: 1px solid var(--border); padding: 5px; border-radius: 16px; margin-bottom: 18px; }
     .tab-btn { background: transparent; border: none; color: var(--muted); padding: 10px 5px; border-radius: 12px; font-weight: 800; font-size: 0.79rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
     .tab-btn.active { background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; box-shadow: 0 4px 14px rgba(255, 183, 3, 0.32); }
     .view-panel { display: none; }
     .view-panel.active { display: block; animation: fadeSlideUp 0.28s ease both; }
 
-    /* Podium */
+    /* top 3 podium cards */
     .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; margin-bottom: 22px; perspective: 900px; }
     .podium-grid.single { grid-template-columns: minmax(0, 340px); justify-content: center; }
     .podium-grid.double { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
@@ -317,7 +328,7 @@
     .podium-name { font-weight: 850; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
     .podium-lvl { font-size: 0.79rem; font-weight: 850; color: var(--cheddar-light); margin-top: 3px; display: inline-flex; align-items: center; gap: 5px; }
 
-    /* Filters & List */
+    /* search bar and level filter chips */
     .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .search-wrap { position: relative; }
     .search-wrap input { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px; padding: 13px 16px 13px 42px; color: var(--text); font-size: 0.94rem; outline: none; }
@@ -356,7 +367,7 @@
     .m-lvl-label { font-size: 0.64rem; font-weight: 850; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
     .m-lvl-val { font-size: 1.28rem; font-weight: 900; line-height: 1.1; }
 
-    /* Roles & Info */
+    /* role list and xp calc boxes */
     .roadmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
     .tier-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; cursor: pointer; }
     .tier-card:hover { transform: translateY(-2px); background: var(--surface-hover); border-color: var(--border-bright); }
@@ -377,7 +388,7 @@
     .calc-field input, .calc-field select { width: 100%; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; color: var(--text); font-weight: 800; font-size: 0.95rem; outline: none; }
     .calc-result { background: rgba(255, 183, 3, 0.1); border: 1px solid rgba(255, 183, 3, 0.35); border-radius: 14px; padding: 14px; font-size: 0.92rem; line-height: 1.55; }
 
-    /* Modals */
+    /* popups */
     .modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(10, 7, 4, 0.88); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
     .collector-card { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; background: linear-gradient(155deg, #271d13 0%, #140f0a 100%); border: 1.5px solid rgba(255, 183, 3, 0.5); border-radius: 26px; padding: 20px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78); position: relative; animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -387,7 +398,7 @@
     .live-gif-wrap img { width: 100%; max-height: 370px; object-fit: contain; display: block; position: relative; z-index: 2; }
     .gif-loader { position: absolute; font-size: 0.78rem; color: var(--muted); font-weight: 800; z-index: 1; }
 
-    /* Studio Modal */
+    /* rank card editor popup, kept canvas pinned at top so mobile users can still see changes */
     .studio-card { width: 100%; max-width: 520px; max-height: 94vh; display: flex; flex-direction: column; background: linear-gradient(160deg, #241a10 0%, #120d08 100%); border: 1.5px solid rgba(255, 183, 3, 0.55); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85); position: relative; animation: popIn 0.2s ease; }
     .studio-head { padding: 14px 48px 10px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
     .studio-preview-box { padding: 12px; background: rgba(0, 0, 0, 0.42); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -442,7 +453,7 @@
     footer { text-align: center; margin-top: 30px; color: var(--muted); font-size: 0.8rem; line-height: 1.7; }
     footer strong { color: var(--cheddar-light); }
 
-    /* Secret Arcade Overlay */
+    /* hidden minigame screen, touch-action none stops phone from scrolling when dragging */
     .arcade-overlay { position: fixed; inset: 0; z-index: 85; background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 183, 3, 0.2), transparent), #0c0905; display: none; flex-direction: column; touch-action: none; user-select: none; }
     .arcade-overlay.open { display: flex; }
     .arcade-hud { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: linear-gradient(to bottom, rgba(12, 9, 5, 0.92), transparent); pointer-events: none; flex-wrap: wrap; }
@@ -455,14 +466,14 @@
     .btn-gold { flex: 1; padding: 11px 14px; border-radius: 13px; border: none; background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
     .btn-ghost { padding: 10px 14px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-weight: 800; font-size: 0.84rem; cursor: pointer; }
   </style>
-  <link rel="stylesheet" href="angel.css" />
+  <link rel="stylesheet" href="angel.css?v=2" />
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
   <div class="music-toast" id="musicToast">🎵 Now Playing...</div>
   <audio id="bgAudio" preload="none"></audio>
 
-  <!-- Right Slide-Out Melted-Cheese Navigation Drawer -->
+  <!-- side menu drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
   <aside class="cheese-drawer" id="cheeseDrawer" aria-label="Menu">
     <div class="drawer-top">
@@ -562,14 +573,14 @@
               </div>
             </div>
 
-            <!-- Mike's Reactive Comic Speech Bubble -->
+            <!-- mike speech bubble -->
             <button class="mike-speech" id="mikeSpeech" type="button" title="Tap for another Mike quote">
               "Got any cheddar? Tap my face!"
             </button>
 
             <div class="hero-tag">
               <img class="dc-emoji" src="821186-cheeseface.gif" alt="" onerror="this.replaceWith(document.createTextNode('🧀'))" />
-              Official Ratbellion Cheese Board
+              Ratbellion Cheese Board
             </div>
 
             <h1 class="hero-title" id="wavyTitle" aria-label="Mike's Fanclub"></h1>
@@ -582,20 +593,20 @@
               <span class="activity-pill" id="activityPill"></span>
             </div>
 
-            <!-- Automatic Golden Cheddar Weekend Banner (Sat & Sun UTC) -->
+            <!-- shows up sat/sun utc only -->
             <div class="weekend-ribbon" id="weekendRibbon">
               <span>★ GOLDEN CHEDDAR WEEKEND • 1.5× BOOSTER XP LIVE</span>
               <span class="weekend-timer" id="weekendTimer">--h --m left</span>
             </div>
 
-            <!-- Live Discord Server Stats Strip -->
+            <!-- member count pulled from discord invite api -->
             <div class="stats-strip">
               <div class="stat-pill">
-                <div class="stat-val" id="statServerMembers">—</div>
+                <div class="stat-val" id="statServerMembers">-</div>
                 <div class="stat-lbl">Server Rats</div>
               </div>
               <div class="stat-pill">
-                <div class="stat-val"><span class="live-dot"></span><span id="statOnlineNow">—</span></div>
+                <div class="stat-val"><span class="live-dot"></span><span id="statOnlineNow">-</span></div>
                 <div class="stat-lbl">Online Now</div>
               </div>
               <div class="stat-pill">
@@ -639,7 +650,7 @@
             <button class="chip" data-filter="100" type="button"><img class="dc-emoji" src="emojis/ratking29.PNG" alt="" /> Lvl 100+</button>
           </div>
         </div>
-        <div class="rank-list" id="rankList"><div class="empty-state">Sniffing out the latest cheese rankings...</div></div>
+        <div class="rank-list" id="rankList"><div class="empty-state">Loading the leaderboard...</div></div>
         <button class="load-more" id="loadMoreBtn" type="button" style="display:none;">Load more members</button>
       </section>
 
@@ -648,7 +659,7 @@
       <section class="view-panel" id="tab-compare">
         <div class="info-box">
           <h3><img class="dc-emoji" src="emojis/darthsquirrle72.PNG" alt="" /> Cheese-Off Rat Duel</h3>
-          <p>Pick any two members to compare their rank, Career Cheese XP, and who's ahead.</p>
+          <p>Pick two members to check their ranks, total XP, and see who's ahead.</p>
           <div class="calc-grid">
             <div class="calc-field"><label for="cmpA">Rat #1</label><select id="cmpA"></select></div>
             <div class="calc-field"><label for="cmpB">Rat #2</label><select id="cmpB"></select></div>
@@ -660,10 +671,10 @@
       <section class="view-panel" id="tab-calculator">
         <div class="info-box">
           <h3><img class="dc-emoji" src="821186-cheeseface.gif" alt="" /> How Richard Rat XP Works</h3>
-          <p>• Every minute you chat in <strong>Mike's Fanclub</strong>, Richard Rat awards <strong>15 to 25 XP</strong> (1-minute cooldown).</p>
-          <p>• <strong>★ Golden Cheddar</strong> server boosters earn a <strong>1.5× Weekend XP Boost</strong> (Sat &amp; Sun UTC) plus full animated Rank Card Studio perks &amp; custom uploads.</p>
-          <p>• Leveling from <code>L</code> to <code>L + 1</code> needs <code>(L + 1) × 100 XP</code>.</p>
-          <p>• Climb the Ratbellion ranks, unlock unique role badges, and chase the cheese <span class="secret-word" id="secretForeverTrigger" role="button" tabindex="0">forever</span>!</p>
+          <p>• Chatting in <strong>Mike's Fanclub</strong> gives <strong>15 to 25 XP</strong> once every minute.</p>
+          <p>• <strong>★ Golden Cheddar</strong> boosters get <strong>1.5x XP on weekends</strong> (Sat and Sun UTC) plus all Rank Card Studio unlocks and custom image uploads.</p>
+          <p>• Going from level <code>L</code> to <code>L + 1</code> takes <code>(L + 1) x 100 XP</code>.</p>
+          <p>• Hang out in chat, unlock role badges, and grind cheese <span class="secret-word" id="secretForeverTrigger" role="button" tabindex="0">forever</span>.</p>
         </div>
 
         <div class="info-box">
@@ -683,17 +694,17 @@
     </main>
   </div>
 
-  <!-- Member Modal -->
+  <!-- member card popup -->
   <div class="modal-backdrop" id="memberModal"><div class="collector-card" id="modalCard"><div id="modalContent"></div></div></div>
 
-  <!-- Rank Card Studio Modal -->
+  <!-- card editor popup -->
   <div class="modal-backdrop" id="studioModal">
     <div class="studio-card">
       <button class="modal-close" type="button" onclick="closeStudio()">✕</button>
       <div class="studio-head">
         <div>
           <div style="font-size:1.02rem;font-weight:950;color:var(--cheddar-light);">🎨 Rank Card Studio</div>
-          <div id="studioUserSub" style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Live preview matches Discord /rank</div>
+          <div id="studioUserSub" style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Preview matches your /rank card in Discord</div>
         </div>
         <span id="studioTierTag"></span>
       </div>
@@ -740,18 +751,18 @@
     </div>
   </div>
 
-  <!-- Pin Picker Modal -->
+  <!-- pin rank popup -->
   <div class="modal-backdrop" id="pinModal">
     <div class="collector-card">
       <button class="modal-close" type="button" onclick="closePinModal()">✕</button>
       <h3 style="font-size:1.15rem;font-weight:900;margin-bottom:4px;color:var(--cheddar-light);">📌 Pin Your Live Rank</h3>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Tap your name below to pin your live card at the top of the page.</p>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Pick your name below to pin your rank at the top of the page.</p>
       <input id="pinSearchInput" type="search" placeholder="Filter by username..." style="width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:#fff;outline:none;" />
       <div id="pinPickList" style="max-height:240px;overflow-y:auto;margin-top:6px;"></div>
     </div>
   </div>
 
-  <!-- Secret Arcade Hall of Fame Modal -->
+  <!-- hidden game scores popup -->
   <div class="modal-backdrop" id="secretBoardModal">
     <div class="collector-card">
       <button class="modal-close" type="button" onclick="closeSecretBoard()">✕</button>
@@ -759,7 +770,7 @@
         <img class="dc-emoji" src="hisrat.png" alt="" />
         <h3 style="font-size:1.12rem;font-weight:950;color:var(--cheddar-light);">Secret Cheese Arcade</h3>
       </div>
-      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Verified high scores from members who unlocked the hidden game.</p>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">High scores from people who actually found the hidden game.</p>
       <div id="secretStatusBanner" style="display:none;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;padding:8px 11px;border-radius:11px;font-size:0.8rem;font-weight:800;margin-bottom:10px;"></div>
       <div id="secretBoardList" style="max-height:270px;overflow-y:auto;"></div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--muted);font-weight:800;">
@@ -769,7 +780,7 @@
     </div>
   </div>
 
-  <!-- Fullscreen Secret 1,500-Tap Arcade Overlay -->
+  <!-- hidden catching game -->
   <div class="arcade-overlay" id="arcadeOverlay">
     <div class="arcade-hud">
       <div class="hud-pill" id="hudScore">🧀 0</div>
@@ -821,21 +832,21 @@
     ];
 
     const ROLE_TIERS = [
-      { level: 5,   name: "Left The Nest",       color: "#57F287", img: "emojis/232305-mouse.png",      note: "Crossed the border into active chat" },
-      { level: 10,  name: "Brain Loading...",    color: "#5DADE2", img: "emojis/facetime27.PNG",        note: "First neurons firing" },
-      { level: 15,  name: "Brick Wall Talker",   color: "#E07A3F", img: "emojis/lickingsock.GIF",       note: "Certified chat regular" },
-      { level: 20,  name: "Floor Collapser",     color: "#F28430", img: "emojis/deadrat24.PNG",         note: "Heavyweight message dropper" },
-      { level: 25,  name: "Meme Pirate",         color: "#EF4444", img: "emojis/ratmelon.png",          note: "Sailing the meme seas" },
-      { level: 30,  name: "Wheeze Master",       color: "#FACC15", img: "emojis/possum75.PNG",          note: "Peak comedic timing" },
-      { level: 35,  name: "Street Wanderer",     color: "#818CF8", img: "emojis/yeehawrat.PNG",         note: "Known across every channel" },
-      { level: 40,  name: "Live Mike Reactor",   color: "#FB923C", img: "emojis/ratjamming33.GIF",      note: "Broadcasting pure Mike energy" },
-      { level: 45,  name: "Scheming Rodent",     color: "#94A3B8", img: "emojis/flashingeyerat.PNG",    note: "Plotting in the shadows" },
-      { level: 50,  name: "World Explorer",      color: "#2DD4BF", img: "emojis/597125-cheesewedge.gif",note: "Halfway to Ultimate status" },
-      { level: 60,  name: "Blue Jacket Legend",  color: "#38BDF8", img: "emojis/rat81.PNG",             note: "Earned Mike's iconic blue jacket" },
-      { level: 70,  name: "Certified Chaos Rat", color: "#F87171", img: "emojis/darthsquirrle72.PNG",   note: "Unstoppable server menace" },
-      { level: 80,  name: "Mike Approved",       color: "#4ADE80", img: "emojis/lenine.PNG",            note: "Personally stamped by Mike" },
-      { level: 90,  name: "Lore Keeper",         color: "#C084FC", img: "emojis/mousedorime.PNG",       note: "Guardian of the sacred texts" },
-      { level: 100, name: "The Ultimate Mike",   color: "#FFD700", img: "emojis/ratking29.PNG",         note: "Ascended beyond all limits" }
+      { level: 5,   name: "Left The Nest",       color: "#57F287", img: "emojis/232305-mouse.png",      note: "Made it out of lurking, unlocks pics & embeds" },
+      { level: 10,  name: "Brain Loading...",    color: "#5DADE2", img: "emojis/facetime27.PNG",        note: "Braincells finally turning on" },
+      { level: 15,  name: "Brick Wall Talker",   color: "#E07A3F", img: "emojis/lickingsock.GIF",       note: "Officially yapping in chat" },
+      { level: 20,  name: "Floor Collapser",     color: "#F28430", img: "emojis/deadrat24.PNG",         note: "Dropped too many messages and broke the floor" },
+      { level: 25,  name: "Meme Pirate",         color: "#EF4444", img: "emojis/ratmelon.png",          note: "Unlocks the MikeBoy rank card layout" },
+      { level: 30,  name: "Wheeze Master",       color: "#FACC15", img: "emojis/possum75.PNG",          note: "Actually funny somehow" },
+      { level: 35,  name: "Street Wanderer",     color: "#818CF8", img: "emojis/yeehawrat.PNG",         note: "Somehow active in every channel" },
+      { level: 40,  name: "Live Mike Reactor",   color: "#FB923C", img: "emojis/ratjamming33.GIF",      note: "Reacting to everything with pure Mike energy" },
+      { level: 45,  name: "Scheming Rodent",     color: "#94A3B8", img: "emojis/flashingeyerat.PNG",    note: "Up to something weird in chat" },
+      { level: 50,  name: "World Explorer",      color: "#2DD4BF", img: "emojis/597125-cheesewedge.gif",note: "Halfway to level 100" },
+      { level: 60,  name: "Blue Jacket Legend",  color: "#38BDF8", img: "emojis/rat81.PNG",             note: "Got Mike's blue jacket" },
+      { level: 70,  name: "Certified Chaos Rat", color: "#F87171", img: "emojis/darthsquirrle72.PNG",   note: "Certified server menace" },
+      { level: 80,  name: "Mike Approved",       color: "#4ADE80", img: "emojis/lenine.PNG",            note: "Mike personally approves" },
+      { level: 90,  name: "Lore Keeper",         color: "#C084FC", img: "emojis/mousedorime.PNG",       note: "Knows way too much server lore" },
+      { level: 100, name: "The Ultimate Mike",   color: "#FFD700", img: "emojis/ratking29.PNG",         note: "Max level rat, go touch some grass" }
     ];
 
     const PORTRAIT_THEMES = {
@@ -870,6 +881,7 @@
       return Boolean(m && m.in_server === false);
     }
 
+    // decode base64url jwt payload from our auth hash (atob breaks without padding)
     function decodeTokenPayload(tok) {
       try {
         if (!tok || !tok.includes(".")) return null;
@@ -897,7 +909,7 @@
       }
     }
 
-    /* ===== AUTOMATIC GOLDEN CHEDDAR WEEKEND MODE (SAT & SUN UTC) ===== */
+    // turn on weekend banner sat & sun utc, had to use Date.UTC so timezones dont mess up the timer
     function isWeekendUTC() {
       const d = new Date().getUTCDay();
       return d === 0 || d === 6;
@@ -921,7 +933,7 @@
     updateWeekendMode();
     setInterval(updateWeekendMode, 30000);
 
-    /* ===== LIVE DISCORD SERVER MEMBER & ONLINE COUNTS ===== */
+    // grab server + online count from the public discord invite endpoint
     async function fetchServerStats() {
       try {
         const res = await fetch(`https://discord.com/api/v10/invites/${INVITE_CODE}?with_counts=true`, {
@@ -941,7 +953,7 @@
       } catch (_) {}
     }
 
-    /* ===== MIKE'S REACTIVE COMIC SPEECH BUBBLE ===== */
+    // mike speech bubble lines
     const speechEl = document.getElementById("mikeSpeech");
     let speechIdx = 0;
     let tapStreakTimes = [];
@@ -971,7 +983,7 @@
         quips.push(`Yo ${currentDiscordUser.username}! Looking sharp today.`);
       }
       if (serverOnlineMembers && serverOnlineMembers > 1) {
-        quips.push(`${serverOnlineMembers} rats online right now—go start chaos in chat!`);
+        quips.push(`${serverOnlineMembers} rats online right now, go mess around in chat!`);
       }
       if (!bgAudio.paused && playlist[trackIdx]) {
         quips.push(`Vibing to ${playlist[trackIdx].title} rn 🎵`);
@@ -985,7 +997,7 @@
       sayMike(quips[speechIdx]);
     });
 
-    /* ===== SLIDE-OUT CHEESE DRAWER ===== */
+    // side menu open/close
     function openDrawer() {
       renderDrawerAccount();
       document.getElementById("drawerBackdrop").classList.add("open");
@@ -1032,7 +1044,7 @@
       } else {
         box.innerHTML = `
           <div style="font-size:0.8rem;color:var(--muted);line-height:1.45;">
-            Log in with Discord to customize your animated rank card and save arcade scores.
+            Log in with Discord if you want to edit your rank card or save arcade scores.
           </div>
           <button class="btn-discord-auth" type="button" onclick="loginWithDiscord(false)">Login with Discord</button>
         `;
@@ -1041,7 +1053,7 @@
       }
     }
 
-    /* ===== VERCEL IDENTIFY-ONLY AUTH ===== */
+    // discord login goes through my vercel api so the client secret stays off github
     function loginWithDiscord(openStudioAfter = true) {
       if (openStudioAfter) localStorage.setItem("mf_open_studio", "1");
       location.href = `${AUTH_API}?action=login`;
@@ -1133,7 +1145,7 @@
 
     document.getElementById("heroStudioBtn").addEventListener("click", openStudioOrLogin);
 
-    /* ===== 60 FPS BACKGROUND CANVAS ===== */
+    // floating rats & cheese in the background, capped dpr at 1.75 because phones were lagging
     const bgCanvas = document.getElementById("bgCanvas");
     const bgCtx = bgCanvas.getContext("2d");
     const bgSpriteUrls = [
@@ -1205,7 +1217,7 @@
     window.addEventListener("resize", () => { initBgCanvas(); if (arcadeRunning) resizeArcadeCanvas(); });
     requestAnimationFrame(bgTick);
 
-    /* ===== AUTO-SCANNING SHUFFLED RADIO + BEAT ANALYZER ===== */
+    // bg music player, browsers block autoplay so it starts after the first click/tap
     const bgAudio = document.getElementById("bgAudio");
     const musicToggleBtn = document.getElementById("musicToggleBtn");
     const musicNextBtn = document.getElementById("musicNextBtn");
@@ -1246,6 +1258,7 @@
       } catch (_) {}
     }
 
+    // hook up web audio so the pfp glow bounces to the bass, fails silently if browser blocks it
     function setupAudioAnalyzer() {
       if (audioGraphReady) return;
       try {
@@ -1343,7 +1356,7 @@
     musicNextBtn.addEventListener("click", e => { e.stopPropagation(); userMuted = false; playTrack(trackIdx + 1, true); });
     document.addEventListener("pointerdown", () => { if (!userMuted && bgAudio.paused && !bgAudio.src) playTrack(trackIdx, true); }, { once: true });
 
-    /* ===== 3D HERO SCROLL DIVE ===== */
+    // slight tilt on the top card while scrolling
     const heroCard = document.getElementById("heroCard");
     const heroDrip = document.getElementById("heroDrip");
     let scrollScheduled = false;
@@ -1370,7 +1383,7 @@
       ).join("");
     })();
 
-    /* ===== FEED MIKE (CHEESE-ONLY BURSTS + COMIC REACTIONS + 1,500-TAP TRIGGER) ===== */
+    // tap mike to feed him cheese, capped activeBursts so spamming taps doesnt freeze mobile
     let cheesesFed = Number(localStorage.getItem("mf_cheeses_fed") || 0);
     let activeBursts = 0;
     const CHEESE_ONLY_IMGS = ["821186-cheeseface.gif", "emojis/597125-cheesewedge.gif"];
@@ -1463,7 +1476,7 @@
     document.getElementById("moodPill").addEventListener("click", () => feedMike(document.getElementById("mikePfpBtn")));
     updateMikeMood();
 
-    /* ===== HARDCORE BALANCED SECRET ARCADE ===== */
+    // secret cheese catching minigame (unlocks every 1500 feeds)
     const arcadeOverlay = document.getElementById("arcadeOverlay");
     const arcadeCanvas = document.getElementById("arcadeCanvas");
     const arcadeGameOver = document.getElementById("arcadeGameOver");
@@ -1701,7 +1714,7 @@
     function renderArcadeLoginPrompt(saveBox, finalScore, runToken) {
       saveBox.innerHTML = `
         <div style="font-size:0.81rem;color:var(--muted);text-align:center;">
-          Log in with Discord to save your score to the verified arcade board.
+          Log in with Discord if you want to save your score on the board.
         </div>
         <button class="btn-discord-auth" type="button" onclick="verifyDiscordAndSave(${finalScore}, '${esc(runToken)}')">
           Login with Discord &amp; Save Score
@@ -1779,7 +1792,7 @@
         const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores?select=user_id,username,avatar_url,best_score,updated_at&order=best_score.desc&limit=25`, { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        if (!rows.length) { box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--muted);font-size:0.84rem;">No one has conquered the hidden game yet...</div>`; return; }
+        if (!rows.length) { box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--muted);font-size:0.84rem;">Nobody has put a score on the board yet...</div>`; return; }
         box.innerHTML = rows.map((r, i) => `
           <div class="arcade-row">
             <div class="arcade-row-left">
@@ -1803,7 +1816,7 @@
     document.getElementById("secretForeverTrigger").addEventListener("click", () => openSecretBoard());
     document.getElementById("secretBoardModal").addEventListener("click", e => { if (e.target.id === "secretBoardModal") closeSecretBoard(); });
 
-    /* ===== LIVE 60 FPS EDIT CARD STUDIO ===== */
+    // live canvas preview for the rank card editor, tries to match /rank output as close as possible
     const studioCanvas = document.getElementById("studioCanvas");
     const sCtx = studioCanvas.getContext("2d");
     let studioOpen = false, studioRaf = null, studioMember = null;
@@ -2108,6 +2121,7 @@
       studioRaf = requestAnimationFrame(renderStudioFrame);
     }
 
+    // shrink uploaded pics down first or vercel/supabase rejects big phone photos
     function compressFileToDataUrl(file) {
       return new Promise((resolve, reject) => {
         const objUrl = URL.createObjectURL(file);
@@ -2164,7 +2178,7 @@
       } else if (stCfg.bg_type === "banner") {
         bgBox.innerHTML = currentDiscordUser?.banner
           ? `<div style="display:flex;align-items:center;gap:10px;"><img src="${esc(currentDiscordUser.banner)}" alt="" style="width:64px;height:32px;object-fit:cover;border-radius:7px;border:1px solid var(--cheddar);" /><span style="font-size:0.76rem;color:#a7f3d0;font-weight:800;">✓ Your Discord Nitro banner is loaded!</span></div>`
-          : `<div style="font-size:0.76rem;color:#fca5a5;font-weight:750;">No Discord Nitro banner found on your profile—try Photo upload instead!</div>`;
+          : `<div style="font-size:0.76rem;color:#fca5a5;font-weight:750;">No Nitro banner found on your profile, try uploading a photo instead.</div>`;
       }
 
       const shellTypes = [
@@ -2297,7 +2311,7 @@
       if (isLeftServer(studioMember)) { showToast("🔒 Rejoin Mike's Fanclub to edit your card!"); return; }
       if (stCfg.bg_type === "upload" && !stCfg.bg_value.includes("/rank-bgs/")) { showToast("Choose a portrait photo first!"); return; }
       if (stCfg.shell_type === "upload" && !stCfg.shell_value.includes("/rank-bgs/")) { showToast("Choose a shell photo first!"); return; }
-      if (stCfg.bg_type === "banner" && !currentDiscordUser.banner) { showToast("No Nitro banner found—pick another background!"); return; }
+      if (stCfg.bg_type === "banner" && !currentDiscordUser.banner) { showToast("No Nitro banner found, pick another background."); return; }
       const btn = document.getElementById("stSaveBtn");
       btn.disabled = true; btn.textContent = "Saving...";
       try {
@@ -2311,7 +2325,7 @@
       finally { btn.disabled = false; btn.textContent = "💾 Save Animated Card"; }
     }
 
-    /* ===== LEADERBOARD LOGIC ===== */
+    // leaderboard fetching, search, and modals
     function esc(str) { return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c])); }
     function roleImg(tier) { return `<img class="dc-emoji" src="${tier.img}" alt="" onerror="this.remove()" />`; }
     function timeAgo(iso) {
@@ -2543,7 +2557,6 @@
     fetchServerStats();
     fetchLeaderboard(false);
   </script>
-    <link rel="stylesheet" href="angel.css?v=2" />
   <script src="angel.js?v=3"></script>
 
 </body>
