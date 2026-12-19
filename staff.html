@@ -254,7 +254,8 @@
           <div class="note">Wild rodents never expire once spawned; the timer waits until someone catches the current one before rolling a new spawn.</div>
           <div class="fields">
             <div class="fld"><label for="catchChan">Catch Channel ID</label><input id="catchChan" placeholder="paste channel ID" /></div>
-            <div class="fld"><label for="spawnChance">Spawn % per 20m check</label><input id="spawnChance" type="number" min="5" max="100" value="45" /></div>
+            <div class="fld"><label for="spawnMin">Min Minutes Between Spawns</label><input id="spawnMin" type="number" min="5" max="120" value="12" /></div>
+            <div class="fld"><label for="spawnMax">Max Minutes Between Spawns</label><input id="spawnMax" type="number" min="5" max="180" value="15" /></div>
           </div>
           <div class="btns" style="margin-bottom:14px">
             <button class="btn" onclick="saveCatchSettings()">Save Channel</button>
@@ -313,12 +314,6 @@
 
       <!-- SHOP & ROLES (ADMIN) -->
       <section id="p-shop" class="pane admin-only">
-        <div class="box">
-          <h3>Shop Roles</h3>
-          <div class="note">Click once to make Eutychus Jr. create Cheese Tycoon, Burrow Boss, Alley Kingpin, and Cheese Billionaire inside Discord and connect them to /shop automatically.</div>
-          <button class="btn green" onclick="setupShopRoles()">Auto-Create Shop Roles in Server</button>
-        </div>
-
         <div class="box">
           <h3>Add or Edit Shop Item</h3>
           <div class="note">Put -1 in Stock for unlimited. Effect keys: role, padlock, cheese_magnet, top_hat, item:mystery_crate, item:scratch_pack, item:espresso_shot, item:moldy_sock, item:rat_kazoo.</div>
@@ -529,7 +524,8 @@
       const s = STATE.settings || {};
       if (document.getElementById('catchChan')) {
         document.getElementById('catchChan').value = s.catch_channel_id || '';
-        document.getElementById('spawnChance').value = s.spawn_chance ?? 45;
+        document.getElementById('spawnMin').value = s.spawn_min_mins ?? 12;
+        document.getElementById('spawnMax').value = s.spawn_max_mins ?? 15;
       }
 
       renderPlayers(); renderCases(); renderSpecies(); renderShop(); renderEconomy();
@@ -624,7 +620,7 @@
     async function toggleBypass(uid, en) { try { const r = await api('POST', { action:'toggle_bypass', userId:uid, enabled:en }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function quickFreeze(uid, doF) { try { await api('POST', { action: doF ? 'freeze' : 'unfreeze', userId:uid, reason:'staff page' }); toast(doF ? 'Frozen' : 'Unfrozen'); loadData(); } catch(e){ toast(e.message,true); } }
     async function runMod() { try { const r = await api('POST', { action:modAct.value, userId:modUid.value.trim(), minutes:Number(modMins.value||10), reason:modReason.value.trim() }); toast(r.msg || 'Done'); modReason.value=''; loadData(); } catch(e){ toast(e.message,true); } }
-    async function saveCatchSettings() { try { await api('POST', { action:'save_catch_settings', catch_channel_id:catchChan.value.trim(), spawn_chance:Number(spawnChance.value||45) }); toast('Saved'); loadData(); } catch(e){ toast(e.message,true); } }
+    async function saveCatchSettings() { try { const r = await api('POST', { action:'save_catch_settings', catch_channel_id:catchChan.value.trim(), spawn_min_mins:Number(spawnMin.value||12), spawn_max_mins:Number(spawnMax.value||15) }); toast(r.msg || 'Saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function syncEmojis() { toast('Uploading Mike\'s Fanclub emojis to bot...'); try { const r = await api('POST', { action:'sync_emojis' }); toast(r.msg); } catch(e){ toast(e.message,true); } }
     async function forceSpawn() { try { const r = await api('POST', { action:'force_spawn', channelId:catchChan.value.trim(), tier:forceTier.value, species:forceSpecies.value.trim() }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function saveSpecies() { try { await api('POST', { action:'upsert_species', id:spId.value, name:spName.value, tier:spTier.value, power:Number(spPower.value), sell_value:Number(spVal.value), image_url:spImg.value, wiki_category:spWiki.value, caption:spCap.value }); toast('Species saved'); loadData(); } catch(e){ toast(e.message,true); } }
