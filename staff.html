@@ -288,7 +288,7 @@
 
         <div class="box">
           <h3>Add or Edit Species</h3>
-          <div class="note">Leave Image URL empty to grab real photos from the Wikimedia category automatically.</div>
+          <div class="note">Paste 1 or more custom image URLs below (one per line - bot rotates through them), or leave empty to auto-fetch real photos using your search keywords / Wikimedia category.</div>
           <div class="fields">
             <div class="fld"><label for="spId">ID (lowercase)</label><input id="spId" placeholder="pizza_rat" /></div>
             <div class="fld"><label for="spName">Name</label><input id="spName" placeholder="Pizza Rat" /></div>
@@ -305,10 +305,13 @@
             <div class="fld"><label for="spVal">Sell Cheese Chips</label><input id="spVal" type="number" value="100" /></div>
           </div>
           <div class="fields">
-            <div class="fld"><label for="spImg">Custom Image URL (optional)</label><input id="spImg" placeholder="leave empty for real Wikimedia photos" /></div>
-            <div class="fld"><label for="spWiki">Wikimedia Category</label><input id="spWiki" value="Category:Pet_rats" /></div>
+            <div class="fld"><label for="spWiki">Photo Search Keywords or Wikimedia Category</label><input id="spWiki" placeholder="e.g. sleeping hamster OR Category:Pet_rats" value="Category:Pet_rats" /></div>
             <div class="fld"><label for="spCap">Caption</label><input id="spCap" placeholder="short flavor text" /></div>
             <div class="fld"><label for="spEnabled">Enabled</label><select id="spEnabled"><option value="true">Yes</option><option value="false">No</option></select></div>
+          </div>
+          <div class="fld" style="margin-bottom:10px">
+            <label for="spImg">Custom Image URLs Pool (optional, one URL per line - bot rotates randomly)</label>
+            <textarea id="spImg" rows="3" placeholder="https://example.com/rat1.jpg&#10;https://example.com/rat2.jpg&#10;(leave empty to auto-search real photos)"></textarea>
           </div>
           <div class="fld" style="margin-bottom:10px">
             <label for="spScript">Catch Code Slot (BurrowScript - runs when caught, optional)</label>
@@ -634,7 +637,7 @@
             <b>${esc(s.name)}</b> <span class="tag" style="color:var(--gold)">[${esc(s.tier)}]</span>
             ${s.enabled === false ? '<span class="tag bad">[off]</span>' : ''}
             ${s.action_script ? '<span class="tag cd">[script]</span>' : ''}
-            <div class="row-sub"><code>${esc(s.id)}</code> | pwr ${s.power} | ${Number(s.sell_value).toLocaleString()} cc | ${esc(s.image_url ? 'Custom URL' : (s.wiki_category || 'Wikimedia'))}</div>
+            <div class="row-sub"><code>${esc(s.id)}</code> | pwr ${s.power} | ${Number(s.sell_value).toLocaleString()} cc | ${esc(s.image_url ? ('Custom pool (' + String(s.image_url).split(/\r?\n/).filter(Boolean).length + ' URL)') : (s.wiki_category || 'Auto-search'))}</div>
           </div>
           <div class="btns">
             <button class="btn sec sm" onclick="editSpecies('${s.id}')">Edit</button>
