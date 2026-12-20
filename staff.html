@@ -184,7 +184,7 @@
         <button data-t="players" onclick="tab('players')">Players</button>
         <button data-t="mod" onclick="tab('mod')">Moderation</button>
         <button class="admin-only" data-t="rodents" onclick="tab('rodents')">Rodents</button>
-        <button class="admin-only" data-t="shop" onclick="tab('shop')">Shop &amp; Roles</button>
+        <button class="admin-only" data-t="shop" onclick="tab('shop')">Shop</button>
         <button class="admin-only" data-t="economy" onclick="tab('economy')">Games &amp; Market</button>
         <button class="admin-only" data-t="announce" onclick="tab('announce')">Announce</button>
         <button data-t="rules" onclick="tab('rules')">Staff Rules</button>
@@ -197,6 +197,10 @@
           <div class="num-cell"><small>Total Cheese Chips</small><strong id="stChips" style="color:var(--gold-hi)">-</strong></div>
           <div class="num-cell"><small>Rodents Caught</small><strong id="stCatches" style="color:var(--green)">-</strong></div>
           <div class="num-cell"><small>Crown</small><strong id="stCrown" style="font-size:14px;color:var(--gold)">-</strong></div>
+        </div>
+        <div class="box">
+          <h3>Today's Server Earnings</h3>
+          <div class="note" id="todayEarnLine">Loading today's breakdown...</div>
         </div>
         <div class="box">
           <h3>Live Cheese Market</h3>
@@ -257,9 +261,11 @@
             <div class="fld"><label for="spawnMin">Min Minutes Between Spawns</label><input id="spawnMin" type="number" min="5" max="120" value="12" /></div>
             <div class="fld"><label for="spawnMax">Max Minutes Between Spawns</label><input id="spawnMax" type="number" min="5" max="180" value="15" /></div>
           </div>
+          <div class="note" id="spawnStatusLine" style="margin-bottom:10px;color:var(--gold-hi)">Checking spawn timer...</div>
           <div class="btns" style="margin-bottom:14px">
             <button class="btn" onclick="saveCatchSettings()">Save Channel</button>
-            <button class="btn sec" onclick="syncEmojis()">Sync Mike's Fanclub Bot Emojis</button>
+            <button class="btn sec" onclick="clearStuckSpawn()">Clear Stuck Spawn</button>
+            <button class="btn sec" onclick="syncEmojis()">Sync Bot Emojis</button>
           </div>
 
           <h3>Drop a Rodent Now</h3>
@@ -429,6 +435,7 @@
       <div class="btns" style="margin-top:8px">
         <button class="btn" onclick="saveEdit()">Save</button>
         <button class="btn sec" onclick="resetUserCd()">Clear Cooldowns</button>
+        <button class="btn red" onclick="wipeUser()">Full Wipe</button>
         <button class="btn sec" onclick="closeEdit()">Cancel</button>
       </div>
     </div>
@@ -521,11 +528,24 @@
         : `Unclaimed (${Number(STATE.crown?.price || 2000).toLocaleString()})`;
       document.getElementById('marketImg').src = `${API_BASE}/api/chips?view=market&t=${Date.now()}`;
 
+      const by = STATE.stats.todayBySrc || {};
+      document.getElementById('todayEarnLine').textContent =
+        `Total today: +${Number(STATE.stats.todayTotal || 0).toLocaleString()} cheese chips  |  Earn: ${Number(by.earn || 0).toLocaleString()}  |  Shady: ${Number(by.shady || 0).toLocaleString()}  |  Catches: ${Number(by.catch || 0).toLocaleString()}  |  Packs: ${Number(by.crates || 0).toLocaleString()}  |  Market: ${Number(by.market || 0).toLocaleString()}`;
+
       const s = STATE.settings || {};
       if (document.getElementById('catchChan')) {
         document.getElementById('catchChan').value = s.catch_channel_id || '';
         document.getElementById('spawnMin').value = s.spawn_min_mins ?? 12;
         document.getElementById('spawnMax').value = s.spawn_max_mins ?? 15;
+        const stLine = document.getElementById('spawnStatusLine');
+        if (STATE.waitingSpawn) {
+          stLine.textContent = `Waiting uncaught right now: ${STATE.waitingSpawn.species_name} (${STATE.waitingSpawn.tier}). If its Discord message was deleted, hit Clear Stuck Spawn.`;
+        } else if (s.next_spawn_at && Date.now() < new Date(s.next_spawn_at).getTime()) {
+          const mins = Math.ceil((new Date(s.next_spawn_at).getTime() - Date.now()) / 60000);
+          stLine.textContent = `No rodent waiting. Next spawn window opens in ~${mins} min.`;
+        } else {
+          stLine.textContent = 'No rodent waiting. Ready to spawn on the next timer ping or command check.';
+        }
       }
 
       renderPlayers(); renderCases(); renderSpecies(); renderShop(); renderEconomy();
@@ -571,7 +591,7 @@
       const list = STATE.species || [];
       document.getElementById('spCount').textContent = list.length;
       const box = document.getElementById('speciesList');
-      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run supabase_v6.sql first.</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run supabase_v8.sql first.</div>'; return; }
       box.innerHTML = list.map(s => `
         <div class="row">
           <div class="row-info">
@@ -617,6 +637,8 @@
     function closeEdit() { document.getElementById('editModal').classList.add('hide'); }
     async function saveEdit() { try { await api('POST', { action:'edit_user', userId:editUid.value, wallet:editWallet.value, vault:editVault.value, bounty:editBounty.value, burrow_level:editBurrow.value }); closeEdit(); toast('Saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function resetUserCd() { try { await api('POST', { action:'reset_cd', userId:editUid.value }); toast('Cooldowns cleared'); } catch(e){ toast(e.message,true); } }
+    async function wipeUser() { if (!confirm('Fully wipe this player (wallet, zoo, pass, badges, stats)?')) return; try { const r = await api('POST', { action:'wipe_user', userId:editUid.value }); closeEdit(); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
+    async function clearStuckSpawn() { try { const r = await api('POST', { action:'clear_stuck_spawn', channelId:catchChan.value.trim() }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function toggleBypass(uid, en) { try { const r = await api('POST', { action:'toggle_bypass', userId:uid, enabled:en }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function quickFreeze(uid, doF) { try { await api('POST', { action: doF ? 'freeze' : 'unfreeze', userId:uid, reason:'staff page' }); toast(doF ? 'Frozen' : 'Unfrozen'); loadData(); } catch(e){ toast(e.message,true); } }
     async function runMod() { try { const r = await api('POST', { action:modAct.value, userId:modUid.value.trim(), minutes:Number(modMins.value||10), reason:modReason.value.trim() }); toast(r.msg || 'Done'); modReason.value=''; loadData(); } catch(e){ toast(e.message,true); } }
@@ -625,7 +647,6 @@
     async function forceSpawn() { try { const r = await api('POST', { action:'force_spawn', channelId:catchChan.value.trim(), tier:forceTier.value, species:forceSpecies.value.trim() }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function saveSpecies() { try { await api('POST', { action:'upsert_species', id:spId.value, name:spName.value, tier:spTier.value, power:Number(spPower.value), sell_value:Number(spVal.value), image_url:spImg.value, wiki_category:spWiki.value, caption:spCap.value }); toast('Species saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function delSpecies(id) { if (!confirm('Delete ' + id + '?')) return; try { await api('POST', { action:'delete_species', id }); toast('Deleted'); loadData(); } catch(e){ toast(e.message,true); } }
-    async function setupShopRoles() { try { const r = await api('POST', { action:'setup_roles' }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function saveShopItem() { try { await api('POST', { action:'upsert_shop_item', id:shId.value, name:shName.value, category:shCat.value, price:Number(shPrice.value), stock:Number(shStock.value), description:shDesc.value, effect_key:shEffect.value, role_id:shRoleId.value }); toast('Item saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function delShop(id) { if (!confirm('Delete ' + id + '?')) return; try { await api('POST', { action:'delete_shop_item', id }); toast('Deleted'); loadData(); } catch(e){ toast(e.message,true); } }
     async function toggleMaintenance() { try { await api('POST', { action:'maintenance', enabled:!STATE.settings?.maintenance }); toast('Updated'); loadData(); } catch(e){ toast(e.message,true); } }
