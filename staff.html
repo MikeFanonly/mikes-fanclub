@@ -183,6 +183,7 @@
         <button class="on" data-t="overview" onclick="tab('overview')">Overview</button>
         <button data-t="players" onclick="tab('players')">Players</button>
         <button data-t="mod" onclick="tab('mod')">Moderation</button>
+        <button data-t="subs" id="subsNavBtn" onclick="tab('subs')">Submissions</button>
         <button class="admin-only" data-t="rodents" onclick="tab('rodents')">Rodents</button>
         <button class="admin-only" data-t="shop" onclick="tab('shop')">Shop</button>
         <button class="admin-only" data-t="economy" onclick="tab('economy')">Games &amp; Market</button>
@@ -251,6 +252,20 @@
         </div>
       </section>
 
+
+      <!-- COMMUNITY PHOTO SUBMISSIONS (MOD + ADMIN) -->
+      <section id="p-subs" class="pane">
+        <div class="box">
+          <h3>Pending Rodent Photo Submissions</h3>
+          <div class="note">Members use <code>/submit</code> in Discord to send funny or accurate rodent pics. Approving adds the photo straight into that species' live spawn pool and pays the member automatically.</div>
+          <div class="list" id="subsPendingList"></div>
+        </div>
+        <div class="box">
+          <h3>Recently Reviewed</h3>
+          <div class="list" id="subsDoneList"></div>
+        </div>
+      </section>
+
       <!-- RODENTS (ADMIN) -->
       <section id="p-rodents" class="pane admin-only">
         <div class="box">
@@ -261,7 +276,8 @@
             <div class="fld"><label for="spawnMin">Min Minutes Between Spawns</label><input id="spawnMin" type="number" min="5" max="120" value="12" /></div>
             <div class="fld"><label for="spawnMax">Max Minutes Between Spawns</label><input id="spawnMax" type="number" min="5" max="180" value="15" /></div>
           </div>
-          <div class="note" id="spawnStatusLine" style="margin-bottom:10px;color:var(--gold-hi)">Checking spawn timer...</div>
+          <div class="note" id="spawnStatusLine" style="margin-bottom:6px;color:var(--gold-hi)">Checking spawn timer...</div>
+          <div class="note" id="photoSourceLine" style="margin-bottom:10px;color:var(--blue)">Checking photo engines...</div>
           <div class="btns" style="margin-bottom:14px">
             <button class="btn" onclick="saveCatchSettings()">Save Channel</button>
             <button class="btn sec" onclick="clearStuckSpawn()">Clear Stuck Spawn</button>
@@ -576,6 +592,9 @@
         document.getElementById('catchChan').value = s.catch_channel_id || '';
         document.getElementById('spawnMin').value = s.spawn_min_mins ?? 12;
         document.getElementById('spawnMax').value = s.spawn_max_mins ?? 15;
+        const ps = STATE.photoSources || {};
+        document.getElementById('photoSourceLine').textContent =
+          `Photo Engines: iNaturalist (ON)  |  Vision Filter: ${ps.vision ? 'ON (' + (ps.visionModel || 'gemini-3.5-flash-lite') + ')' : 'OFF (add GEMINI_API_KEY in Vercel)'}  |  Reddit: ${ps.reddit ? 'ON' : 'OFF'}  |  Stock API: ${ps.stock ? 'ON' : 'OFF'}`;
         const stLine = document.getElementById('spawnStatusLine');
         if (STATE.waitingSpawn) {
           stLine.textContent = `Waiting uncaught right now: ${STATE.waitingSpawn.species_name} (${STATE.waitingSpawn.tier}). If its Discord message was deleted, hit Clear Stuck Spawn.`;
@@ -587,7 +606,7 @@
         }
       }
 
-      renderPlayers(); renderCases(); renderSpecies(); renderShop(); renderEconomy();
+      renderPlayers(); renderCases(); renderSubmissions(); renderSpecies(); renderShop(); renderEconomy();
       tab(CUR_TAB);
     }
 
@@ -624,6 +643,56 @@
             <div class="row-sub">by ${esc(c.actor_name || c.actor_id)} (${esc(c.actor_role)}) | ${esc(c.reason || 'no reason')}</div>
           </div>
         </div>`).join('');
+    }
+
+    function renderSubmissions() {
+      const all = STATE.submissions || [];
+      const pending = all.filter(x => x.status === 'pending');
+      const done = all.filter(x => x.status !== 'pending');
+      const btn = document.getElementById('subsNavBtn');
+      if (btn) btn.textContent = pending.length ? `Submissions (${pending.length})` : 'Submissions';
+
+      const pBox = document.getElementById('subsPendingList');
+      if (!pending.length) {
+        pBox.innerHTML = '<div class="note">No pending photo submissions right now. Members can submit with /submit!</div>';
+      } else {
+        pBox.innerHTML = pending.map(s => `
+          <div class="row" style="align-items:flex-start">
+            <img src="${API_BASE}/api/chips?sub=${encodeURIComponent(s.id)}" alt="${esc(s.species_name)}" style="width:132px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" />
+            <div class="row-info">
+              <b>${esc(s.species_name)}</b> <span class="tag" style="color:var(--gold)">[${esc(s.species_id)}]</span>
+              <div class="row-sub">by <b>${esc(s.username)}</b> (<code>${esc(s.user_id)}</code>)${s.note ? ' | "' + esc(s.note) + '"' : ''}</div>
+              <div class="btns" style="margin-top:8px">
+                <input id="rew-${esc(s.id)}" type="number" min="0" max="5000" value="${Number(s.reward_chips ?? 500)}" style="width:92px;padding:5px 8px" title="Reward Cheese Chips" />
+                <button class="btn green sm" onclick="reviewSub('${esc(s.id)}','approve')">Approve &amp; Pay</button>
+                <button class="btn red sm" onclick="reviewSub('${esc(s.id)}','reject')">Reject</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      const dBox = document.getElementById('subsDoneList');
+      if (!done.length) {
+        dBox.innerHTML = '<div class="note">No reviewed submissions yet.</div>';
+      } else {
+        dBox.innerHTML = done.slice(0, 15).map(s => `
+          <div class="row">
+            <div class="row-info">
+              <b>${esc(s.species_name)}</b> <span class="tag ${s.status === 'approved' ? 'ok' : 'bad'}">[${esc(s.status)}]</span>
+              <div class="row-sub">by ${esc(s.username)} | reviewed by ${esc(s.reviewed_by || 'staff')}${s.status === 'approved' ? ' | paid +' + Number(s.reward_chips || 0) + ' CC' : ''}</div>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    async function reviewSub(id, decision) {
+      const rewEl = document.getElementById('rew-' + id);
+      const reward = rewEl ? Number(rewEl.value || 500) : 500;
+      try {
+        const r = await api('POST', { action: 'review_submission', id, decision, reward });
+        toast(r.msg);
+        loadData();
+      } catch (e) { toast(e.message, true); }
     }
 
     function renderSpecies() {
