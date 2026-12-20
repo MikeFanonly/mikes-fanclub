@@ -199,7 +199,7 @@
           <div class="num-cell"><small>Crown</small><strong id="stCrown" style="font-size:14px;color:var(--gold)">-</strong></div>
         </div>
         <div class="box">
-          <h3>Today's Server Earnings</h3>
+          <h3>Today's Server Earnings &amp; Economy Health</h3>
           <div class="note" id="todayEarnLine">Loading today's breakdown...</div>
         </div>
         <div class="box">
@@ -308,8 +308,16 @@
             <div class="fld"><label for="spImg">Custom Image URL (optional)</label><input id="spImg" placeholder="leave empty for real Wikimedia photos" /></div>
             <div class="fld"><label for="spWiki">Wikimedia Category</label><input id="spWiki" value="Category:Pet_rats" /></div>
             <div class="fld"><label for="spCap">Caption</label><input id="spCap" placeholder="short flavor text" /></div>
+            <div class="fld"><label for="spEnabled">Enabled</label><select id="spEnabled"><option value="true">Yes</option><option value="false">No</option></select></div>
           </div>
-          <button class="btn" onclick="saveSpecies()">Save Species</button>
+          <div class="fld" style="margin-bottom:10px">
+            <label for="spScript">Catch Code Slot (BurrowScript - runs when caught, optional)</label>
+            <textarea id="spScript" rows="3" placeholder="e.g.&#10;chance 50% -> give_item mystery_crate 1&#10;give_xp 150&#10;say {user} found a hidden cheese stash!"></textarea>
+          </div>
+          <div class="btns">
+            <button class="btn" onclick="saveSpecies()">Save Species</button>
+            <button class="btn sec sm" onclick="clearSpeciesForm()">New / Clear</button>
+          </div>
         </div>
 
         <div class="box">
@@ -322,29 +330,44 @@
       <section id="p-shop" class="pane admin-only">
         <div class="box">
           <h3>Add or Edit Shop Item</h3>
-          <div class="note">Put -1 in Stock for unlimited. Effect keys: role, padlock, cheese_magnet, top_hat, item:mystery_crate, item:scratch_pack, item:espresso_shot, item:moldy_sock, item:rat_kazoo.</div>
+          <div class="note">Click <b>Edit</b> on any item below to change its price, stock, restock timer, or program its behavior in the Code Slot. Use <code>script</code> (runs on buy) or <code>item:my_id</code> (usable in /inventory).</div>
           <div class="fields">
-            <div class="fld"><label for="shId">ID</label><input id="shId" placeholder="vip_role" /></div>
-            <div class="fld"><label for="shName">Name</label><input id="shName" placeholder="Cheese VIP" /></div>
+            <div class="fld"><label for="shId">ID</label><input id="shId" placeholder="e.g. cheese_bomb" /></div>
+            <div class="fld"><label for="shName">Name</label><input id="shName" placeholder="e.g. Cheese Bomb" /></div>
             <div class="fld">
               <label for="shCat">Shelf</label>
               <select id="shCat">
                 <option value="gear">Gear</option>
                 <option value="rodent">Bait &amp; Packs</option>
                 <option value="silly">Silly</option>
-                <option value="blackmarket">Black Market</option>
-                <option value="roles">Roles</option>
+                <option value="blackmarket">Alley (Black Market)</option>
+                <option value="roles">Custom Roles</option>
               </select>
             </div>
-            <div class="fld"><label for="shPrice">Price</label><input id="shPrice" type="number" value="500" /></div>
+            <div class="fld"><label for="shPrice">Base Price (CC)</label><input id="shPrice" type="number" value="1500" /></div>
             <div class="fld"><label for="shStock">Stock (-1 = inf)</label><input id="shStock" type="number" value="-1" /></div>
           </div>
           <div class="fields">
             <div class="fld"><label for="shDesc">Description</label><input id="shDesc" placeholder="shown in /shop" /></div>
-            <div class="fld"><label for="shEffect">Effect Key</label><input id="shEffect" value="role" /></div>
+            <div class="fld"><label for="shEffect">Effect Key</label><input id="shEffect" value="script" /></div>
             <div class="fld"><label for="shRoleId">Discord Role ID (if role)</label><input id="shRoleId" placeholder="optional" /></div>
+            <div class="fld"><label for="shRestockQty">Auto-Restock Qty (0=off)</label><input id="shRestockQty" type="number" min="0" value="0" /></div>
+            <div class="fld"><label for="shRestockHrs">Restock Every (Hrs)</label><input id="shRestockHrs" type="number" min="0" value="0" /></div>
+            <div class="fld"><label for="shEnabled">Enabled</label><select id="shEnabled"><option value="true">Yes</option><option value="false">No</option></select></div>
           </div>
-          <button class="btn" onclick="saveShopItem()">Save Item</button>
+          <div class="fld" style="margin-bottom:8px">
+            <label for="shScript">Program Code Slot (BurrowScript)</label>
+            <textarea id="shScript" rows="4" placeholder="Commands (one per line):&#10;give_chips 200..600&#10;give_xp 120&#10;give_item mystery_crate 1&#10;add_buff magnet 6h   (magnet | stinky | cloak | decoy)&#10;clear_cooldowns&#10;spawn_rodent rare&#10;chance 40% -> give_item scratch_pack 1&#10;say {user} popped the mystery item!"></textarea>
+          </div>
+          <div class="btns" style="margin-bottom:10px">
+            <button class="btn sec sm" type="button" onclick="presetScript('jackpot')">Preset: Gamble Box</button>
+            <button class="btn sec sm" type="button" onclick="presetScript('lure')">Preset: Rare Lure</button>
+            <button class="btn sec sm" type="button" onclick="presetScript('buff')">Preset: Power Buff</button>
+          </div>
+          <div class="btns">
+            <button class="btn" onclick="saveShopItem()">Save Item</button>
+            <button class="btn sec sm" onclick="clearShopForm()">New / Clear</button>
+          </div>
         </div>
 
         <div class="box">
@@ -381,8 +404,17 @@
           <button class="btn" onclick="runShock()">Apply Shock</button>
         </div>
         <div class="box">
+          <h3>Real-World Economy CPI (Anti-Inflation)</h3>
+          <div class="note">Automatically scales shop prices up when the server average wealth goes above your target, plus wealthy players pay a luxury markup and repeat buys scale +22%.</div>
+          <div class="fields">
+            <div class="fld"><label for="cpiEnabled">Dynamic CPI Pricing</label><select id="cpiEnabled"><option value="true">ON (Recommended)</option><option value="false">OFF (Flat)</option></select></div>
+            <div class="fld"><label for="cpiTarget">Target Avg Wealth (CC)</label><input id="cpiTarget" type="number" min="500" max="50000" value="2500" /></div>
+          </div>
+          <button class="btn" onclick="saveEconomySettings()">Save CPI Settings</button>
+        </div>
+        <div class="box">
           <h3>Stealable Crown</h3>
-          <div class="note">Clears the current crown holder and puts the price back to 2,000 cheese chips.</div>
+          <div class="note">Clears the current crown holder and puts the price back to 8,000 cheese chips.</div>
           <button class="btn red sm" onclick="resetCrown()">Reset Crown</button>
         </div>
       </section>
@@ -530,9 +562,13 @@
 
       const by = STATE.stats.todayBySrc || {};
       document.getElementById('todayEarnLine').textContent =
-        `Total today: +${Number(STATE.stats.todayTotal || 0).toLocaleString()} cheese chips  |  Earn: ${Number(by.earn || 0).toLocaleString()}  |  Shady: ${Number(by.shady || 0).toLocaleString()}  |  Catches: ${Number(by.catch || 0).toLocaleString()}  |  Packs: ${Number(by.crates || 0).toLocaleString()}  |  Market: ${Number(by.market || 0).toLocaleString()}`;
+        `CPI Index: ${Number(STATE.stats.cpiMult || 1).toFixed(2)}x (avg wealth ${Number(STATE.stats.avgWealth || 0).toLocaleString()} cc)  |  Today earned: +${Number(STATE.stats.todayTotal || 0).toLocaleString()} cc (Earn ${Number(by.earn || 0).toLocaleString()} / Shady ${Number(by.shady || 0).toLocaleString()} / Catch ${Number(by.catch || 0).toLocaleString()} / Packs ${Number(by.crates || 0).toLocaleString()})`;
 
       const s = STATE.settings || {};
+      if (document.getElementById('cpiEnabled')) {
+        document.getElementById('cpiEnabled').value = s.cpi_enabled === false ? 'false' : 'true';
+        document.getElementById('cpiTarget').value = s.cpi_target_avg ?? 2500;
+      }
       if (document.getElementById('catchChan')) {
         document.getElementById('catchChan').value = s.catch_channel_id || '';
         document.getElementById('spawnMin').value = s.spawn_min_mins ?? 12;
@@ -591,14 +627,19 @@
       const list = STATE.species || [];
       document.getElementById('spCount').textContent = list.length;
       const box = document.getElementById('speciesList');
-      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run supabase_v8.sql first.</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run supabase_v9.sql first.</div>'; return; }
       box.innerHTML = list.map(s => `
         <div class="row">
           <div class="row-info">
             <b>${esc(s.name)}</b> <span class="tag" style="color:var(--gold)">[${esc(s.tier)}]</span>
-            <div class="row-sub"><code>${esc(s.id)}</code> | pwr ${s.power} | ${Number(s.sell_value).toLocaleString()} cheese chips | ${esc(s.image_url ? 'Custom URL' : (s.wiki_category || 'Wikimedia'))}</div>
+            ${s.enabled === false ? '<span class="tag bad">[off]</span>' : ''}
+            ${s.action_script ? '<span class="tag cd">[script]</span>' : ''}
+            <div class="row-sub"><code>${esc(s.id)}</code> | pwr ${s.power} | ${Number(s.sell_value).toLocaleString()} cc | ${esc(s.image_url ? 'Custom URL' : (s.wiki_category || 'Wikimedia'))}</div>
           </div>
-          <button class="btn red sm" onclick="delSpecies('${s.id}')">Delete</button>
+          <div class="btns">
+            <button class="btn sec sm" onclick="editSpecies('${s.id}')">Edit</button>
+            <button class="btn red sm" onclick="delSpecies('${s.id}')">Delete</button>
+          </div>
         </div>`).join('');
     }
 
@@ -610,10 +651,16 @@
         <div class="row">
           <div class="row-info">
             <b>${esc(it.name)}</b> <span class="tag" style="color:var(--gold)">[${esc(it.category)}]</span>
-            ${it.effect_key === 'role' && it.role_id ? '<span class="tag ok">[role linked]</span>' : ''}
-            <div class="row-sub"><code>${esc(it.id)}</code> | ${Number(it.price).toLocaleString()} cheese chips | stock: ${Number(it.stock) < 0 ? 'inf' : it.stock} | effect: <code>${esc(it.effect_key)}</code></div>
+            ${Number(it.stock) === 0 ? '<span class="tag bad">[OUT OF STOCK]</span>' : ''}
+            ${it.enabled === false ? '<span class="tag bad">[off]</span>' : ''}
+            ${it.action_script ? '<span class="tag cd">[script]</span>' : ''}
+            <div class="row-sub"><code>${esc(it.id)}</code> | base ${Number(it.price).toLocaleString()} cc | stock: ${Number(it.stock) < 0 ? 'inf' : it.stock}${it.restock_qty > 0 ? ` (auto +${it.restock_qty}/${it.restock_hours}h)` : ''} | effect: <code>${esc(it.effect_key)}</code></div>
           </div>
-          <button class="btn red sm" onclick="delShop('${it.id}')">Delete</button>
+          <div class="btns">
+            <button class="btn sec sm" onclick="editShop('${it.id}')">Edit</button>
+            ${Number(it.stock) >= 0 ? `<button class="btn green sm" onclick="restockShop('${it.id}', ${Number(it.stock) + 10})">+10 Stock</button>` : ''}
+            <button class="btn red sm" onclick="delShop('${it.id}')">Delete</button>
+          </div>
         </div>`).join('');
     }
 
@@ -645,10 +692,41 @@
     async function saveCatchSettings() { try { const r = await api('POST', { action:'save_catch_settings', catch_channel_id:catchChan.value.trim(), spawn_min_mins:Number(spawnMin.value||12), spawn_max_mins:Number(spawnMax.value||15) }); toast(r.msg || 'Saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function syncEmojis() { toast('Uploading Mike\'s Fanclub emojis to bot...'); try { const r = await api('POST', { action:'sync_emojis' }); toast(r.msg); } catch(e){ toast(e.message,true); } }
     async function forceSpawn() { try { const r = await api('POST', { action:'force_spawn', channelId:catchChan.value.trim(), tier:forceTier.value, species:forceSpecies.value.trim() }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
-    async function saveSpecies() { try { await api('POST', { action:'upsert_species', id:spId.value, name:spName.value, tier:spTier.value, power:Number(spPower.value), sell_value:Number(spVal.value), image_url:spImg.value, wiki_category:spWiki.value, caption:spCap.value }); toast('Species saved'); loadData(); } catch(e){ toast(e.message,true); } }
+    function editSpecies(id) {
+      const s = (STATE.species || []).find(x => x.id === id); if (!s) return;
+      spId.value = s.id; spName.value = s.name; spTier.value = s.tier || 'common';
+      spPower.value = s.power || 10; spVal.value = s.sell_value || 40;
+      spImg.value = s.image_url || ''; spWiki.value = s.wiki_category || 'Category:Pet_rats';
+      spCap.value = s.caption || ''; spEnabled.value = s.enabled === false ? 'false' : 'true';
+      spScript.value = s.action_script || '';
+      spId.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Editing ' + s.name);
+    }
+    function clearSpeciesForm() { spId.value=''; spName.value=''; spImg.value=''; spCap.value=''; spScript.value=''; spEnabled.value='true'; }
+    async function saveSpecies() { try { await api('POST', { action:'upsert_species', id:spId.value, name:spName.value, tier:spTier.value, power:Number(spPower.value), sell_value:Number(spVal.value), image_url:spImg.value, wiki_category:spWiki.value, caption:spCap.value, enabled:spEnabled.value !== 'false', action_script:spScript.value }); toast('Species saved'); loadData(); } catch(e){ toast(e.message,true); } }
     async function delSpecies(id) { if (!confirm('Delete ' + id + '?')) return; try { await api('POST', { action:'delete_species', id }); toast('Deleted'); loadData(); } catch(e){ toast(e.message,true); } }
-    async function saveShopItem() { try { await api('POST', { action:'upsert_shop_item', id:shId.value, name:shName.value, category:shCat.value, price:Number(shPrice.value), stock:Number(shStock.value), description:shDesc.value, effect_key:shEffect.value, role_id:shRoleId.value }); toast('Item saved'); loadData(); } catch(e){ toast(e.message,true); } }
+
+    function editShop(id) {
+      const it = (STATE.shopItems || []).find(x => x.id === id); if (!it) return;
+      shId.value = it.id; shName.value = it.name; shCat.value = it.category || 'gear';
+      shPrice.value = it.price || 500; shStock.value = it.stock ?? -1;
+      shDesc.value = it.description || ''; shEffect.value = it.effect_key || 'script';
+      shRoleId.value = it.role_id || ''; shRestockQty.value = it.restock_qty || 0;
+      shRestockHrs.value = it.restock_hours || 0; shEnabled.value = it.enabled === false ? 'false' : 'true';
+      shScript.value = it.action_script || '';
+      shId.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Editing ' + it.name);
+    }
+    function clearShopForm() { shId.value=''; shName.value=''; shDesc.value=''; shRoleId.value=''; shScript.value=''; shStock.value='-1'; shRestockQty.value='0'; shRestockHrs.value='0'; shEnabled.value='true'; }
+    function presetScript(kind) {
+      if (kind === 'jackpot') shScript.value = 'chance 55% -> give_chips 500..1600\nchance 20% -> give_item mystery_crate 1\ngive_xp 120\nsay {user} cracked open a Gamble Box!';
+      else if (kind === 'lure') shScript.value = 'spawn_rodent rare\ngive_xp 100\nsay {user} dropped high-grade cheddar bait!';
+      else if (kind === 'buff') shScript.value = 'add_buff magnet 6h\nadd_buff decoy 1\nclear_cooldowns\nsay {user} went full turbo mode!';
+    }
+    async function saveShopItem() { try { await api('POST', { action:'upsert_shop_item', id:shId.value, name:shName.value, category:shCat.value, price:Number(shPrice.value), stock:Number(shStock.value), description:shDesc.value, effect_key:shEffect.value, role_id:shRoleId.value, restock_qty:Number(shRestockQty.value||0), restock_hours:Number(shRestockHrs.value||0), enabled:shEnabled.value !== 'false', action_script:shScript.value }); toast('Item saved'); loadData(); } catch(e){ toast(e.message,true); } }
+    async function restockShop(id, qty) { try { const r = await api('POST', { action:'restock_shop_item', id, stock:qty }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function delShop(id) { if (!confirm('Delete ' + id + '?')) return; try { await api('POST', { action:'delete_shop_item', id }); toast('Deleted'); loadData(); } catch(e){ toast(e.message,true); } }
+    async function saveEconomySettings() { try { const r = await api('POST', { action:'save_economy_settings', cpi_enabled:cpiEnabled.value !== 'false', cpi_target_avg:Number(cpiTarget.value||2500) }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
     async function toggleMaintenance() { try { await api('POST', { action:'maintenance', enabled:!STATE.settings?.maintenance }); toast('Updated'); loadData(); } catch(e){ toast(e.message,true); } }
     async function toggleGame(game) { try { await api('POST', { action:'toggle_game', game }); toast('Toggled ' + game); loadData(); } catch(e){ toast(e.message,true); } }
     async function runShock() { try { const r = await api('POST', { action:'market_shock', stock:shockStock.value, pct:Number(shockPct.value||0) }); toast(r.msg); loadData(); } catch(e){ toast(e.message,true); } }
