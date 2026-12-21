@@ -611,7 +611,7 @@
       document.getElementById('stCatches').textContent = Number(STATE.stats.totalCatches || 0).toLocaleString();
       document.getElementById('stCrown').textContent = STATE.crown?.holder_name
         ? `${STATE.crown.holder_name} (${Number(STATE.crown.price).toLocaleString()})`
-        : `Unclaimed (${Number(STATE.crown?.price || 2000).toLocaleString()})`;
+        : `Unclaimed (${Number(STATE.crown?.price || 8000).toLocaleString()})`;
       document.getElementById('marketImg').src = `${API_BASE}/api/chips?view=market&t=${Date.now()}`;
 
       const by = STATE.stats.todayBySrc || {};
@@ -750,7 +750,7 @@
       const list = STATE.species || [];
       document.getElementById('spCount').textContent = list.length;
       const box = document.getElementById('speciesList');
-      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run supabase_v9.sql first.</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="note">No species found. Run the Supabase setup SQL first.</div>'; return; }
       box.innerHTML = list.map(s => `
         <div class="row">
           <div class="row-info">
