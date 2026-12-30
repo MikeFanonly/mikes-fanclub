@@ -234,6 +234,26 @@
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 198, 73, 0.14);
     }
     .preset-bar select, .preset-bar input { width: auto; flex: 1; min-width: 120px; padding: 6px 9px; font-size: 12.5px; }
+  
+    .chip-box {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; min-height: 22px; }
+    .chip-wrap:empty { display: none; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 183, 3, 0.18); border: 1px solid rgba(255, 183, 3, 0.45);
+      color: var(--gold-hi); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .chip.red { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .chip.blue { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .chip.green { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    .chip button {
+      background: none; border: none; color: inherit; cursor: pointer; font-weight: 900; font-size: 13px; line-height: 1; padding: 0 2px;
+    }
+    .chip-add { display: flex; gap: 5px; align-items: center; }
+    .chip-add select { padding: 5px 7px; font-size: 12px; }
+    .mod-modal .box { max-width: 620px; max-height: 86vh; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -550,9 +570,44 @@
           <div class="fld" style="margin-bottom:10px"><label for="gwDesc">Short Subtitle / Description (optional)</label><input id="gwDesc" placeholder="A little something for the community" oninput="syncGwPreview()" /></div>
           <div class="fields">
             <div class="fld"><label for="gwChannel">Post in Channel</label><select id="gwChannel" onchange="syncGwPreview()"></select></div>
-            <div class="fld"><label for="gwReqRole">Required Role (optional)</label><select id="gwReqRole" onchange="syncGwPreview()"></select></div>
-            <div class="fld"><label for="gwExclRole">Excluded Role (optional)</label><select id="gwExclRole" onchange="syncGwPreview()"></select></div>
-            <div class="fld"><label for="gwBonusRole">2x Bonus Odds Role (optional)</label><select id="gwBonusRole" onchange="syncGwPreview()"></select></div>
+            <div class="fld">
+              <label for="gwReqMode">Required Roles Match</label>
+              <select id="gwReqMode" onchange="syncGwPreview()">
+                <option value="any">Needs ANY 1 Required Role</option>
+                <option value="all">Must Have ALL Required Roles</option>
+              </select>
+            </div>
+            <div class="fld"><label for="gwMinAcctDays">Anti-Alt: Min Account Age (days)</label><input id="gwMinAcctDays" type="number" min="0" max="3650" value="0" oninput="syncGwPreview()" /></div>
+            <div class="fld"><label for="gwMinSrvDays">Anti-Alt: Min Server Age (days)</label><input id="gwMinSrvDays" type="number" min="0" max="3650" value="0" oninput="syncGwPreview()" /></div>
+          </div>
+          <div class="fields">
+            <div class="fld">
+              <label>Required Roles (multi)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_gwReq"></div>
+                <div class="chip-add"><select id="pick_gwReq" onchange="addRoleChip('gwReq', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Excluded Roles (multi)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_gwExcl"></div>
+                <div class="chip-add"><select id="pick_gwExcl" onchange="addRoleChip('gwExcl', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Bonus Odds Roles (multi)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_gwBonus"></div>
+                <div class="chip-add">
+                  <select id="pick_gwBonus"></select>
+                  <select id="pick_gwBonusMult" style="width:70px;flex:none">
+                    <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option>
+                  </select>
+                  <button class="btn sm" type="button" onclick="addBonusChip()">+</button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="fields">
             <div class="fld"><label for="gwOutside">Outside Ping / Message (above card)</label><input id="gwOutside" placeholder="e.g. New giveaway is live!" oninput="syncGwPreview()" /></div>
@@ -859,9 +914,35 @@
             <div class="fld"><label for="evRevCh">Private Staff Review Channel</label><select id="evRevCh"></select></div>
           </div>
 
+          <div class="chk-row" style="margin-top:0">
+            <label class="chk-lbl"><input type="checkbox" id="evHideExcl" checked onchange="syncEvPreview()" /> Hide event channels from Excluded Roles (recommended)</label>
+          </div>
           <div class="fields">
-            <div class="fld"><label for="evAccessRole">Restrict Access to Role</label><select id="evAccessRole" onchange="syncEvPreview()"></select></div>
-            <div class="fld"><label for="evExclRole">Excluded Role</label><select id="evExclRole" onchange="syncEvPreview()"></select></div>
+            <div class="fld">
+              <label>Access Roles (multi — leave empty for normal Lab visibility!)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_evAccess"></div>
+                <div class="chip-add"><select id="pick_evAccess" onchange="addRoleChip('evAccess', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Excluded Roles (multi)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_evExcl"></div>
+                <div class="chip-add"><select id="pick_evExcl" onchange="addRoleChip('evExcl', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Event Staff / Judges Roles (multi)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_evStaff"></div>
+                <div class="chip-add"><select id="pick_evStaff" onchange="addRoleChip('evStaff', this)"></select></div>
+              </div>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="fld"><label for="evMinAcctDays">Anti-Alt: Min Account Age (days)</label><input id="evMinAcctDays" type="number" min="0" max="3650" value="0" oninput="syncEvPreview()" /></div>
+            <div class="fld"><label for="evMinSrvDays">Anti-Alt: Min Server Age (days)</label><input id="evMinSrvDays" type="number" min="0" max="3650" value="0" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evOutside">Outside Ping / Message</label><input id="evOutside" placeholder="e.g. New event is open!" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evPingInsert">Quick Insert Role Ping</label><select id="evPingInsert" onchange="insertRolePing('evOutside', this)"></select></div>
           </div>
@@ -953,6 +1034,59 @@
           <div class="fld" style="margin-bottom:10px"><label for="modReason">Reason</label><input id="modReason" placeholder="why are you doing this?" /></div>
           <button class="btn red" onclick="runMod()">Run Action</button>
         </div>
+        <div class="box">
+          <h3>Giveaway &amp; Event Server Permissions (Muted / Voxel Custody)</h3>
+          <div class="note">Configure once here! Muted roles are automatically hidden from all auto-created event channels and blocked from entering Giveaways, submitting, voting, or RSVPing. Leave <b>Default Member Roles</b> empty if your server already hides channels from @everyone and unlocks them via @Lab globally.</div>
+          <div class="fields">
+            <div class="fld">
+              <label>Muted / Custody Roles (auto-hidden &amp; blocked)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_cfgMuted"></div>
+                <div class="chip-add"><select id="pick_cfgMuted" onchange="addRoleChip('cfgMuted', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Extra Event Staff / Helper Roles (always see #staff-review)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_cfgStaff"></div>
+                <div class="chip-add"><select id="pick_cfgStaff" onchange="addRoleChip('cfgStaff', this)"></select></div>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Default Member Roles (optional — usually leave empty)</label>
+              <div class="chip-box">
+                <div class="chip-wrap" id="chips_cfgDefMem"></div>
+                <div class="chip-add"><select id="pick_cfgDefMem" onchange="addRoleChip('cfgDefMem', this)"></select></div>
+              </div>
+            </div>
+          </div>
+          <div class="chk-row">
+            <label class="chk-lbl"><input type="checkbox" id="cfgBlockMuted" checked /> Auto-block Muted users from Giveaways &amp; Events</label>
+            <label class="chk-lbl"><input type="checkbox" id="cfgBlockFrozen" checked /> Auto-block Frozen economy users from Giveaways &amp; Events</label>
+          </div>
+          <button class="btn green sm" type="button" onclick="saveCommSettings()">Save Server Permission Defaults</button>
+        </div>
+
+        <div class="box">
+          <h3>Global Giveaway &amp; Event Ban List</h3>
+          <div class="note">Ban specific troublemakers from joining Giveaways, Events, or Both across the entire server.</div>
+          <div class="fields">
+            <div class="fld"><label for="gBanUid">Discord User ID</label><input id="gBanUid" placeholder="paste user ID or pick ->" /></div>
+            <div class="fld"><label for="gBanPick">Quick Pick Player</label><select id="gBanPick" onchange="if(this.value){document.getElementById('gBanUid').value=this.value;this.value='';}"></select></div>
+            <div class="fld">
+              <label for="gBanScope">Ban From</label>
+              <select id="gBanScope">
+                <option value="both">Both Giveaways &amp; Events</option>
+                <option value="giveaways">Giveaways Only</option>
+                <option value="events">Events Only</option>
+              </select>
+            </div>
+            <div class="fld"><label for="gBanReason">Reason</label><input id="gBanReason" placeholder="e.g. alt farming / trolling" /></div>
+          </div>
+          <button class="btn red sm" type="button" onclick="addGlobalCommBan()">Add Community Ban</button>
+          <div class="list" id="globalBanList" style="margin-top:10px"></div>
+        </div>
+
         <div class="box">
           <h3>Recent Cases</h3>
           <div class="list" id="casesList"></div>
@@ -1234,6 +1368,18 @@
     </div>
   </div>
 
+  
+  <!-- COMMUNITY MODERATION MODAL (Per-Giveaway & Per-Event) -->
+  <div id="commModModal" class="modal-bg mod-modal hide">
+    <div class="box">
+      <div class="btns" style="justify-content:space-between;margin-bottom:8px">
+        <h3 id="commModTitle" style="margin:0">Moderate</h3>
+        <button class="btn sec sm" type="button" onclick="closeCommMod()">Close</button>
+      </div>
+      <div id="commModBody"><div class="note">Loading...</div></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1365,7 +1511,7 @@
         }
       }
 
-      populateDiscordDropdowns(); renderStorageStats(); renderPresetDropdowns();
+      populateDiscordDropdowns(); renderCommSettings(); renderStorageStats(); renderPresetDropdowns();
       renderGiveawaysList(); renderEventsList(); renderRemindersList();
       renderPlayers(); renderCases(); renderSubmissions(); renderSpecies(); renderShop(); renderEconomy();
       syncGwPreview(); syncEvPreview(); syncRmPreview();
@@ -1666,6 +1812,12 @@
       evCard: 'main',
       evPodSim: 3,
       rmEditId: null,
+      chips: {
+        gwReq: [], gwExcl: [], gwBonus: {},
+        evAccess: [], evExcl: [], evStaff: [],
+        cfgMuted: [], cfgStaff: [], cfgDefMem: [],
+      },
+      modModal: { kind: '', id: '', details: null },
       media: {
         gwMain: { dataUrl: '', mediaId: '', url: '' },
         gwWin:  { dataUrl: '', mediaId: '', url: '' },
@@ -2504,6 +2656,52 @@
     function roleName(id) { const r = (STATE?.roles || []).find(x => x.id === id); return r ? '@' + r.name : ''; }
     function chanName(id) { const c = (STATE?.channels || []).find(x => x.id === id); return c ? '#' + c.name : '#channel'; }
 
+    function renderRoleChips(key) {
+      const wrap = document.getElementById('chips_' + key);
+      if (!wrap) return;
+      if (key === 'gwBonus') {
+        const entries = Object.entries(STUDIO.chips.gwBonus || {});
+        wrap.innerHTML = entries.map(([rid, mult]) =>
+          `<span class="chip green">${esc(roleName(rid) || rid)} (${mult}x) <button type="button" onclick="removeBonusChip('${esc(rid)}')">&times;</button></span>`
+        ).join('');
+        return;
+      }
+      const cls = key.includes('Excl') || key === 'cfgMuted' ? 'red' : key.includes('Staff') ? 'blue' : '';
+      const arr = STUDIO.chips[key] || [];
+      wrap.innerHTML = arr.map(rid =>
+        `<span class="chip ${cls}">${esc(roleName(rid) || rid)} <button type="button" onclick="removeRoleChip('${key}','${esc(rid)}')">&times;</button></span>`
+      ).join('');
+    }
+    function addRoleChip(key, sel) {
+      const rid = sel.value;
+      if (!rid) return;
+      if (!STUDIO.chips[key].includes(rid)) STUDIO.chips[key].push(rid);
+      sel.value = '';
+      renderRoleChips(key);
+      if (key.startsWith('gw')) syncGwPreview();
+      else if (key.startsWith('ev')) syncEvPreview();
+    }
+    function removeRoleChip(key, rid) {
+      STUDIO.chips[key] = (STUDIO.chips[key] || []).filter(x => x !== rid);
+      renderRoleChips(key);
+      if (key.startsWith('gw')) syncGwPreview();
+      else if (key.startsWith('ev')) syncEvPreview();
+    }
+    function addBonusChip() {
+      const sel = document.getElementById('pick_gwBonus');
+      const mult = Number(document.getElementById('pick_gwBonusMult').value || 2);
+      if (!sel.value) return;
+      STUDIO.chips.gwBonus[sel.value] = mult;
+      sel.value = '';
+      renderRoleChips('gwBonus');
+      syncGwPreview();
+    }
+    function removeBonusChip(rid) {
+      delete STUDIO.chips.gwBonus[rid];
+      renderRoleChips('gwBonus');
+      syncGwPreview();
+    }
+
     function syncGwPreview() {
       const mock = document.getElementById('gwDiscordMock');
       const reward = document.getElementById('gwReward').value.trim() || 'Prize';
@@ -2517,20 +2715,27 @@
       }
       const out = document.getElementById('gwOutside').value.trim();
       const accent = document.getElementById('gwAccent').value || '#ffb703';
-      const req = document.getElementById('gwReqRole').value;
-      const excl = document.getElementById('gwExclRole').value;
-      const bonus = document.getElementById('gwBonusRole').value;
+      const reqs = STUDIO.chips.gwReq || [];
+      const excls = STUDIO.chips.gwExcl || [];
+      const bonus = Object.entries(STUDIO.chips.gwBonus || {});
+      const reqMode = document.getElementById('gwReqMode').value;
+      const minA = Number(document.getElementById('gwMinAcctDays').value || 0);
+      const minS = Number(document.getElementById('gwMinSrvDays').value || 0);
+
       const rules = [];
-      if (req) rules.push('needs ' + roleName(req));
-      if (excl) rules.push('excludes ' + roleName(excl));
+      if (reqs.length) rules.push('needs ' + reqs.map(roleName).join(reqMode === 'all' ? ' + ' : ' or '));
+      if (excls.length) rules.push('excludes ' + excls.map(roleName).join(', '));
       if (document.getElementById('gwExStaff').checked) rules.push('no staff entries');
-      if (bonus) rules.push('bonus: ' + roleName(bonus) + ' (2x)');
+      if (bonus.length) rules.push('bonus: ' + bonus.map(([r, m]) => `${roleName(r)} (${m}x)`).join(', '));
+      if (minA > 0) rules.push(`acct >= ${minA}d`);
+      if (minS > 0) rules.push(`in server >= ${minS}d`);
+
       mock.innerHTML = `
         ${out ? `<div class="dc-mock-out">${esc(out)}</div>` : ''}
         <div class="dc-mock-card" style="border-left-color:${esc(accent)}">
           <div><b>Host:</b> @${esc(STATE?.staffUser?.username || 'You')}</div>
           ${rules.length ? `<div class="dc-mock-meta">${esc(rules.join(' | '))}</div>` : ''}
-          <div class="dc-mock-meta">Ends in ${esc(document.getElementById('gwDuration').value.trim() || '2d')} • Full-width GIF in ${esc(chanName(document.getElementById('gwChannel').value))}</div>
+          <div class="dc-mock-meta">Ends in ${esc(document.getElementById('gwDuration').value.trim() || '(keep current)')} • Full-width GIF in ${esc(chanName(document.getElementById('gwChannel').value))}</div>
         </div>
         <div class="dc-mock-btns">
           <span class="dc-mock-btn blurple">Enter</span>
@@ -2554,10 +2759,15 @@
       const autoCat = document.getElementById('evAutoCat').checked;
       const annCh = autoCat ? document.getElementById('evAnnCh').value : document.getElementById('evMainCh').value;
       const afterCat = (STATE?.categories || []).find(c => c.id === document.getElementById('evAfterCat').value);
+      const acc = STUDIO.chips.evAccess || [];
+      const excl = STUDIO.chips.evExcl || [];
+      const minA = Number(document.getElementById('evMinAcctDays').value || 0);
+      const minS = Number(document.getElementById('evMinSrvDays').value || 0);
+
       const lines = [];
       if (mode === 'contest') {
         lines.push(`<b>Judging:</b> ${esc(document.getElementById('evVoteMode').value)}${document.getElementById('evAnon').checked ? ' (anonymous)' : ''}`);
-        lines.push(`<b>Submit entries:</b> ${autoCat ? '#slug-submit (auto-created)' : 'Submit Entry button'}`);
+        lines.push(`<b>Submit entries:</b> ${autoCat ? '#slug-submit (same full poster!)' : 'Submit Entry button'}`);
       } else if (mode === 'festival') {
         lines.push(`<b>Stamp card:</b> collect ${esc(document.getElementById('evStamps').value || 3)} stamps`);
       } else {
@@ -2569,6 +2779,13 @@
       const meta = [];
       if (autoCat) meta.push(`Category under "${afterCat ? afterCat.name : 'THE BURROW'}"`);
       meta.push(`Posts in ${chanName(annCh)}`);
+      if (acc.length) meta.push('access: ' + acc.map(roleName).join(', '));
+      else meta.push('normal server Lab visibility');
+      if (excl.length) meta.push('excluded: ' + excl.map(roleName).join(', ') + (document.getElementById('evHideExcl').checked ? ' (hidden)' : ''));
+      if (document.getElementById('evExStaff').checked) meta.push('staff excluded');
+      if (minA > 0) meta.push(`acct >= ${minA}d`);
+      if (minS > 0) meta.push(`in server >= ${minS}d`);
+
       const btns = mode === 'contest'
         ? '<span class="dc-mock-btn blurple">Submit Entry</span>'
         : mode === 'festival'
@@ -2600,7 +2817,7 @@
         <div class="dc-mock-btns"><span class="dc-mock-btn green">Done</span><span class="dc-mock-btn">Snooze 1d</span></div>`;
     }
 
-    // LOCAL-ONLY IMAGE PICKING (Previews instantly with zero CORS & zero wasted DB rows!)
+    // LOCAL-ONLY IMAGE PICKING
     function compressStudioFile(file) {
       return new Promise((resolve, reject) => {
         if (file.type === 'image/gif' && file.size <= 1_800_000) {
@@ -2663,13 +2880,16 @@
     }
 
     function populateDiscordDropdowns() {
-      const channels = STATE.channels || [], categories = STATE.categories || [], roles = STATE.roles || [];
+      const channels = STATE.channels || [], categories = STATE.categories || [], roles = STATE.roles || [], users = STATE.users || [];
       const chOpts = (blank) => (blank ? `<option value="">${blank}</option>` : '') +
         channels.map(c => `<option value="${esc(c.id)}">#${esc(c.name)}${c.parent_name ? ' (' + esc(c.parent_name) + ')' : ''}</option>`).join('');
       const roleOpts = (blank) => `<option value="">${blank}</option>` +
         roles.map(r => `<option value="${esc(r.id)}">@${esc(r.name)}</option>`).join('');
       const catOpts = `<option value="">Auto-find THE BURROW</option>` +
         categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      const userOpts = '<option value="">Pick from Players...</option>' +
+        users.map(u => `<option value="${esc(u.user_id)}">${esc(u.username || u.user_id)} (${esc(u.user_id)})</option>`).join('');
+
       const fill = (id, html, keep = true) => {
         const el = document.getElementById(id); if (!el) return;
         const prev = keep ? el.value : ''; el.innerHTML = html;
@@ -2684,9 +2904,17 @@
         const burrow = categories.find(c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').includes('burrow'));
         if (burrow) afterEl.value = burrow.id;
       }
-      for (const rid of ['gwReqRole', 'gwExclRole', 'gwBonusRole', 'evAccessRole', 'evExclRole', 'evFestPingRole', 'evFestRewRole', 'rmPingRole']) fill(rid, roleOpts('None'));
+
+      for (const rid of ['evFestPingRole', 'evFestRewRole', 'rmPingRole']) fill(rid, roleOpts('None'));
+      for (const pid of ['pick_gwReq', 'pick_gwExcl', 'pick_gwBonus', 'pick_evAccess', 'pick_evExcl', 'pick_evStaff', 'pick_cfgMuted', 'pick_cfgStaff', 'pick_cfgDefMem']) {
+        fill(pid, roleOpts('+ Add @Role...'), false);
+      }
       fill('gwPingInsert', roleOpts('+ Insert @Role ping...'), false);
       fill('evPingInsert', roleOpts('+ Insert @Role ping...'), false);
+      fill('gBanPick', userOpts, false);
+
+      // Re-render all chips so role names show up immediately after refresh
+      for (const k of Object.keys(STUDIO.chips)) renderRoleChips(k);
     }
 
     function insertRolePing(inputId, sel) {
@@ -2712,6 +2940,74 @@
       document.getElementById('evAutoCatFields').classList.toggle('hide', !on);
       document.getElementById('evManualChFields').classList.toggle('hide', on);
       syncEvPreview();
+    }
+
+    // SERVER COMMUNITY SETTINGS & GLOBAL BANS
+    function renderCommSettings() {
+      const cs = STATE.communitySettings || {};
+      STUDIO.chips.cfgMuted = [...(cs.muted_role_ids || [])];
+      STUDIO.chips.cfgStaff = [...(cs.extra_staff_role_ids || [])];
+      STUDIO.chips.cfgDefMem = [...(cs.default_member_role_ids || [])];
+      renderRoleChips('cfgMuted'); renderRoleChips('cfgStaff'); renderRoleChips('cfgDefMem');
+      if (document.getElementById('cfgBlockMuted')) document.getElementById('cfgBlockMuted').checked = cs.block_muted_users !== false;
+      if (document.getElementById('cfgBlockFrozen')) document.getElementById('cfgBlockFrozen').checked = cs.block_frozen_users !== false;
+
+      const bans = cs.global_bans || {};
+      const entries = Object.entries(bans);
+      const box = document.getElementById('globalBanList');
+      if (!box) return;
+      if (!entries.length) { box.innerHTML = '<div class="note">No global community bans active.</div>'; return; }
+      const userMap = Object.fromEntries((STATE.users || []).map(u => [u.user_id, u.username]));
+      box.innerHTML = entries.map(([uid, info]) => `
+        <div class="row">
+          <div class="row-info">
+            <b>${esc(userMap[uid] || uid)}</b> <span class="tag bad">[${esc(info.scope || 'both')}]</span>
+            <div class="row-sub"><code>${esc(uid)}</code> | ${esc(info.reason || 'no reason')} | by ${esc(info.by || 'staff')}</div>
+          </div>
+          <button class="btn green sm" type="button" onclick="removeGlobalCommBan('${esc(uid)}')">Unban</button>
+        </div>`).join('');
+    }
+    async function saveCommSettings() {
+      try {
+        const r = await api('POST', {
+          action: 'studio_save_comm_settings',
+          settings: {
+            muted_role_ids: STUDIO.chips.cfgMuted,
+            extra_staff_role_ids: STUDIO.chips.cfgStaff,
+            default_member_role_ids: STUDIO.chips.cfgDefMem,
+            block_muted_users: document.getElementById('cfgBlockMuted').checked,
+            block_frozen_users: document.getElementById('cfgBlockFrozen').checked,
+          },
+        });
+        STATE.communitySettings = r.communitySettings;
+        toast(r.msg);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function addGlobalCommBan() {
+      const uid = document.getElementById('gBanUid').value.trim();
+      if (!uid) { toast('Enter or pick a User ID first', true); return; }
+      try {
+        const r = await api('POST', {
+          action: 'studio_global_ban',
+          op: 'add',
+          userId: uid,
+          scope: document.getElementById('gBanScope').value,
+          reason: document.getElementById('gBanReason').value.trim(),
+        });
+        STATE.communitySettings = r.communitySettings;
+        document.getElementById('gBanUid').value = '';
+        document.getElementById('gBanReason').value = '';
+        renderCommSettings();
+        toast(r.msg);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function removeGlobalCommBan(uid) {
+      try {
+        const r = await api('POST', { action: 'studio_global_ban', op: 'remove', userId: uid });
+        STATE.communitySettings = r.communitySettings;
+        renderCommSettings();
+        toast(r.msg);
+      } catch (e) { toast(e.message, true); }
     }
 
     // PRESETS & STORAGE
@@ -2750,10 +3046,7 @@
       const design = kind === 'event' ? readEvDesign() : readGwDesign();
       try {
         const r = await api('POST', { action: 'studio_save_preset', kind, name, design });
-        STATE.studioPresets = r.presets;
-        inp.value = '';
-        renderPresetDropdowns();
-        toast(r.msg);
+        STATE.studioPresets = r.presets; inp.value = ''; renderPresetDropdowns(); toast(r.msg);
       } catch (e) { toast(e.message, true); }
     }
     function loadStudioPreset(kind) {
@@ -2761,8 +3054,7 @@
       const name = sel.value;
       const d = STATE.studioPresets?.[kind]?.[name];
       if (!d) return;
-      if (kind === 'event') { applyEvDesign(d); syncEvPreview(); }
-      else { applyGwDesign(d); syncGwPreview(); }
+      if (kind === 'event') { applyEvDesign(d); syncEvPreview(); } else { applyGwDesign(d); syncGwPreview(); }
       toast(`Loaded preset "${name}"!`);
     }
     async function deleteStudioPreset(kind) {
@@ -2771,13 +3063,142 @@
       if (!name || !confirm(`Delete preset "${name}"?`)) return;
       try {
         const r = await api('POST', { action: 'studio_delete_preset', kind, name });
-        STATE.studioPresets = r.presets;
-        renderPresetDropdowns();
-        toast(r.msg);
+        STATE.studioPresets = r.presets; renderPresetDropdowns(); toast(r.msg);
       } catch (e) { toast(e.message, true); }
     }
 
-    // GIVEAWAY CRUD
+    // PER-GIVEAWAY & PER-EVENT MODERATION MODAL
+    function closeCommMod() {
+      document.getElementById('commModModal').classList.add('hide');
+      STUDIO.modModal = { kind: '', id: '', details: null };
+    }
+    function playerQuickSelectHtml(inputId) {
+      const opts = (STATE?.users || []).map(u => `<option value="${esc(u.user_id)}">${esc(u.username || u.user_id)}</option>`).join('');
+      return `<select style="width:140px;flex:none" onchange="if(this.value){document.getElementById('${inputId}').value=this.value;this.value='';}"><option value="">Pick player...</option>${opts}</select>`;
+    }
+    async function openGwModModal(id) {
+      STUDIO.modModal = { kind: 'giveaway', id, details: null };
+      document.getElementById('commModTitle').textContent = 'Moderate Giveaway';
+      document.getElementById('commModBody').innerHTML = '<div class="note">Loading entrants &amp; moderation controls...</div>';
+      document.getElementById('commModModal').classList.remove('hide');
+      try {
+        const r = await api('POST', { action: 'studio_giveaway_mod_get', id });
+        STUDIO.modModal.details = r.details;
+        renderGwModBody();
+      } catch (e) { document.getElementById('commModBody').innerHTML = `<div class="note" style="color:#fda4af">${esc(e.message)}</div>`; }
+    }
+    function renderGwModBody() {
+      const d = STUDIO.modModal.details; if (!d) return;
+      document.getElementById('commModTitle').textContent = `Moderate: ${d.title}`;
+      const uMap = Object.fromEntries((STATE?.users || []).map(u => [u.user_id, u.username]));
+      const uLbl = (uid) => uMap[uid] ? `${uMap[uid]} (${uid})` : uid;
+      document.getElementById('commModBody').innerHTML = `
+        <div class="note">Block specific users from joining, whitelist specific users to bypass role/age limits, or disqualify entrants live.</div>
+        <div class="btns" style="margin-bottom:10px">
+          <input id="gwModUid" placeholder="Discord User ID..." style="flex:1;min-width:140px" />
+          ${playerQuickSelectHtml('gwModUid')}
+          <button class="btn red sm" type="button" onclick="runGwModOp('block_user', document.getElementById('gwModUid').value)">Block User</button>
+          <button class="btn green sm" type="button" onclick="runGwModOp('allow_user', document.getElementById('gwModUid').value)">Whitelist User</button>
+        </div>
+        <div style="margin-bottom:10px">
+          <b style="font-size:12px;color:#fda4af">Blocked Users (${d.blocked_users.length}):</b>
+          <div class="chip-wrap" style="margin-top:4px">${d.blocked_users.length ? d.blocked_users.map(u => `<span class="chip red">${esc(uLbl(u))} <button type="button" onclick="runGwModOp('unblock_user','${esc(u)}')">&times;</button></span>`).join('') : '<span class="note" style="margin:0">None</span>'}</div>
+        </div>
+        <div style="margin-bottom:12px">
+          <b style="font-size:12px;color:#a7f3d0">Whitelisted Users (${d.allowed_users.length}):</b>
+          <div class="chip-wrap" style="margin-top:4px">${d.allowed_users.length ? d.allowed_users.map(u => `<span class="chip green">${esc(uLbl(u))} <button type="button" onclick="runGwModOp('unallow_user','${esc(u)}')">&times;</button></span>`).join('') : '<span class="note" style="margin:0">None</span>'}</div>
+        </div>
+        <h3 style="margin-bottom:6px">Current Entrants (${d.entries.length})</h3>
+        <div class="list">${d.entries.length ? d.entries.map(e => `
+          <div class="row">
+            <div class="row-info"><b>${esc(e.username)}</b>${Number(e.weight || 1) > 1 ? ` <span class="tag ok">${e.weight}x</span>` : ''}<div class="row-sub"><code>${esc(e.user_id)}</code></div></div>
+            <button class="btn red sm" type="button" onclick="runGwModOp('kick_entry','${esc(e.user_id)}')">Disqualify &amp; Block</button>
+          </div>`).join('') : '<div class="note">Nobody has entered yet.</div>'}</div>`;
+    }
+    async function runGwModOp(op, userId) {
+      if (!userId || !userId.trim()) { toast('Enter or pick a User ID first', true); return; }
+      try {
+        const r = await api('POST', { action: 'studio_giveaway_mod_op', id: STUDIO.modModal.id, op, userId: userId.trim() });
+        STUDIO.modModal.details = r.details;
+        renderGwModBody();
+        toast(r.msg);
+        loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function openEvModModal(id) {
+      STUDIO.modModal = { kind: 'event', id, details: null };
+      document.getElementById('commModTitle').textContent = 'Moderate Event';
+      document.getElementById('commModBody').innerHTML = '<div class="note">Loading event moderation tools...</div>';
+      document.getElementById('commModModal').classList.remove('hide');
+      try {
+        const r = await api('POST', { action: 'studio_event_mod_get', id });
+        STUDIO.modModal.details = r.details;
+        renderEvModBody();
+      } catch (e) { document.getElementById('commModBody').innerHTML = `<div class="note" style="color:#fda4af">${esc(e.message)}</div>`; }
+    }
+    function renderEvModBody() {
+      const d = STUDIO.modModal.details; if (!d) return;
+      document.getElementById('commModTitle').textContent = `Moderate: ${d.title} (${d.mode})`;
+      const uMap = Object.fromEntries((STATE?.users || []).map(u => [u.user_id, u.username]));
+      const uLbl = (uid) => uMap[uid] ? `${uMap[uid]} (${uid})` : uid;
+      let extraHtml = '';
+      if (d.mode === 'contest') {
+        extraHtml = `<h3 style="margin:12px 0 6px">Contest Entries (${d.entries.length})</h3>
+          <div class="list">${d.entries.length ? d.entries.map(e => `
+            <div class="row">
+              <div class="row-info">
+                <b>${e.entry_num ? '#' + e.entry_num + ' ' : ''}${esc(e.title)}</b>
+                <span class="tag ${e.status === 'approved' ? 'ok' : e.status === 'pending' ? 'cd' : 'bad'}">[${esc(e.status)}]</span>
+                <div class="row-sub">by ${esc(e.username)} (<code>${esc(e.user_id)}</code>)${e.status === 'approved' ? ` | ${e.votes || 0} votes` : ''}</div>
+              </div>
+              <div class="btns">
+                ${e.status === 'pending' ? `<button class="btn green sm" type="button" onclick="runEvModOp('approve_entry','','${esc(e.id)}')">Approve</button>` : ''}
+                ${e.status === 'pending' ? `<button class="btn red sm" type="button" onclick="runEvModOp('reject_entry','','${esc(e.id)}')">Reject</button>` : ''}
+                ${e.status === 'approved' ? `<button class="btn red sm" type="button" onclick="runEvModOp('delete_entry','','${esc(e.id)}')">Disqualify &amp; Delete</button>` : ''}
+              </div>
+            </div>`).join('') : '<div class="note">No submissions yet.</div>'}</div>`;
+      } else if (d.mode === 'live') {
+        extraHtml = `<h3 style="margin:12px 0 6px">RSVPs (${d.rsvps.length})</h3>
+          <div class="list">${d.rsvps.length ? d.rsvps.map(r => `
+            <div class="row">
+              <div class="row-info"><b>${esc(r.username)}</b> <span class="tag ${r.choice === 'going' ? 'ok' : r.choice === 'waitlist' ? 'cd' : ''}">[${esc(r.choice)}]</span><div class="row-sub"><code>${esc(r.user_id)}</code></div></div>
+              <button class="btn red sm" type="button" onclick="runEvModOp('kick_rsvp','${esc(r.user_id)}')">Kick</button>
+            </div>`).join('') : '<div class="note">No RSVPs yet.</div>'}</div>`;
+      }
+
+      document.getElementById('commModBody').innerHTML = `
+        <div class="note">Blocking or whitelisting users immediately updates Discord channel permissions on this event's category &amp; channels!</div>
+        ${d.has_chat ? `<div style="margin-bottom:10px"><button class="btn ${d.chat_locked ? 'green' : 'red'} sm" type="button" onclick="runEvModOp('toggle_chat_lock')">${d.chat_locked ? 'Unlock Event Chat' : 'Lock Event Chat'}</button></div>` : ''}
+        <div class="btns" style="margin-bottom:10px">
+          <input id="evModUid" placeholder="Discord User ID..." style="flex:1;min-width:140px" />
+          ${playerQuickSelectHtml('evModUid')}
+          <button class="btn red sm" type="button" onclick="runEvModOp('block_user', document.getElementById('evModUid').value)">Block &amp; Hide</button>
+          <button class="btn green sm" type="button" onclick="runEvModOp('allow_user', document.getElementById('evModUid').value)">Whitelist</button>
+        </div>
+        <div style="margin-bottom:10px">
+          <b style="font-size:12px;color:#fda4af">Blocked Users (${d.blocked_users.length}):</b>
+          <div class="chip-wrap" style="margin-top:4px">${d.blocked_users.length ? d.blocked_users.map(u => `<span class="chip red">${esc(uLbl(u))} <button type="button" onclick="runEvModOp('unblock_user','${esc(u)}')">&times;</button></span>`).join('') : '<span class="note" style="margin:0">None</span>'}</div>
+        </div>
+        <div style="margin-bottom:10px">
+          <b style="font-size:12px;color:#a7f3d0">Whitelisted Users (${d.allowed_users.length}):</b>
+          <div class="chip-wrap" style="margin-top:4px">${d.allowed_users.length ? d.allowed_users.map(u => `<span class="chip green">${esc(uLbl(u))} <button type="button" onclick="runEvModOp('unallow_user','${esc(u)}')">&times;</button></span>`).join('') : '<span class="note" style="margin:0">None</span>'}</div>
+        </div>
+        ${extraHtml}`;
+    }
+    async function runEvModOp(op, userId = '', entryId = '') {
+      if (['block_user', 'allow_user'].includes(op) && !String(userId).trim()) { toast('Enter or pick a User ID first', true); return; }
+      if (op === 'delete_entry' && !confirm('Disqualify and delete this entry from the Discord gallery + remove its votes?')) return;
+      try {
+        const r = await api('POST', { action: 'studio_event_mod_op', id: STUDIO.modModal.id, op, userId: String(userId).trim(), entryId });
+        STUDIO.modModal.details = r.details;
+        renderEvModBody();
+        toast(r.msg);
+        loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // GIVEAWAY CRUD + CLONE
     function resetGwStudio() {
       STUDIO.gwEditId = null;
       document.getElementById('gwEditBanner').classList.add('hide');
@@ -2786,37 +3207,50 @@
       document.getElementById('gwReward').value = '';
       document.getElementById('gwDesc').value = '';
       document.getElementById('gwDuration').value = '2d';
+      document.getElementById('gwDuration').placeholder = 'e.g. 2d, 12h, 30m';
       document.getElementById('gwWinners').value = 1;
       document.getElementById('gwOutside').value = '';
+      document.getElementById('gwReqMode').value = 'any';
+      document.getElementById('gwMinAcctDays').value = 0;
+      document.getElementById('gwMinSrvDays').value = 0;
       document.getElementById('gwMystery').checked = false;
       document.getElementById('gwExStaff').checked = false;
       document.getElementById('gwShowPart').checked = true;
+      STUDIO.chips.gwReq = []; STUDIO.chips.gwExcl = []; STUDIO.chips.gwBonus = {};
+      renderRoleChips('gwReq'); renderRoleChips('gwExcl'); renderRoleChips('gwBonus');
       applyGwDesign({});
       clearLocalMedia('gwMain');
       clearLocalMedia('gwWin');
       setGwEditorCard('main');
     }
 
-    function editGwInStudio(id) {
-      const g = (STATE.giveaways || []).find(x => x.id === id); if (!g) return;
-      STUDIO.gwEditId = g.id;
-      document.getElementById('gwEditBanner').classList.remove('hide');
-      document.getElementById('gwEditLabel').textContent = `Editing live giveaway "${g.title}" (${g.id})`;
-      document.getElementById('gwPublishBtn').textContent = 'Save Live Changes to Discord';
-      document.getElementById('gwTitle').value = g.title || '';
+    function loadGwIntoForm(g, isClone) {
+      STUDIO.gwEditId = isClone ? null : g.id;
+      document.getElementById('gwEditBanner').classList.toggle('hide', isClone);
+      if (!isClone) document.getElementById('gwEditLabel').textContent = `Editing live giveaway "${g.title}" (${g.id})`;
+      document.getElementById('gwPublishBtn').textContent = isClone ? 'Launch Giveaway to Discord' : 'Save Live Changes to Discord';
+      document.getElementById('gwTitle').value = isClone ? `${g.title} (Copy)` : (g.title || '');
       document.getElementById('gwReward').value = g.reward || '';
       document.getElementById('gwDesc').value = g.description || '';
-      document.getElementById('gwDuration').value = '';
+      document.getElementById('gwDuration').value = isClone ? '2d' : '';
+      document.getElementById('gwDuration').placeholder = isClone ? 'e.g. 2d' : 'leave blank to keep current timer';
       document.getElementById('gwWinners').value = g.winner_count || 1;
       document.getElementById('gwOutside').value = g.outside_msg || '';
       document.getElementById('gwChannel').value = g.channel_id || '';
-      document.getElementById('gwReqRole').value = g.req_role_id || '';
-      document.getElementById('gwExclRole').value = (g.excl_role_ids && g.excl_role_ids[0]) || '';
-      document.getElementById('gwBonusRole').value = Object.keys(g.bonus_roles || {})[0] || '';
       document.getElementById('gwMystery').checked = Boolean(g.mystery);
       document.getElementById('gwExStaff').checked = Boolean(g.exclude_staff);
       document.getElementById('gwShowPart').checked = g.show_participants !== false;
+
       const d = g.design || {};
+      const r = d.rules || {};
+      STUDIO.chips.gwReq = [...(r.req_role_ids?.length ? r.req_role_ids : (g.req_role_id ? [g.req_role_id] : []))];
+      STUDIO.chips.gwExcl = [...(Array.isArray(g.excl_role_ids) ? g.excl_role_ids : [])];
+      STUDIO.chips.gwBonus = { ...(g.bonus_roles && typeof g.bonus_roles === 'object' ? g.bonus_roles : {}) };
+      document.getElementById('gwReqMode').value = r.req_role_mode === 'all' ? 'all' : 'any';
+      document.getElementById('gwMinAcctDays').value = r.min_account_days || 0;
+      document.getElementById('gwMinSrvDays').value = r.min_server_days || 0;
+      renderRoleChips('gwReq'); renderRoleChips('gwExcl'); renderRoleChips('gwBonus');
+
       applyGwDesign(d);
       if (d.media_id) {
         STUDIO.media.gwMain = { dataUrl: '', mediaId: d.media_id, url: `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.media_id)}` };
@@ -2830,7 +3264,10 @@
       } else clearLocalMedia('gwWin');
       syncGwPreview();
       document.getElementById('gwPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (isClone) toast(`Cloned "${g.title}" into a new draft!`);
     }
+    function editGwInStudio(id) { const g = (STATE.giveaways || []).find(x => x.id === id); if (g) loadGwIntoForm(g, false); }
+    function cloneGwInStudio(id) { const g = (STATE.giveaways || []).find(x => x.id === id); if (g) loadGwIntoForm(g, true); }
 
     async function submitGiveawayStudio() {
       const btn = document.getElementById('gwPublishBtn');
@@ -2848,10 +3285,12 @@
           duration: document.getElementById('gwDuration').value.trim(),
           winner_count: Number(document.getElementById('gwWinners').value || 1),
           channel_id: document.getElementById('gwChannel').value,
-          req_role_id: document.getElementById('gwReqRole').value,
-          excl_role_ids: document.getElementById('gwExclRole').value ? [document.getElementById('gwExclRole').value] : [],
-          bonus_role_id: document.getElementById('gwBonusRole').value,
-          bonus_mult: 2,
+          req_role_ids: STUDIO.chips.gwReq,
+          req_role_mode: document.getElementById('gwReqMode').value,
+          excl_role_ids: STUDIO.chips.gwExcl,
+          bonus_roles: STUDIO.chips.gwBonus,
+          min_account_days: Number(document.getElementById('gwMinAcctDays').value || 0),
+          min_server_days: Number(document.getElementById('gwMinSrvDays').value || 0),
           outside_msg: document.getElementById('gwOutside').value.trim(),
           mystery: document.getElementById('gwMystery').checked,
           exclude_staff: document.getElementById('gwExStaff').checked,
@@ -2884,6 +3323,8 @@
           </div>
           <div class="btns">
             <button class="btn sec sm" onclick="editGwInStudio('${esc(g.id)}')">Edit Live</button>
+            <button class="btn blue sm" onclick="openGwModModal('${esc(g.id)}')">Moderate</button>
+            <button class="btn sec sm" onclick="cloneGwInStudio('${esc(g.id)}')">Clone</button>
             ${g.status === 'active' ? `<button class="btn green sm" onclick="gwAction('studio_giveaway_end','${esc(g.id)}')">End &amp; Draw</button>` : ''}
             ${g.status === 'active' ? `<button class="btn red sm" onclick="gwAction('studio_giveaway_cancel','${esc(g.id)}')">Cancel</button>` : ''}
             ${g.status === 'ended' ? `<button class="btn blue sm" onclick="gwAction('studio_giveaway_reroll','${esc(g.id)}')">Reroll</button>` : ''}
@@ -2897,7 +3338,7 @@
       try { const r = await api('POST', { action, id }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
     }
 
-    // EVENT CRUD
+    // EVENT CRUD + CLONE
     function resetEvStudio() {
       STUDIO.evEditId = null;
       document.getElementById('evEditBanner').classList.add('hide');
@@ -2906,8 +3347,17 @@
       document.getElementById('evDesc').value = '';
       document.getElementById('evPrize').value = '';
       document.getElementById('evLoc').value = '';
+      document.getElementById('evSubDur').value = '3d';
+      document.getElementById('evVoteDur').value = '2d';
+      document.getElementById('evFestDur').value = '7d';
+      document.getElementById('evLiveDur').value = '2h';
       document.getElementById('evOutside').value = '';
+      document.getElementById('evMinAcctDays').value = 0;
+      document.getElementById('evMinSrvDays').value = 0;
       document.getElementById('evAutoCat').checked = true;
+      document.getElementById('evHideExcl').checked = true;
+      STUDIO.chips.evAccess = []; STUDIO.chips.evExcl = []; STUDIO.chips.evStaff = [];
+      renderRoleChips('evAccess'); renderRoleChips('evExcl'); renderRoleChips('evStaff');
       toggleEvAutoCat();
       applyEvDesign({});
       clearLocalMedia('evMain');
@@ -2915,15 +3365,14 @@
       setEvEditorCard('main');
     }
 
-    function editEvInStudio(id) {
-      const ev = (STATE.events || []).find(x => x.id === id); if (!ev) return;
-      STUDIO.evEditId = ev.id;
-      document.getElementById('evEditBanner').classList.remove('hide');
-      document.getElementById('evEditLabel').textContent = `Editing live ${ev.mode} "${ev.title}" (${ev.id})`;
-      document.getElementById('evPublishBtn').textContent = 'Save Live Changes to Discord';
+    function loadEvIntoForm(ev, isClone) {
+      STUDIO.evEditId = isClone ? null : ev.id;
+      document.getElementById('evEditBanner').classList.toggle('hide', isClone);
+      if (!isClone) document.getElementById('evEditLabel').textContent = `Editing live ${ev.mode} "${ev.title}" (${ev.id})`;
+      document.getElementById('evPublishBtn').textContent = isClone ? 'Publish Event to Discord' : 'Save Live Changes to Discord';
       document.getElementById('evMode').value = ev.mode || 'contest';
       onEvModeChange();
-      document.getElementById('evTitle').value = ev.title || '';
+      document.getElementById('evTitle').value = isClone ? `${ev.title} (Copy)` : (ev.title || '');
       document.getElementById('evDesc').value = ev.description || '';
       document.getElementById('evOutside').value = ev.outside_msg || '';
       const cfg = ev.config || {};
@@ -2935,6 +3384,26 @@
       document.getElementById('evMaxSeats').value = cfg.max_seats || 0;
       document.getElementById('evExStaff').checked = Boolean(cfg.exclude_staff);
       document.getElementById('evAnon').checked = cfg.anonymous !== false;
+      document.getElementById('evHideExcl').checked = cfg.hide_from_excluded !== false;
+      document.getElementById('evMinAcctDays').value = cfg.min_account_days || 0;
+      document.getElementById('evMinSrvDays').value = cfg.min_server_days || 0;
+
+      // Blank durations on Edit Live so timers don't reset unless typed explicitly
+      document.getElementById('evSubDur').value = isClone ? '3d' : '';
+      document.getElementById('evSubDur').placeholder = isClone ? '3d' : 'leave blank to keep timer';
+      document.getElementById('evVoteDur').value = isClone ? '2d' : '';
+      document.getElementById('evVoteDur').placeholder = isClone ? '2d' : 'leave blank to keep timer';
+      document.getElementById('evFestDur').value = isClone ? '7d' : '';
+      document.getElementById('evLiveDur').value = isClone ? '2h' : '';
+
+      STUDIO.chips.evAccess = [...(cfg.access_role_ids?.length ? cfg.access_role_ids : (cfg.access_role_id ? [cfg.access_role_id] : []))];
+      STUDIO.chips.evExcl = [...(Array.isArray(cfg.excl_role_ids) ? cfg.excl_role_ids : [])];
+      STUDIO.chips.evStaff = [...(cfg.extra_staff_role_ids?.length ? cfg.extra_staff_role_ids : (cfg.extra_staff_role_id ? [cfg.extra_staff_role_id] : []))];
+      renderRoleChips('evAccess'); renderRoleChips('evExcl'); renderRoleChips('evStaff');
+
+      if (ev.message_channel_id) document.getElementById('evAnnCh').value = ev.message_channel_id;
+      if (ev.channel_id) document.getElementById('evMainCh').value = ev.channel_id;
+
       const d = ev.design || {};
       applyEvDesign(d);
       if (d.media_id) {
@@ -2949,13 +3418,16 @@
       } else clearLocalMedia('evPod');
       syncEvPreview();
       document.getElementById('evPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (isClone) toast(`Cloned "${ev.title}" into a new draft!`);
     }
+    function editEvInStudio(id) { const ev = (STATE.events || []).find(x => x.id === id); if (ev) loadEvIntoForm(ev, false); }
+    function cloneEvInStudio(id) { const ev = (STATE.events || []).find(x => x.id === id); if (ev) loadEvIntoForm(ev, true); }
 
     async function submitEventStudio() {
       const btn = document.getElementById('evPublishBtn');
       btn.disabled = true;
       const oldTxt = btn.textContent;
-      btn.textContent = 'Rendering & Publishing...';
+      btn.textContent = 'Rendering & Syncing...';
       try {
         await ensureSlotUploaded('evMain');
         await ensureSlotUploaded('evPod');
@@ -2985,8 +3457,12 @@
           channel_id: document.getElementById('evMainCh').value,
           submit_channel_id: document.getElementById('evSubCh').value,
           review_channel_id: document.getElementById('evRevCh').value,
-          access_role_id: document.getElementById('evAccessRole').value,
-          excl_role_ids: document.getElementById('evExclRole').value ? [document.getElementById('evExclRole').value] : [],
+          access_role_ids: STUDIO.chips.evAccess,
+          excl_role_ids: STUDIO.chips.evExcl,
+          extra_staff_role_ids: STUDIO.chips.evStaff,
+          hide_from_excluded: document.getElementById('evHideExcl').checked,
+          min_account_days: Number(document.getElementById('evMinAcctDays').value || 0),
+          min_server_days: Number(document.getElementById('evMinSrvDays').value || 0),
           exclude_staff: document.getElementById('evExStaff').checked,
           anonymous: document.getElementById('evAnon').checked,
           sync_discord: document.getElementById('evSyncDc').checked,
@@ -3021,6 +3497,8 @@
           </div>
           <div class="btns">
             <button class="btn sec sm" onclick="editEvInStudio('${esc(e.id)}')">Edit Live</button>
+            <button class="btn blue sm" onclick="openEvModModal('${esc(e.id)}')">Moderate</button>
+            <button class="btn sec sm" onclick="cloneEvInStudio('${esc(e.id)}')">Clone</button>
             ${e.status === 'active' ? `<button class="btn blue sm" onclick="evAdvance('${esc(e.id)}')">${nextLbl}</button>` : ''}
             ${e.status === 'active' && e.category_id ? `<button class="btn red sm" onclick="evCancel('${esc(e.id)}', true)">Cancel &amp; Delete Channels</button>` : ''}
             ${e.status === 'active' ? `<button class="btn sec sm" onclick="evCancel('${esc(e.id)}', false)">Cancel${e.category_id ? ' (Keep Ch)' : ''}</button>` : ''}
