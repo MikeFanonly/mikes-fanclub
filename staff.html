@@ -91,16 +91,16 @@
     }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 
-    button.btn {
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; 
       background: var(--gold); color: #1c1205; border: none; border-radius: 6px;
       padding: 8px 13px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    button.btn.sec { background: #2c2116; color: var(--text); border: 1px solid var(--line); }
-    button.btn.red { background: var(--red); color: #fff; }
-    button.btn.green { background: var(--green); color: #052e16; }
-    button.btn.blue { background: var(--blue); color: #082f49; }
-    button.btn.dc { background: #5865F2; color: #fff; padding: 11px 16px; font-size: 14px; }
-    button.btn.sm { padding: 5px 9px; font-size: 12px; }
+    .btn.sec { background: #2c2116; color: var(--text); border: 1px solid var(--line); }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.green { background: var(--green); color: #052e16; }
+    .btn.blue { background: var(--blue); color: #082f49; }
+    .btn.dc { background: #5865F2; color: #fff; padding: 11px 16px; font-size: 14px; }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
 
     .btns { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 
@@ -148,43 +148,50 @@
     .modal-bg .box { width: 100%; max-width: 400px; margin: 0; }
     code { font-family: monospace; color: var(--gold-hi); font-size: 12px; }
   
-    /* ===== COMMUNITY STUDIO UI ===== */
-    .studio-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .preview-sticky {
+    /* ===== COMMUNITY STUDIO v2 UI ===== */
+    .preview-box {
       background: #140e09;
       border: 1.5px solid rgba(255, 198, 73, 0.42);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       margin-bottom: 14px;
+    }
+    .preview-box.pinned {
+      position: sticky;
+      top: 56px;
+      z-index: 15;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
     }
     .preview-canvas-wrap {
       display: flex; align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.45);
-      border-radius: 10px; padding: 10px;
+      background: rgba(0, 0, 0, 0.48);
+      border-radius: 10px; padding: 8px;
       border: 1px solid rgba(255, 198, 73, 0.16);
     }
     .preview-canvas-wrap canvas {
-      max-width: 100%; max-height: 290px; height: auto;
+      max-width: 100%; max-height: 310px; height: auto;
       border-radius: 10px; display: block;
     }
+    .preview-box.pinned .preview-canvas-wrap canvas { max-height: 220px; }
     .dc-mock {
-      margin-top: 10px;
+      margin-top: 9px;
       background: #1e1f22;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       font-size: 12.5px;
       color: #dbdee1;
     }
-    .dc-mock-out { margin-bottom: 7px; color: #f2f3f5; white-space: pre-wrap; }
+    .preview-box.pinned .dc-mock { display: none; }
+    .dc-mock-out { margin-bottom: 6px; color: #f2f3f5; white-space: pre-wrap; }
     .dc-mock-card {
       background: #2b2d31;
       border-left: 4px solid var(--gold);
       border-radius: 6px;
-      padding: 9px 11px;
+      padding: 8px 10px;
     }
-    .dc-mock-meta { color: #949ba4; font-size: 11.5px; margin-top: 6px; }
-    .dc-mock-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .dc-mock-meta { color: #949ba4; font-size: 11.5px; margin-top: 5px; }
+    .dc-mock-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
     .dc-mock-btn {
       padding: 5px 11px; border-radius: 5px; font-size: 12px; font-weight: 700;
       background: #4e5058; color: #fff; display: inline-block;
@@ -192,7 +199,7 @@
     .dc-mock-btn.blurple { background: #5865f2; }
     .dc-mock-btn.green { background: #248046; }
     .dc-mock-btn.red { background: #da373c; }
-    .seg-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+    .seg-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .seg-pill {
       background: #261c13; color: var(--muted); border: 1px solid var(--line);
       border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -208,6 +215,25 @@
       padding: 8px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
       margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
+    details.label-drawer {
+      margin-top: 10px;
+      border: 1px solid rgba(255, 198, 73, 0.20);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: rgba(12, 9, 6, 0.45);
+    }
+    details.label-drawer summary {
+      cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--gold-hi);
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    details.label-drawer summary::after { content: '+'; font-size: 15px; color: var(--gold); }
+    details.label-drawer[open] summary::after { content: '-'; }
+    details.label-drawer .fields { margin-top: 10px; }
+    .preset-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 198, 73, 0.14);
+    }
+    .preset-bar select, .preset-bar input { width: auto; flex: 1; min-width: 120px; padding: 6px 9px; font-size: 12.5px; }
   </style>
 </head>
 <body>
@@ -274,6 +300,14 @@
           </div>
         </div>
         <div class="box">
+          <h3>Database Storage &amp; Auto-Cleanup</h3>
+          <div class="note" id="storageStatsLine">Checking Supabase usage...</div>
+          <div class="btns">
+            <button class="btn sec sm" onclick="purgeStorage(false)">Clean Unused Media (&gt;7d)</button>
+            <button class="btn red sm" onclick="purgeStorage(true)">Purge All Finished Logs &amp; Media</button>
+          </div>
+        </div>
+        <div class="box">
           <h3>Live Cheese Market</h3>
           <div class="note">Prices shift every hour on the hour. Members trade with /market buy and /market sell.</div>
           <img id="marketImg" style="width:100%;max-width:620px;border-radius:8px;display:block;border:1px solid var(--line)" alt="Cheese Market" />
@@ -281,101 +315,227 @@
       </section>
 
 
-      <!-- GIVEAWAYS STUDIO (MOD + ADMIN) -->
+      <!-- GIVEAWAYS STUDIO v2 (MOD + ADMIN) -->
       <section id="p-giveaways" class="pane">
         <div id="gwEditBanner" class="edit-banner hide">
           <span id="gwEditLabel">Editing live giveaway</span>
           <button class="btn sec sm" type="button" onclick="resetGwStudio()">Cancel Edit / New</button>
         </div>
 
-        <div class="preview-sticky">
+        <div class="preview-box" id="gwPreviewBox">
           <div class="btns" style="justify-content:space-between;margin-bottom:8px">
-            <b style="color:var(--gold-hi);font-size:13.5px">Live Giveaway Studio Preview</b>
-            <div class="seg-row" style="margin:0">
-              <button class="seg-pill on" id="gwPrevModePoster" type="button" onclick="setGwPreviewMode('poster')">Giveaway Poster</button>
-              <button class="seg-pill" id="gwPrevModeWin1" type="button" onclick="setGwPreviewMode('winner1')">Winner Card (1)</button>
-              <button class="seg-pill" id="gwPrevModeWin3" type="button" onclick="setGwPreviewMode('winner3')">Winner Card (3+)</button>
+            <div class="seg-row">
+              <button class="seg-pill on" id="gwSubMainBtn" type="button" onclick="setGwEditorCard('main')">Main Poster</button>
+              <button class="seg-pill" id="gwSubWinBtn" type="button" onclick="setGwEditorCard('winner')">Winner Card</button>
+            </div>
+            <div class="btns" style="gap:5px">
+              <div class="seg-row hide" id="gwWinSimRow">
+                <button class="seg-pill on" id="gwSim1Btn" type="button" onclick="setGwWinSim(1)">1 Winner</button>
+                <button class="seg-pill" id="gwSim3Btn" type="button" onclick="setGwWinSim(3)">3 Winners</button>
+              </div>
+              <button class="btn sec sm" id="gwPinBtn" type="button" onclick="togglePreviewPin('gw')">Pin: OFF</button>
             </div>
           </div>
           <div class="preview-canvas-wrap">
-            <canvas id="gwCanvas" width="680" height="350"></canvas>
+            <canvas id="gwCanvas" width="640" height="480"></canvas>
           </div>
           <div class="dc-mock" id="gwDiscordMock"></div>
         </div>
 
         <div class="box">
-          <h3>Poster Design &amp; Textures</h3>
-          <div class="note">Matches Mike's Fanclub's Ratbellion Foil &amp; Parchment Journal engines. Changes update the live preview above instantly.</div>
-          <div class="fields">
-            <div class="fld">
-              <label for="gwTemplate">Card Template</label>
-              <select id="gwTemplate" onchange="syncGwPreview()">
-                <option value="foil">Ratbellion Foil (Dark + Melted Drip)</option>
-                <option value="journal">Parchment Journal (Bright Notebook)</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="gwTheme">Theme / Season</label>
-              <select id="gwTheme" onchange="syncGwPreview()">
-                <option value="auto">Auto (Seasonal / Festival)</option>
-                <option value="cheese-cave">Cheese Cave</option>
-                <option value="midnight-rat">Midnight Rat</option>
-                <option value="golden-vault">Golden Vault</option>
-                <option value="toxic-cheese">Toxic Cheese</option>
-                <option value="crimson-chaos">Crimson Chaos</option>
-                <option value="royal-dorime">Royal Dorime</option>
-                <option value="winter">Winter</option>
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-                <option value="autumn">Autumn</option>
-                <option value="christmas">Christmas</option>
-                <option value="halloween">Halloween</option>
-                <option value="valentine">Valentine's</option>
-                <option value="newyear">New Year</option>
-                <option value="diwali">Diwali</option>
-                <option value="holi">Holi</option>
-                <option value="lunar">Lunar New Year</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="gwPattern">Animated Pattern</label>
-              <select id="gwPattern" onchange="syncGwPreview()">
-                <option value="stripes">Diagonal Stripes</option>
-                <option value="bubbles">Swiss Bubbles</option>
-                <option value="grid">Moving Grid</option>
-                <option value="scanlines">CRT Scanlines</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="gwFoil">Holographic Sweep</label>
-              <select id="gwFoil" onchange="syncGwPreview()">
-                <option value="gold">Gold Foil</option>
-                <option value="rainbow">Rainbow Holo</option>
-                <option value="laser">Laser Scan</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="gwMascot">Bouncing Mascot</label>
-              <select id="gwMascot" onchange="syncGwPreview()">
-                <option value="mouse">Mike Mouse</option>
-                <option value="king">Rat King</option>
-                <option value="dorime">Dorime Mouse</option>
-                <option value="melon">Rat Melon</option>
-                <option value="yeehaw">Yeehaw Rat</option>
-                <option value="cool">Cool Rat</option>
-                <option value="none">None</option>
-              </select>
-            </div>
+          <div class="preset-bar">
+            <select id="gwPresetSel"><option value="">Load Design Preset...</option></select>
+            <button class="btn sec sm" type="button" onclick="loadStudioPreset('giveaway')">Load</button>
+            <button class="btn red sm" type="button" onclick="deleteStudioPreset('giveaway')">Del</button>
+            <input id="gwPresetName" placeholder="Preset name..." />
+            <button class="btn sm" type="button" onclick="saveStudioPreset('giveaway')">Save Preset</button>
           </div>
-          <div class="btns" style="margin-bottom:10px">
-            <label class="color-inline">Accent <input type="color" id="gwAccent" value="#ffb703" oninput="syncGwPreview()" /></label>
-            <label class="color-inline">Text <input type="color" id="gwTextCol" value="#fff8eb" oninput="syncGwPreview()" /></label>
-            <label class="color-inline">Backdrop Dim <input type="range" id="gwDim" min="0" max="85" value="42" style="width:90px" oninput="syncGwPreview()" /></label>
-            <label class="btn sec sm" style="cursor:pointer">Upload Artwork <input type="file" accept="image/*" style="display:none" onchange="uploadStudioMedia(this,'gw')" /></label>
-            <button class="btn sec sm hide" id="gwClearArtBtn" type="button" onclick="clearStudioMedia('gw')">Clear Artwork</button>
-            <span id="gwArtStatus" style="font-size:12px;color:var(--muted)"></span>
+
+          <!-- MAIN GIVEAWAY POSTER DESIGNER -->
+          <div id="gwDesignMain">
+            <h3>Main Poster Design &amp; Layout</h3>
+            <div class="note">Full-width mobile-sized animated GIF. Images preview locally and only upload when you Launch/Save.</div>
+            <div class="fields">
+              <div class="fld"><label for="gwTemplate">Template</label><select id="gwTemplate" onchange="syncGwPreview()">
+  <option value="foil">Ratbellion Foil (Dark + Drip)</option>
+  <option value="journal">Parchment Journal (Bright Notebook)</option>
+  <option value="glass">Full-Bleed Glass (Art Edge-to-Edge)</option>
+  <option value="arcade">Cyber Arcade (Neon HUD)</option>
+  <option value="wanted">Wanted Pinboard (Polaroid Poster)</option>
+  <option value="minimal">Minimal Modern (Clean &amp; Bold)</option></select></div>
+              <div class="fld"><label for="gwTheme">Theme / Season</label><select id="gwTheme" onchange="syncGwPreview()">
+  <option value="auto">Auto (Live Season / Festival)</option>
+  <option value="cheese-cave">Cheese Cave</option>
+  <option value="midnight-rat">Midnight Rat</option>
+  <option value="golden-vault">Golden Vault</option>
+  <option value="toxic-cheese">Toxic Cheese</option>
+  <option value="crimson-chaos">Crimson Chaos</option>
+  <option value="royal-dorime">Royal Dorime</option>
+  <option value="sakura-dusk">Sakura Dusk</option>
+  <option value="ocean-neon">Ocean Neon</option>
+  <option value="winter">Winter</option>
+  <option value="spring">Spring</option>
+  <option value="summer">Summer</option>
+  <option value="autumn">Autumn</option>
+  <option value="christmas">Christmas</option>
+  <option value="halloween">Halloween</option>
+  <option value="valentine">Valentine's</option>
+  <option value="newyear">New Year</option>
+  <option value="diwali">Diwali</option>
+  <option value="holi">Holi</option>
+  <option value="lunar">Lunar New Year</option></select></div>
+              <div class="fld"><label for="gwArtLayout">Artwork Layout</label><select id="gwArtLayout" onchange="syncGwPreview()">
+  <option value="top">Top Banner</option>
+  <option value="full">Full-Bleed Backdrop</option>
+  <option value="polaroid">Tilted Polaroid</option>
+  <option value="left">Left Split</option>
+  <option value="right">Right Split</option></select></div>
+              <div class="fld"><label for="gwArtFocus">Crop Focus</label><select id="gwArtFocus" onchange="syncGwPreview()"><option value="center">Center</option><option value="top">Top (Faces)</option><option value="bottom">Bottom</option></select></div>
+              <div class="fld"><label for="gwPattern">Animated Pattern</label><select id="gwPattern" onchange="syncGwPreview()">
+  <option value="stripes">Diagonal Stripes</option>
+  <option value="bubbles">Swiss Bubbles</option>
+  <option value="grid">Moving Grid</option>
+  <option value="scanlines">CRT Scanlines</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="gwFoil">Holographic Sweep</label><select id="gwFoil" onchange="syncGwPreview()">
+  <option value="gold">Gold Foil</option>
+  <option value="rainbow">Rainbow Holo</option>
+  <option value="laser">Laser Scan</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="gwMascot">Mascot</label><select id="gwMascot" onchange="syncGwPreview()">
+  <option value="none">None</option>
+  <option value="mouse">Mike Mouse</option>
+  <option value="king">Rat King</option>
+  <option value="dorime">Dorime Mouse</option>
+  <option value="melon">Rat Melon</option>
+  <option value="yeehaw">Yeehaw Rat</option>
+  <option value="cool">Cool Rat</option></select></div>
+              <div class="fld"><label for="gwDecor">Decor Icon</label><select id="gwDecor" onchange="syncGwPreview()">
+  <option value="sparkles">Sparkles</option>
+  <option value="none">None</option>
+  <option value="crown">Crown</option>
+  <option value="star">Star</option>
+  <option value="heart">Heart</option>
+  <option value="trophy">Trophy</option>
+  <option value="cheese">Spinning Cheese</option></select></div>
+              <div class="fld"><label for="gwDecorPos">Mascot / Decor Pos</label><select id="gwDecorPos" onchange="syncGwPreview()">
+  <option value="bottom-right">Bottom Right</option>
+  <option value="bottom-left">Bottom Left</option>
+  <option value="top-right">Top Right</option>
+  <option value="hidden">Hidden</option></select></div>
+              <div class="fld"><label for="gwAlign">Text Alignment</label><select id="gwAlign" onchange="syncGwPreview()"><option value="left">Left</option><option value="center">Center</option></select></div>
+            </div>
+            <div class="btns" style="margin-bottom:6px">
+              <label class="color-inline">Accent <input type="color" id="gwAccent" value="#ffb703" oninput="syncGwPreview()" /></label>
+              <label class="color-inline">Text <input type="color" id="gwTextCol" value="#fff8eb" oninput="syncGwPreview()" /></label>
+              <label class="color-inline">Dim <input type="range" id="gwDim" min="0" max="85" value="42" style="width:84px" oninput="syncGwPreview()" /></label>
+              <label class="btn sec sm" style="cursor:pointer">Upload Artwork <input type="file" accept="image/*" style="display:none" onchange="pickLocalMedia(this,'gwMain')" /></label>
+              <button class="btn red sm hide" id="gwMainClearBtn" type="button" onclick="clearLocalMedia('gwMain')">Clear Art</button>
+              <span id="gwMainArtStatus" style="font-size:12px;color:var(--green)"></span>
+            </div>
+            <details class="label-drawer">
+              <summary>Edit All Main Poster Labels (type "off" to hide any tag)</summary>
+              <div class="fields">
+                <div class="fld"><label for="gwLblTop">Top Header Tag</label><input id="gwLblTop" placeholder="COMMUNITY GIVEAWAY" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblCorner">Corner Pill Tag</label><input id="gwLblCorner" placeholder="Auto season (or off)" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblBox">Prize Box Label</label><input id="gwLblBox" placeholder="THE PRIZE" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblVal">Prize Box Value Override</label><input id="gwLblVal" placeholder="Uses Reward field" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblFoot">Box Sub-Note</label><input id="gwLblFoot" placeholder="1 WINNER SLOT" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblCta">Bottom CTA</label><input id="gwLblCta" placeholder="TAP ENTER BELOW TO JOIN" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwLblWm">Watermark</label><input id="gwLblWm" placeholder="MIKE'S FANCLUB (or off)" oninput="syncGwPreview()" /></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- WINNER CARD DESIGNER -->
+          <div id="gwDesignWinner" class="hide">
+            <h3>Winner Celebration Card Design</h3>
+            <div class="note">One shared celebration card posted with real winner pings &amp; Discord avatars when the giveaway ends or rerolls!</div>
+            <div class="fields">
+              <div class="fld"><label for="gwWinTemplate">Template</label><select id="gwWinTemplate" onchange="syncGwPreview()">
+  <option value="foil">Ratbellion Foil (Dark + Drip)</option>
+  <option value="journal">Parchment Journal (Bright Notebook)</option>
+  <option value="glass">Full-Bleed Glass (Art Edge-to-Edge)</option>
+  <option value="arcade">Cyber Arcade (Neon HUD)</option>
+  <option value="wanted">Wanted Pinboard (Polaroid Poster)</option>
+  <option value="minimal">Minimal Modern (Clean &amp; Bold)</option></select></div>
+              <div class="fld"><label for="gwWinTheme">Theme / Season</label><select id="gwWinTheme" onchange="syncGwPreview()">
+  <option value="auto">Auto (Live Season / Festival)</option>
+  <option value="cheese-cave">Cheese Cave</option>
+  <option value="midnight-rat">Midnight Rat</option>
+  <option value="golden-vault">Golden Vault</option>
+  <option value="toxic-cheese">Toxic Cheese</option>
+  <option value="crimson-chaos">Crimson Chaos</option>
+  <option value="royal-dorime">Royal Dorime</option>
+  <option value="sakura-dusk">Sakura Dusk</option>
+  <option value="ocean-neon">Ocean Neon</option>
+  <option value="winter">Winter</option>
+  <option value="spring">Spring</option>
+  <option value="summer">Summer</option>
+  <option value="autumn">Autumn</option>
+  <option value="christmas">Christmas</option>
+  <option value="halloween">Halloween</option>
+  <option value="valentine">Valentine's</option>
+  <option value="newyear">New Year</option>
+  <option value="diwali">Diwali</option>
+  <option value="holi">Holi</option>
+  <option value="lunar">Lunar New Year</option></select></div>
+              <div class="fld"><label for="gwWinPattern">Animated Pattern</label><select id="gwWinPattern" onchange="syncGwPreview()">
+  <option value="stripes">Diagonal Stripes</option>
+  <option value="bubbles">Swiss Bubbles</option>
+  <option value="grid">Moving Grid</option>
+  <option value="scanlines">CRT Scanlines</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="gwWinFoil">Holographic Sweep</label><select id="gwWinFoil" onchange="syncGwPreview()">
+  <option value="gold">Gold Foil</option>
+  <option value="rainbow">Rainbow Holo</option>
+  <option value="laser">Laser Scan</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="gwWinMascot">Mascot</label><select id="gwWinMascot" onchange="syncGwPreview()">
+  <option value="none">None</option>
+  <option value="mouse">Mike Mouse</option>
+  <option value="king">Rat King</option>
+  <option value="dorime">Dorime Mouse</option>
+  <option value="melon">Rat Melon</option>
+  <option value="yeehaw">Yeehaw Rat</option>
+  <option value="cool">Cool Rat</option></select></div>
+              <div class="fld"><label for="gwWinDecor">Decor Icon</label><select id="gwWinDecor" onchange="syncGwPreview()">
+  <option value="sparkles">Sparkles</option>
+  <option value="none">None</option>
+  <option value="crown">Crown</option>
+  <option value="star">Star</option>
+  <option value="heart">Heart</option>
+  <option value="trophy">Trophy</option>
+  <option value="cheese">Spinning Cheese</option></select></div>
+              <div class="fld"><label for="gwWinDecorPos">Mascot / Decor Pos</label><select id="gwWinDecorPos" onchange="syncGwPreview()">
+  <option value="bottom-right">Bottom Right</option>
+  <option value="bottom-left">Bottom Left</option>
+  <option value="top-right">Top Right</option>
+  <option value="hidden">Hidden</option></select></div>
+            </div>
+            <div class="chk-row" style="margin-top:4px">
+              <label class="chk-lbl"><input type="checkbox" id="gwWinInherit" checked onchange="syncGwPreview()" /> Auto-use Main Poster artwork as background if no custom Winner bg uploaded</label>
+            </div>
+            <div class="btns" style="margin-bottom:6px">
+              <label class="color-inline">Accent <input type="color" id="gwWinAccent" value="#ffe066" oninput="syncGwPreview()" /></label>
+              <label class="color-inline">Text <input type="color" id="gwWinTextCol" value="#fff8eb" oninput="syncGwPreview()" /></label>
+              <label class="color-inline">Bg Dim <input type="range" id="gwWinDim" min="0" max="85" value="46" style="width:84px" oninput="syncGwPreview()" /></label>
+              <label class="btn sec sm" style="cursor:pointer">Upload Winner Bg <input type="file" accept="image/*" style="display:none" onchange="pickLocalMedia(this,'gwWin')" /></label>
+              <button class="btn red sm hide" id="gwWinClearBtn" type="button" onclick="clearLocalMedia('gwWin')">Clear Bg</button>
+              <span id="gwWinArtStatus" style="font-size:12px;color:var(--green)"></span>
+            </div>
+            <details class="label-drawer">
+              <summary>Edit All Winner Card Labels (type "off" to hide any tag)</summary>
+              <div class="fields">
+                <div class="fld"><label for="gwWinHdr">Top Header</label><input id="gwWinHdr" placeholder="GIVEAWAY WINNER!" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinCorner">Corner Badge</label><input id="gwWinCorner" placeholder="CONGRATULATIONS" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinSub">Sub-Header</label><input id="gwWinSub" placeholder="Uses Giveaway Title" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinPrLbl">Prize Label</label><input id="gwWinPrLbl" placeholder="PRIZE WON" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinNote">Single-Winner Note</label><input id="gwWinNote" placeholder="Claim your prize from the host!" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinMulti">Multi-Winner Footer</label><input id="gwWinMulti" placeholder="CONGRATS TO ALL OUR WINNERS!" oninput="syncGwPreview()" /></div>
+                <div class="fld"><label for="gwWinWm">Watermark</label><input id="gwWinWm" placeholder="MIKE'S FANCLUB (or off)" oninput="syncGwPreview()" /></div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -396,13 +556,10 @@
           </div>
           <div class="fields">
             <div class="fld"><label for="gwOutside">Outside Ping / Message (above card)</label><input id="gwOutside" placeholder="e.g. New giveaway is live!" oninput="syncGwPreview()" /></div>
-            <div class="fld">
-              <label for="gwPingInsert">Quick Insert Role Ping</label>
-              <select id="gwPingInsert" onchange="insertRolePing('gwOutside', this)"></select>
-            </div>
+            <div class="fld"><label for="gwPingInsert">Quick Insert Role Ping</label><select id="gwPingInsert" onchange="insertRolePing('gwOutside', this)"></select></div>
           </div>
           <div class="chk-row">
-            <label class="chk-lbl"><input type="checkbox" id="gwMystery" onchange="syncGwPreview()" /> Mystery Prize (hidden until end)</label>
+            <label class="chk-lbl"><input type="checkbox" id="gwMystery" onchange="syncGwPreview()" /> Mystery Prize</label>
             <label class="chk-lbl"><input type="checkbox" id="gwExStaff" onchange="syncGwPreview()" /> Exclude Staff</label>
             <label class="chk-lbl"><input type="checkbox" id="gwShowPart" checked onchange="syncGwPreview()" /> Show Participants Button</label>
           </div>
@@ -418,104 +575,233 @@
         </div>
       </section>
 
-      <!-- EVENTS STUDIO (MOD + ADMIN) -->
+      <!-- EVENTS STUDIO v2 (MOD + ADMIN) -->
       <section id="p-events" class="pane">
         <div id="evEditBanner" class="edit-banner hide">
           <span id="evEditLabel">Editing live event</span>
           <button class="btn sec sm" type="button" onclick="resetEvStudio()">Cancel Edit / New</button>
         </div>
 
-        <div class="preview-sticky">
+        <div class="preview-box" id="evPreviewBox">
           <div class="btns" style="justify-content:space-between;margin-bottom:8px">
-            <b style="color:var(--gold-hi);font-size:13.5px">Live Event Studio Preview</b>
-            <span id="evModeBadge" style="font-size:11.5px;color:var(--blue);font-weight:700">CONTEST</span>
+            <div class="seg-row">
+              <button class="seg-pill on" id="evSubMainBtn" type="button" onclick="setEvEditorCard('main')">Main Poster</button>
+              <button class="seg-pill" id="evSubPodBtn" type="button" onclick="setEvEditorCard('podium')">Results / Podium Card</button>
+            </div>
+            <div class="btns" style="gap:5px">
+              <div class="seg-row hide" id="evPodSimRow">
+                <button class="seg-pill" id="evPod1Btn" type="button" onclick="setEvPodSim(1)">1st Only</button>
+                <button class="seg-pill" id="evPod2Btn" type="button" onclick="setEvPodSim(2)">Top 2</button>
+                <button class="seg-pill on" id="evPod3Btn" type="button" onclick="setEvPodSim(3)">Top 3</button>
+              </div>
+              <button class="btn sec sm" id="evPinBtn" type="button" onclick="togglePreviewPin('ev')">Pin: OFF</button>
+            </div>
           </div>
           <div class="preview-canvas-wrap">
-            <canvas id="evCanvas" width="680" height="350"></canvas>
+            <canvas id="evCanvas" width="640" height="480"></canvas>
           </div>
           <div class="dc-mock" id="evDiscordMock"></div>
         </div>
 
         <div class="box">
-          <h3>Event Mode &amp; Poster Design</h3>
-          <div class="fields">
-            <div class="fld">
-              <label for="evMode">Event Type</label>
-              <select id="evMode" onchange="onEvModeChange()">
-                <option value="contest">Contest (Art / Memes / Writing)</option>
-                <option value="festival">Festival (Multi-Day Hub + Stamps)</option>
-                <option value="live">Live Event (Game Night / Watch Party)</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="evTemplate">Card Template</label>
-              <select id="evTemplate" onchange="syncEvPreview()">
-                <option value="foil">Ratbellion Foil (Dark + Melted Drip)</option>
-                <option value="journal">Parchment Journal (Bright Notebook)</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="evTheme">Theme / Season</label>
-              <select id="evTheme" onchange="syncEvPreview()">
-                <option value="auto">Auto (Seasonal / Festival)</option>
-                <option value="royal-dorime">Royal Dorime</option>
-                <option value="cheese-cave">Cheese Cave</option>
-                <option value="midnight-rat">Midnight Rat</option>
-                <option value="golden-vault">Golden Vault</option>
-                <option value="toxic-cheese">Toxic Cheese</option>
-                <option value="crimson-chaos">Crimson Chaos</option>
-                <option value="winter">Winter</option>
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-                <option value="autumn">Autumn</option>
-                <option value="christmas">Christmas</option>
-                <option value="halloween">Halloween</option>
-                <option value="valentine">Valentine's</option>
-                <option value="newyear">New Year</option>
-                <option value="diwali">Diwali</option>
-                <option value="holi">Holi</option>
-                <option value="lunar">Lunar New Year</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="evPattern">Animated Pattern</label>
-              <select id="evPattern" onchange="syncEvPreview()">
-                <option value="stripes">Diagonal Stripes</option>
-                <option value="bubbles">Swiss Bubbles</option>
-                <option value="grid">Moving Grid</option>
-                <option value="scanlines">CRT Scanlines</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="evFoil">Holographic Sweep</label>
-              <select id="evFoil" onchange="syncEvPreview()">
-                <option value="gold">Gold Foil</option>
-                <option value="rainbow">Rainbow Holo</option>
-                <option value="laser">Laser Scan</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-            <div class="fld">
-              <label for="evMascot">Bouncing Mascot</label>
-              <select id="evMascot" onchange="syncEvPreview()">
-                <option value="king">Rat King</option>
-                <option value="mouse">Mike Mouse</option>
-                <option value="dorime">Dorime Mouse</option>
-                <option value="melon">Rat Melon</option>
-                <option value="yeehaw">Yeehaw Rat</option>
-                <option value="cool">Cool Rat</option>
-                <option value="none">None</option>
-              </select>
-            </div>
+          <div class="preset-bar">
+            <select id="evPresetSel"><option value="">Load Design Preset...</option></select>
+            <button class="btn sec sm" type="button" onclick="loadStudioPreset('event')">Load</button>
+            <button class="btn red sm" type="button" onclick="deleteStudioPreset('event')">Del</button>
+            <input id="evPresetName" placeholder="Preset name..." />
+            <button class="btn sm" type="button" onclick="saveStudioPreset('event')">Save Preset</button>
           </div>
-          <div class="btns" style="margin-bottom:4px">
-            <label class="color-inline">Accent <input type="color" id="evAccent" value="#c084fc" oninput="syncEvPreview()" /></label>
-            <label class="color-inline">Text <input type="color" id="evTextCol" value="#fff8eb" oninput="syncEvPreview()" /></label>
-            <label class="color-inline">Backdrop Dim <input type="range" id="evDim" min="0" max="85" value="42" style="width:90px" oninput="syncEvPreview()" /></label>
-            <label class="btn sec sm" style="cursor:pointer">Upload Artwork <input type="file" accept="image/*" style="display:none" onchange="uploadStudioMedia(this,'ev')" /></label>
-            <button class="btn sec sm hide" id="evClearArtBtn" type="button" onclick="clearStudioMedia('ev')">Clear Artwork</button>
-            <span id="evArtStatus" style="font-size:12px;color:var(--muted)"></span>
+
+          <!-- MAIN EVENT POSTER DESIGNER -->
+          <div id="evDesignMain">
+            <h3>Event Mode &amp; Main Poster Design</h3>
+            <div class="fields">
+              <div class="fld">
+                <label for="evMode">Event Type</label>
+                <select id="evMode" onchange="onEvModeChange()">
+                  <option value="contest">Contest (Art / Memes / Writing)</option>
+                  <option value="festival">Festival (Multi-Day Hub + Stamps)</option>
+                  <option value="live">Live Event (Game Night / Watch Party)</option>
+                </select>
+              </div>
+              <div class="fld"><label for="evTemplate">Template</label><select id="evTemplate" onchange="syncEvPreview()">
+  <option value="foil">Ratbellion Foil (Dark + Drip)</option>
+  <option value="journal">Parchment Journal (Bright Notebook)</option>
+  <option value="glass">Full-Bleed Glass (Art Edge-to-Edge)</option>
+  <option value="arcade">Cyber Arcade (Neon HUD)</option>
+  <option value="wanted">Wanted Pinboard (Polaroid Poster)</option>
+  <option value="minimal">Minimal Modern (Clean &amp; Bold)</option></select></div>
+              <div class="fld"><label for="evTheme">Theme / Season</label><select id="evTheme" onchange="syncEvPreview()">
+  <option value="auto">Auto (Live Season / Festival)</option>
+  <option value="cheese-cave">Cheese Cave</option>
+  <option value="midnight-rat">Midnight Rat</option>
+  <option value="golden-vault">Golden Vault</option>
+  <option value="toxic-cheese">Toxic Cheese</option>
+  <option value="crimson-chaos">Crimson Chaos</option>
+  <option value="royal-dorime">Royal Dorime</option>
+  <option value="sakura-dusk">Sakura Dusk</option>
+  <option value="ocean-neon">Ocean Neon</option>
+  <option value="winter">Winter</option>
+  <option value="spring">Spring</option>
+  <option value="summer">Summer</option>
+  <option value="autumn">Autumn</option>
+  <option value="christmas">Christmas</option>
+  <option value="halloween">Halloween</option>
+  <option value="valentine">Valentine's</option>
+  <option value="newyear">New Year</option>
+  <option value="diwali">Diwali</option>
+  <option value="holi">Holi</option>
+  <option value="lunar">Lunar New Year</option></select></div>
+              <div class="fld"><label for="evArtLayout">Artwork Layout</label><select id="evArtLayout" onchange="syncEvPreview()">
+  <option value="top">Top Banner</option>
+  <option value="full">Full-Bleed Backdrop</option>
+  <option value="polaroid">Tilted Polaroid</option>
+  <option value="left">Left Split</option>
+  <option value="right">Right Split</option></select></div>
+              <div class="fld"><label for="evArtFocus">Crop Focus</label><select id="evArtFocus" onchange="syncEvPreview()"><option value="center">Center</option><option value="top">Top (Faces)</option><option value="bottom">Bottom</option></select></div>
+              <div class="fld"><label for="evPattern">Animated Pattern</label><select id="evPattern" onchange="syncEvPreview()">
+  <option value="stripes">Diagonal Stripes</option>
+  <option value="bubbles">Swiss Bubbles</option>
+  <option value="grid">Moving Grid</option>
+  <option value="scanlines">CRT Scanlines</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="evFoil">Holographic Sweep</label><select id="evFoil" onchange="syncEvPreview()">
+  <option value="gold">Gold Foil</option>
+  <option value="rainbow">Rainbow Holo</option>
+  <option value="laser">Laser Scan</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="evMascot">Mascot</label><select id="evMascot" onchange="syncEvPreview()">
+  <option value="none">None</option>
+  <option value="mouse">Mike Mouse</option>
+  <option value="king">Rat King</option>
+  <option value="dorime">Dorime Mouse</option>
+  <option value="melon">Rat Melon</option>
+  <option value="yeehaw">Yeehaw Rat</option>
+  <option value="cool">Cool Rat</option></select></div>
+              <div class="fld"><label for="evDecor">Decor Icon</label><select id="evDecor" onchange="syncEvPreview()">
+  <option value="sparkles">Sparkles</option>
+  <option value="none">None</option>
+  <option value="crown">Crown</option>
+  <option value="star">Star</option>
+  <option value="heart">Heart</option>
+  <option value="trophy">Trophy</option>
+  <option value="cheese">Spinning Cheese</option></select></div>
+              <div class="fld"><label for="evDecorPos">Mascot / Decor Pos</label><select id="evDecorPos" onchange="syncEvPreview()">
+  <option value="bottom-right">Bottom Right</option>
+  <option value="bottom-left">Bottom Left</option>
+  <option value="top-right">Top Right</option>
+  <option value="hidden">Hidden</option></select></div>
+              <div class="fld"><label for="evAlign">Text Alignment</label><select id="evAlign" onchange="syncEvPreview()"><option value="left">Left</option><option value="center">Center</option></select></div>
+            </div>
+            <div class="btns" style="margin-bottom:6px">
+              <label class="color-inline">Accent <input type="color" id="evAccent" value="#c084fc" oninput="syncEvPreview()" /></label>
+              <label class="color-inline">Text <input type="color" id="evTextCol" value="#fff8eb" oninput="syncEvPreview()" /></label>
+              <label class="color-inline">Dim <input type="range" id="evDim" min="0" max="85" value="42" style="width:84px" oninput="syncEvPreview()" /></label>
+              <label class="btn sec sm" style="cursor:pointer">Upload Artwork <input type="file" accept="image/*" style="display:none" onchange="pickLocalMedia(this,'evMain')" /></label>
+              <button class="btn red sm hide" id="evMainClearBtn" type="button" onclick="clearLocalMedia('evMain')">Clear Art</button>
+              <span id="evMainArtStatus" style="font-size:12px;color:var(--green)"></span>
+            </div>
+            <details class="label-drawer">
+              <summary>Edit All Event Poster Labels (type "off" to hide any tag)</summary>
+              <div class="fields">
+                <div class="fld"><label for="evLblTop">Top Header Tag</label><input id="evLblTop" placeholder="CONTEST | ENTRIES OPEN" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblCorner">Corner Pill Tag</label><input id="evLblCorner" placeholder="Auto season (or off)" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblBox">Highlight Box Label</label><input id="evLblBox" placeholder="CONTEST PRIZE" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblVal">Box Value Override</label><input id="evLblVal" placeholder="Uses Prize / Location / Goal" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblFoot">Box Sub-Note</label><input id="evLblFoot" placeholder="COMMUNITY JUDGING" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblCta">Bottom CTA</label><input id="evLblCta" placeholder="TAP SUBMIT ENTRY BELOW" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evLblWm">Watermark</label><input id="evLblWm" placeholder="MIKE'S FANCLUB (or off)" oninput="syncEvPreview()" /></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- RESULTS / PODIUM CARD DESIGNER -->
+          <div id="evDesignPodium" class="hide">
+            <h3>Contest Results / Podium Card Design</h3>
+            <div class="note">Adapts cleanly to 1, 2, or 3+ winners (no empty 2ND/3RD boxes!). Automatically inherits your Event artwork as background unless you upload a custom one.</div>
+            <div class="fields">
+              <div class="fld"><label for="evPodTemplate">Template</label><select id="evPodTemplate" onchange="syncEvPreview()">
+  <option value="foil">Ratbellion Foil (Dark + Drip)</option>
+  <option value="journal">Parchment Journal (Bright Notebook)</option>
+  <option value="glass">Full-Bleed Glass (Art Edge-to-Edge)</option>
+  <option value="arcade">Cyber Arcade (Neon HUD)</option>
+  <option value="wanted">Wanted Pinboard (Polaroid Poster)</option>
+  <option value="minimal">Minimal Modern (Clean &amp; Bold)</option></select></div>
+              <div class="fld"><label for="evPodTheme">Theme / Season</label><select id="evPodTheme" onchange="syncEvPreview()">
+  <option value="auto">Auto (Live Season / Festival)</option>
+  <option value="cheese-cave">Cheese Cave</option>
+  <option value="midnight-rat">Midnight Rat</option>
+  <option value="golden-vault">Golden Vault</option>
+  <option value="toxic-cheese">Toxic Cheese</option>
+  <option value="crimson-chaos">Crimson Chaos</option>
+  <option value="royal-dorime">Royal Dorime</option>
+  <option value="sakura-dusk">Sakura Dusk</option>
+  <option value="ocean-neon">Ocean Neon</option>
+  <option value="winter">Winter</option>
+  <option value="spring">Spring</option>
+  <option value="summer">Summer</option>
+  <option value="autumn">Autumn</option>
+  <option value="christmas">Christmas</option>
+  <option value="halloween">Halloween</option>
+  <option value="valentine">Valentine's</option>
+  <option value="newyear">New Year</option>
+  <option value="diwali">Diwali</option>
+  <option value="holi">Holi</option>
+  <option value="lunar">Lunar New Year</option></select></div>
+              <div class="fld"><label for="evPodPattern">Animated Pattern</label><select id="evPodPattern" onchange="syncEvPreview()">
+  <option value="stripes">Diagonal Stripes</option>
+  <option value="bubbles">Swiss Bubbles</option>
+  <option value="grid">Moving Grid</option>
+  <option value="scanlines">CRT Scanlines</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="evPodFoil">Holographic Sweep</label><select id="evPodFoil" onchange="syncEvPreview()">
+  <option value="gold">Gold Foil</option>
+  <option value="rainbow">Rainbow Holo</option>
+  <option value="laser">Laser Scan</option>
+  <option value="off">Off</option></select></div>
+              <div class="fld"><label for="evPodMascot">Mascot</label><select id="evPodMascot" onchange="syncEvPreview()">
+  <option value="none">None</option>
+  <option value="mouse">Mike Mouse</option>
+  <option value="king">Rat King</option>
+  <option value="dorime">Dorime Mouse</option>
+  <option value="melon">Rat Melon</option>
+  <option value="yeehaw">Yeehaw Rat</option>
+  <option value="cool">Cool Rat</option></select></div>
+              <div class="fld"><label for="evPodDecor">Decor Icon</label><select id="evPodDecor" onchange="syncEvPreview()">
+  <option value="sparkles">Sparkles</option>
+  <option value="none">None</option>
+  <option value="crown">Crown</option>
+  <option value="star">Star</option>
+  <option value="heart">Heart</option>
+  <option value="trophy">Trophy</option>
+  <option value="cheese">Spinning Cheese</option></select></div>
+              <div class="fld"><label for="evPodDecorPos">Mascot / Decor Pos</label><select id="evPodDecorPos" onchange="syncEvPreview()">
+  <option value="bottom-right">Bottom Right</option>
+  <option value="bottom-left">Bottom Left</option>
+  <option value="top-right">Top Right</option>
+  <option value="hidden">Hidden</option></select></div>
+            </div>
+            <div class="chk-row" style="margin-top:4px">
+              <label class="chk-lbl"><input type="checkbox" id="evPodInherit" checked onchange="syncEvPreview()" /> Auto-use Main Event artwork as background if no custom Podium bg uploaded</label>
+            </div>
+            <div class="btns" style="margin-bottom:6px">
+              <label class="color-inline">Accent <input type="color" id="evPodAccent" value="#ffe066" oninput="syncEvPreview()" /></label>
+              <label class="color-inline">Text <input type="color" id="evPodTextCol" value="#fff8eb" oninput="syncEvPreview()" /></label>
+              <label class="color-inline">Bg Dim <input type="range" id="evPodDim" min="0" max="85" value="46" style="width:84px" oninput="syncEvPreview()" /></label>
+              <label class="btn sec sm" style="cursor:pointer">Upload Podium Bg <input type="file" accept="image/*" style="display:none" onchange="pickLocalMedia(this,'evPod')" /></label>
+              <button class="btn red sm hide" id="evPodClearBtn" type="button" onclick="clearLocalMedia('evPod')">Clear Bg</button>
+              <span id="evPodArtStatus" style="font-size:12px;color:var(--green)"></span>
+            </div>
+            <details class="label-drawer">
+              <summary>Edit All Podium Card Labels (type "off" to hide any tag)</summary>
+              <div class="fields">
+                <div class="fld"><label for="evPodHdr">Top Header</label><input id="evPodHdr" placeholder="CONTEST RESULTS" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evPodCorner">Corner Tag</label><input id="evPodCorner" placeholder="Auto season (or off)" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evPodTitle">Title Override</label><input id="evPodTitle" placeholder="Uses Event Name" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evPodSub">Subtitle / Prize Note</label><input id="evPodSub" placeholder="Uses Prize" oninput="syncEvPreview()" /></div>
+                <div class="fld"><label for="evPodWm">Watermark</label><input id="evPodWm" placeholder="MIKE'S FANCLUB (or off)" oninput="syncEvPreview()" /></div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -528,7 +814,6 @@
           </div>
           <div class="fld" style="margin-bottom:10px"><label for="evDesc">Description / Rules</label><input id="evDesc" placeholder="Draw Mike in winter gear and submit your entry!" oninput="syncEvPreview()" /></div>
 
-          <!-- Contest-specific timing & voting -->
           <div id="evContestFields" class="fields">
             <div class="fld"><label for="evSubDur">Submissions Open For</label><input id="evSubDur" value="3d" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evVoteDur">Voting Open For</label><input id="evVoteDur" value="2d" oninput="syncEvPreview()" /></div>
@@ -543,7 +828,6 @@
             <div class="fld"><label for="evMaxVotes">Max Votes / Member</label><input id="evMaxVotes" type="number" min="1" max="20" value="3" /></div>
           </div>
 
-          <!-- Festival-specific fields -->
           <div id="evFestFields" class="fields hide">
             <div class="fld"><label for="evFestDur">Festival Duration</label><input id="evFestDur" value="7d" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evStamps">Stamps Needed</label><input id="evStamps" type="number" min="1" max="20" value="3" oninput="syncEvPreview()" /></div>
@@ -551,7 +835,6 @@
             <div class="fld"><label for="evFestRewRole">Stamp Reward Role</label><select id="evFestRewRole"></select></div>
           </div>
 
-          <!-- Live-event fields -->
           <div id="evLiveFields" class="fields hide">
             <div class="fld"><label for="evLiveStart">Start Date &amp; Time</label><input id="evLiveStart" type="datetime-local" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evLiveDur">Duration (e.g. 2h)</label><input id="evLiveDur" value="2h" /></div>
@@ -566,7 +849,7 @@
           </div>
 
           <div id="evAutoCatFields" class="fields">
-            <div class="fld"><label for="evAfterCat">Place New Category Under</label><select id="evAfterCat"></select></div>
+            <div class="fld"><label for="evAfterCat">Place New Category Under</label><select id="evAfterCat" onchange="syncEvPreview()"></select></div>
             <div class="fld"><label for="evAnnCh">Public Announcement Channel</label><select id="evAnnCh" onchange="syncEvPreview()"></select></div>
           </div>
 
@@ -577,8 +860,8 @@
           </div>
 
           <div class="fields">
-            <div class="fld"><label for="evAccessRole">Restrict Access to Role (optional)</label><select id="evAccessRole" onchange="syncEvPreview()"></select></div>
-            <div class="fld"><label for="evExclRole">Excluded Role (optional)</label><select id="evExclRole" onchange="syncEvPreview()"></select></div>
+            <div class="fld"><label for="evAccessRole">Restrict Access to Role</label><select id="evAccessRole" onchange="syncEvPreview()"></select></div>
+            <div class="fld"><label for="evExclRole">Excluded Role</label><select id="evExclRole" onchange="syncEvPreview()"></select></div>
             <div class="fld"><label for="evOutside">Outside Ping / Message</label><input id="evOutside" placeholder="e.g. New event is open!" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evPingInsert">Quick Insert Role Ping</label><select id="evPingInsert" onchange="insertRolePing('evOutside', this)"></select></div>
           </div>
@@ -596,14 +879,14 @@
         </div>
       </section>
 
-      <!-- REMINDERS STUDIO (MOD + ADMIN) -->
+      <!-- REMINDERS STUDIO v2 (MOD + ADMIN) -->
       <section id="p-reminders" class="pane">
         <div id="rmEditBanner" class="edit-banner hide">
           <span id="rmEditLabel">Editing scheduled reminder</span>
           <button class="btn sec sm" type="button" onclick="resetRmStudio()">Cancel Edit / New</button>
         </div>
 
-        <div class="preview-sticky">
+        <div class="preview-box">
           <b style="color:var(--gold-hi);font-size:13.5px;display:block;margin-bottom:8px">Live Reminder Preview</b>
           <div class="dc-mock" id="rmDiscordMock"></div>
         </div>
@@ -618,9 +901,9 @@
           <div class="fld" style="margin-bottom:8px"><label for="rmTitle">Heading (optional)</label><input id="rmTitle" placeholder="e.g. Event Voting Starts Tomorrow" oninput="syncRmPreview()" /></div>
           <div class="fld" style="margin-bottom:10px"><label for="rmMsg">Message</label><textarea id="rmMsg" rows="3" placeholder="What should Eutychus Jr. post?" oninput="syncRmPreview()"></textarea></div>
           <div class="btns" style="margin-bottom:10px">
-            <label class="btn sec sm" style="cursor:pointer">Attach Image <input type="file" accept="image/*" style="display:none" onchange="uploadStudioMedia(this,'rm')" /></label>
-            <button class="btn sec sm hide" id="rmClearArtBtn" type="button" onclick="clearStudioMedia('rm')">Clear Image</button>
-            <span id="rmArtStatus" style="font-size:12px;color:var(--muted)"></span>
+            <label class="btn sec sm" style="cursor:pointer">Attach Image <input type="file" accept="image/*" style="display:none" onchange="pickLocalMedia(this,'rm')" /></label>
+            <button class="btn red sm hide" id="rmClearBtn" type="button" onclick="clearLocalMedia('rm')">Clear Image</button>
+            <span id="rmArtStatus" style="font-size:12px;color:var(--green)"></span>
           </div>
           <div class="btns">
             <button class="btn green" id="rmPublishBtn" type="button" onclick="submitReminderStudio()">Schedule Reminder</button>
@@ -903,7 +1186,7 @@
           <h3>Post as Eutychus Jr.</h3>
           <div class="note">Sends a clean message into any channel the bot can talk in.</div>
           <div class="fields">
-            <div class="fld"><label for="annChan">Channel ID</label><input id="annChan" placeholder="paste channel ID" /></div>
+            <div class="fld"><label for="annChan">Channel</label><select id="annChan"></select></div>
             <div class="fld"><label for="annTitle">Title (optional)</label><input id="annTitle" placeholder="Cheese Event" /></div>
           </div>
           <div class="fld" style="margin-bottom:10px"><label for="annMsg">Message</label><textarea id="annMsg" rows="4" placeholder="type here..."></textarea></div>
@@ -1082,7 +1365,8 @@
         }
       }
 
-      populateDiscordDropdowns(); renderGiveawaysList(); renderEventsList(); renderRemindersList();
+      populateDiscordDropdowns(); renderStorageStats(); renderPresetDropdowns();
+      renderGiveawaysList(); renderEventsList(); renderRemindersList();
       renderPlayers(); renderCases(); renderSubmissions(); renderSpecies(); renderShop(); renderEconomy();
       syncGwPreview(); syncEvPreview(); syncRmPreview();
       tab(CUR_TAB);
@@ -1326,7 +1610,8 @@
 
 
     // =========================================================================
-    // COMMUNITY STUDIO ENGINE (Live Animated Canvas + Discord Mockup + APIs)
+    // COMMUNITY STUDIO v2 ENGINE (6 Templates, Full Label Overrides, Local-Only
+    // Preview, Smart Bg Inheritance, Winner & Podium Studios, Presets & Storage)
     // =========================================================================
     const SITE_BASE = 'https://mikefanonly.github.io/mikes-fanclub';
     const ST_MASCOTS = {
@@ -1338,23 +1623,25 @@
       cool: SITE_BASE + '/emojis/rat81.PNG',
     };
     const ST_THEMES = {
-      'cheese-cave':   { tag: 'CHEESE CAVE',   stops: ['#2e1e0e', '#140d07', '#42270b'], head: ['#451a03', '#78350f', '#422006'], accent: '#ffb703', tape: 'rgba(255,183,3,0.78)' },
-      'midnight-rat':  { tag: 'MIDNIGHT RAT',  stops: ['#0f172a', '#1e1b4b', '#090d16'], head: ['#1e293b', '#312e81', '#1e1b4b'], accent: '#38bdf8', tape: 'rgba(56,189,248,0.75)' },
-      'golden-vault':  { tag: 'GOLDEN VAULT',  stops: ['#451a03', '#271204', '#78350f'], head: ['#78350f', '#b45309', '#78350f'], accent: '#ffe066', tape: 'rgba(251,191,36,0.78)' },
-      'toxic-cheese':  { tag: 'TOXIC CHEESE',  stops: ['#052e16', '#0a1912', '#064e3b'], head: ['#064e3b', '#047857', '#065f46'], accent: '#34d399', tape: 'rgba(52,211,153,0.75)' },
-      'crimson-chaos': { tag: 'CRIMSON CHAOS', stops: ['#450a0a', '#1f0914', '#2e1065'], head: ['#7f1d1d', '#991b1b', '#581c87'], accent: '#f43f5e', tape: 'rgba(244,63,94,0.75)' },
-      'royal-dorime':  { tag: 'ROYAL DORIME',  stops: ['#2e1065', '#170b2e', '#422006'], head: ['#4c1d95', '#6b21a8', '#78350f'], accent: '#c084fc', tape: 'rgba(192,132,252,0.75)' },
-      winter:          { tag: 'WINTER',        stops: ['#0f1b33', '#0d1324', '#261a0e'], head: ['#1e3a5f', '#1e293b', '#451a03'], accent: '#7dd3fc', tape: 'rgba(125,211,252,0.78)' },
-      spring:          { tag: 'SPRING',        stops: ['#24142b', '#150e1a', '#2e1d0d'], head: ['#6b2149', '#4a1d3d', '#6b3a0e'], accent: '#f9a8d4', tape: 'rgba(249,168,212,0.80)' },
-      summer:          { tag: 'SUMMER',        stops: ['#2e1e0e', '#140d07', '#42270b'], head: ['#451a03', '#78350f', '#422006'], accent: '#ffb703', tape: 'rgba(255,183,3,0.78)' },
-      autumn:          { tag: 'AUTUMN',        stops: ['#2b150b', '#160d09', '#3b1d0b'], head: ['#7c2d12', '#6b280e', '#451a03'], accent: '#fb923c', tape: 'rgba(251,146,60,0.78)' },
-      christmas:       { tag: 'CHRISTMAS',     stops: ['#0b2419', '#0a1711', '#330e0e'], head: ['#7f1d1d', '#14532d', '#7f1d1d'], accent: '#fde047', tape: 'rgba(220,38,38,0.75)' },
-      halloween:       { tag: 'HALLOWEEN',     stops: ['#24102e', '#140a1c', '#381808'], head: ['#4c1d95', '#581c87', '#7c2d12'], accent: '#fb923c', tape: 'rgba(249,115,22,0.75)' },
-      valentine:       { tag: "VALENTINE'S",   stops: ['#2b0e1e', '#170912', '#3b1224'], head: ['#831843', '#9d174d', '#500724'], accent: '#f472b6', tape: 'rgba(244,114,182,0.78)' },
-      newyear:         { tag: 'NEW YEAR',      stops: ['#0b1126', '#161d3d', '#2c220c'], head: ['#1e293b', '#312e81', '#422006'], accent: '#fde047', tape: 'rgba(56,189,248,0.75)' },
-      diwali:          { tag: 'DIWALI',        stops: ['#2b1608', '#170c06', '#381223'], head: ['#78350f', '#92400e', '#831843'], accent: '#fbbf24', tape: 'rgba(251,191,36,0.78)' },
-      holi:            { tag: 'HOLI',          stops: ['#241033', '#120c1f', '#0c2733'], head: ['#831843', '#6b21a8', '#155e75'], accent: '#22d3ee', tape: 'rgba(34,211,238,0.75)' },
-      lunar:           { tag: 'LUNAR NEW YEAR',stops: ['#2b0b0b', '#170707', '#451a03'], head: ['#7f1d1d', '#991b1b', '#78350f'], accent: '#facc15', tape: 'rgba(239,68,68,0.75)' },
+      'cheese-cave':   { tag: 'CHEESE CAVE',    stops: ['#2e1e0e', '#140d07', '#42270b'], head: ['#451a03', '#78350f', '#422006'], accent: '#ffb703', tape: 'rgba(255,183,3,0.78)' },
+      'midnight-rat':  { tag: 'MIDNIGHT RAT',   stops: ['#0f172a', '#1e1b4b', '#090d16'], head: ['#1e293b', '#312e81', '#1e1b4b'], accent: '#38bdf8', tape: 'rgba(56,189,248,0.75)' },
+      'golden-vault':  { tag: 'GOLDEN VAULT',   stops: ['#451a03', '#271204', '#78350f'], head: ['#78350f', '#b45309', '#78350f'], accent: '#ffe066', tape: 'rgba(251,191,36,0.78)' },
+      'toxic-cheese':  { tag: 'TOXIC CHEESE',   stops: ['#052e16', '#0a1912', '#064e3b'], head: ['#064e3b', '#047857', '#065f46'], accent: '#34d399', tape: 'rgba(52,211,153,0.75)' },
+      'crimson-chaos': { tag: 'CRIMSON CHAOS',  stops: ['#450a0a', '#1f0914', '#2e1065'], head: ['#7f1d1d', '#991b1b', '#581c87'], accent: '#f43f5e', tape: 'rgba(244,63,94,0.75)' },
+      'royal-dorime':  { tag: 'ROYAL DORIME',   stops: ['#2e1065', '#170b2e', '#422006'], head: ['#4c1d95', '#6b21a8', '#78350f'], accent: '#c084fc', tape: 'rgba(192,132,252,0.75)' },
+      'sakura-dusk':   { tag: 'SAKURA DUSK',    stops: ['#3b1230', '#1c0b1e', '#4a1d3d'], head: ['#831843', '#be185d', '#6b21a8'], accent: '#f9a8d4', tape: 'rgba(249,168,212,0.80)' },
+      'ocean-neon':    { tag: 'OCEAN NEON',     stops: ['#082f49', '#0b132b', '#0f766e'], head: ['#0c4a6e', '#0369a1', '#115e59'], accent: '#22d3ee', tape: 'rgba(34,211,238,0.78)' },
+      winter:          { tag: 'WINTER',         stops: ['#0f1b33', '#0d1324', '#261a0e'], head: ['#1e3a5f', '#1e293b', '#451a03'], accent: '#7dd3fc', tape: 'rgba(125,211,252,0.78)' },
+      spring:          { tag: 'SPRING',         stops: ['#24142b', '#150e1a', '#2e1d0d'], head: ['#6b2149', '#4a1d3d', '#6b3a0e'], accent: '#f9a8d4', tape: 'rgba(249,168,212,0.80)' },
+      summer:          { tag: 'SUMMER',         stops: ['#2e1e0e', '#140d07', '#42270b'], head: ['#451a03', '#78350f', '#422006'], accent: '#ffb703', tape: 'rgba(255,183,3,0.78)' },
+      autumn:          { tag: 'AUTUMN',         stops: ['#2b150b', '#160d09', '#3b1d0b'], head: ['#7c2d12', '#6b280e', '#451a03'], accent: '#fb923c', tape: 'rgba(251,146,60,0.78)' },
+      christmas:       { tag: 'CHRISTMAS',      stops: ['#0b2419', '#0a1711', '#330e0e'], head: ['#7f1d1d', '#14532d', '#7f1d1d'], accent: '#fde047', tape: 'rgba(220,38,38,0.75)' },
+      halloween:       { tag: 'HALLOWEEN',      stops: ['#24102e', '#140a1c', '#381808'], head: ['#4c1d95', '#581c87', '#7c2d12'], accent: '#fb923c', tape: 'rgba(249,115,22,0.75)' },
+      valentine:       { tag: "VALENTINE'S",    stops: ['#2b0e1e', '#170912', '#3b1224'], head: ['#831843', '#9d174d', '#500724'], accent: '#f472b6', tape: 'rgba(244,114,182,0.78)' },
+      newyear:         { tag: 'NEW YEAR',       stops: ['#0b1126', '#161d3d', '#2c220c'], head: ['#1e293b', '#312e81', '#422006'], accent: '#fde047', tape: 'rgba(56,189,248,0.75)' },
+      diwali:          { tag: 'DIWALI',         stops: ['#2b1608', '#170c06', '#381223'], head: ['#78350f', '#92400e', '#831843'], accent: '#fbbf24', tape: 'rgba(251,191,36,0.78)' },
+      holi:            { tag: 'HOLI',           stops: ['#241033', '#120c1f', '#0c2733'], head: ['#831843', '#6b21a8', '#155e75'], accent: '#22d3ee', tape: 'rgba(34,211,238,0.75)' },
+      lunar:           { tag: 'LUNAR NEW YEAR', stops: ['#2b0b0b', '#170707', '#451a03'], head: ['#7f1d1d', '#991b1b', '#78350f'], accent: '#facc15', tape: 'rgba(239,68,68,0.75)' },
     };
 
     const ST_IMG_CACHE = new Map();
@@ -1362,7 +1649,7 @@
       if (!url) return null;
       if (!ST_IMG_CACHE.has(url)) {
         const im = new Image();
-        im.crossOrigin = 'anonymous';
+        if (!url.startsWith('data:')) im.crossOrigin = 'anonymous';
         im.src = url;
         ST_IMG_CACHE.set(url, im);
       }
@@ -1370,22 +1657,50 @@
       return im.complete && im.naturalWidth > 0 ? im : null;
     }
 
+    // Local media slots hold { dataUrl (pending upload), mediaId (already uploaded), url (preview src) }
     const STUDIO = {
       gwEditId: null,
-      gwMediaId: '',
-      gwMediaUrl: '',
-      gwPreviewMode: 'poster',
+      gwCard: 'main',
+      gwWinSim: 1,
       evEditId: null,
-      evMediaId: '',
-      evMediaUrl: '',
+      evCard: 'main',
+      evPodSim: 3,
       rmEditId: null,
-      rmImageUrl: '',
+      media: {
+        gwMain: { dataUrl: '', mediaId: '', url: '' },
+        gwWin:  { dataUrl: '', mediaId: '', url: '' },
+        evMain: { dataUrl: '', mediaId: '', url: '' },
+        evPod:  { dataUrl: '', mediaId: '', url: '' },
+        rm:     { dataUrl: '', mediaId: '', url: '' },
+      },
       raf: null,
     };
 
+    function stHex(raw, fb) { return /^#[0-9a-f]{6}$/i.test(raw || '') ? raw : fb; }
+    function stLum(hex) {
+      const c = stHex(hex, '#ffffff');
+      return 0.299 * (parseInt(c.slice(1,3),16)/255) + 0.587 * (parseInt(c.slice(3,5),16)/255) + 0.114 * (parseInt(c.slice(5,7),16)/255);
+    }
     function stHexRgba(hex, a) {
-      const c = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#ffb703';
+      const c = stHex(hex, '#ffb703');
       return `rgba(${parseInt(c.slice(1,3),16)},${parseInt(c.slice(3,5),16)},${parseInt(c.slice(5,7),16)},${a})`;
+    }
+    function stTextCol(raw, tmpl) {
+      const c = stHex(raw, tmpl === 'journal' ? '#1c1205' : '#fff8eb');
+      if (tmpl === 'journal' && stLum(c) > 0.72) return '#1c1205';
+      if (tmpl !== 'journal' && stLum(c) < 0.18) return '#fff8eb';
+      return c;
+    }
+    // Exact IST Auto Seasonal + Festival detector matching api/poster.mjs 100%!
+    function stResolveTheme(k) {
+      if (k && k !== 'auto' && ST_THEMES[k]) return ST_THEMES[k];
+      const d = new Date(Date.now() + 5.5 * 3600e3);
+      const m = d.getUTCMonth() + 1, day = d.getUTCDate();
+      if ((m === 12 && day >= 30) || (m === 1 && day <= 2)) return ST_THEMES.newyear;
+      if (m === 2 && day >= 13 && day <= 14) return ST_THEMES.valentine;
+      if ((m === 10 && day >= 30) || (m === 11 && day === 1)) return ST_THEMES.halloween;
+      if (m === 12 && day >= 24 && day <= 26) return ST_THEMES.christmas;
+      return m === 12 || m <= 2 ? ST_THEMES.winter : m <= 5 ? ST_THEMES.spring : m >= 9 ? ST_THEMES.autumn : ST_THEMES.summer;
     }
     function stRR(c, x, y, w, h, r) {
       const rad = Math.min(r, w / 2, h / 2);
@@ -1394,10 +1709,11 @@
       c.lineTo(x + rad, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rad);
       c.lineTo(x, y + rad); c.quadraticCurveTo(x, y, x + rad, y); c.closePath();
     }
-    function stCover(c, im, x, y, w, h) {
+    function stCover(c, im, x, y, w, h, focus) {
       const sc = Math.max(w / im.width, h / im.height);
       const dw = im.width * sc, dh = im.height * sc;
-      c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      const fy = focus === 'top' ? 0.14 : focus === 'bottom' ? 0.86 : 0.5;
+      c.drawImage(im, x + (w - dw) / 2, y + (h - dh) * fy, dw, dh);
     }
     function stStar(c, cx, cy, r, col, a) {
       c.save(); c.globalAlpha = a; c.translate(cx, cy); c.fillStyle = col; c.beginPath();
@@ -1408,33 +1724,61 @@
       }
       c.closePath(); c.fill(); c.restore();
     }
-    function stCheese(c, cx, cy, size, t) {
-      const ph = t * Math.PI * 2, sx = Math.cos(ph), s = size / 64;
-      c.save(); c.translate(cx, cy + Math.sin(ph * 2) * 3);
-      c.scale(s * (Math.abs(sx) < 0.16 ? (sx >= 0 ? 0.16 : -0.16) : sx), s);
-      c.translate(-32, -32);
-      c.beginPath(); c.moveTo(6, 34); c.lineTo(48, 11); c.lineTo(58, 28); c.lineTo(58, 49);
-      c.quadraticCurveTo(58, 54, 52, 54); c.lineTo(10, 54); c.quadraticCurveTo(6, 54, 6, 49); c.closePath();
-      c.fillStyle = '#FFB703'; c.fill();
-      c.beginPath(); c.moveTo(6, 34); c.lineTo(48, 11); c.lineTo(58, 28); c.lineTo(10, 36); c.closePath();
-      c.fillStyle = '#FFE066'; c.fill();
-      c.fillStyle = '#D97706'; c.beginPath(); c.arc(22, 43, 4.8, 0, Math.PI * 2); c.arc(40, 41, 6.2, 0, Math.PI * 2); c.fill();
+    function stDecor(c, kind, cx, cy, size, accent, t) {
+      if (!kind || kind === 'none') return;
+      const ph = t * Math.PI * 2, bob = Math.sin(ph * 2) * 3;
+      c.save();
+      if (kind === 'cheese') {
+        const sx = Math.cos(ph), s = size / 64;
+        c.translate(cx, cy + bob);
+        c.scale(s * (Math.abs(sx) < 0.16 ? (sx >= 0 ? 0.16 : -0.16) : sx), s);
+        c.translate(-32, -32);
+        c.beginPath(); c.moveTo(6,34); c.lineTo(48,11); c.lineTo(58,28); c.lineTo(58,49);
+        c.quadraticCurveTo(58,54,52,54); c.lineTo(10,54); c.quadraticCurveTo(6,54,6,49); c.closePath();
+        c.fillStyle = '#FFB703'; c.fill();
+        c.beginPath(); c.moveTo(6,34); c.lineTo(48,11); c.lineTo(58,28); c.lineTo(10,36); c.closePath();
+        c.fillStyle = '#FFE066'; c.fill();
+        c.fillStyle = '#D97706'; c.beginPath(); c.arc(22,43,4.8,0,Math.PI*2); c.arc(40,41,6.2,0,Math.PI*2); c.fill();
+      } else if (kind === 'sparkles') {
+        stStar(c, cx, cy + bob, size * 0.42, '#ffe066', 0.95);
+        stStar(c, cx - size * 0.36, cy - size * 0.24 - bob * 0.6, size * 0.22, accent, 0.85);
+        stStar(c, cx + size * 0.34, cy + size * 0.22, size * 0.2, '#ffffff', 0.85);
+      } else if (kind === 'crown') {
+        c.translate(cx, cy + bob); const s = size / 56; c.scale(s, s);
+        c.fillStyle = '#ffe066'; c.strokeStyle = '#92400e'; c.lineWidth = 2.4;
+        c.beginPath(); c.moveTo(-22,12); c.lineTo(-24,-10); c.lineTo(-10,2); c.lineTo(0,-16);
+        c.lineTo(10,2); c.lineTo(24,-10); c.lineTo(22,12); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#f59e0b'; c.fillRect(-22,11,44,7);
+        c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(0,4,3.6,0,Math.PI*2); c.fill();
+      } else if (kind === 'star') {
+        c.translate(cx, cy + bob); c.rotate(Math.sin(ph) * 0.16);
+        c.fillStyle = '#ffe066'; c.strokeStyle = accent; c.lineWidth = 2; c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? size * 0.48 : size * 0.22, a = -Math.PI/2 + i*Math.PI/5;
+          if (i === 0) c.moveTo(Math.cos(a)*r, Math.sin(a)*r); else c.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+        }
+        c.closePath(); c.fill(); c.stroke();
+      } else if (kind === 'heart') {
+        c.translate(cx, cy + bob); const sc = (size / 42) * (1 + Math.sin(ph*2)*0.08); c.scale(sc, sc);
+        c.fillStyle = '#fb7185'; c.beginPath();
+        c.moveTo(0,14); c.bezierCurveTo(-20,2,-22,-14,-9,-15); c.bezierCurveTo(-2,-16,0,-9,0,-9);
+        c.bezierCurveTo(0,-9,2,-16,9,-15); c.bezierCurveTo(22,-14,20,2,0,14); c.closePath(); c.fill();
+      } else if (kind === 'trophy') {
+        c.translate(cx, cy + bob); const s = size / 56; c.scale(s, s);
+        c.fillStyle = '#ffe066'; c.strokeStyle = '#92400e'; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(-16,-16); c.lineTo(16,-16); c.lineTo(14,2);
+        c.quadraticCurveTo(10,12,0,12); c.quadraticCurveTo(-10,12,-14,2); c.closePath(); c.fill(); c.stroke();
+        c.fillRect(-4,12,8,8); stRR(c,-14,19,28,6,3); c.fill(); c.stroke();
+      }
       c.restore();
-    }
-    function stResolveTheme(k) {
-      if (k && k !== 'auto' && ST_THEMES[k]) return ST_THEMES[k];
-      const m = new Date().getMonth() + 1;
-      return m === 12 || m <= 2 ? ST_THEMES.winter : m <= 5 ? ST_THEMES.spring : m >= 9 ? ST_THEMES.autumn : ST_THEMES.summer;
     }
     function stWrap(c, txt, maxW, maxLines) {
       const words = String(txt || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
       const out = []; let ln = '';
       for (const w of words) {
         const test = ln ? ln + ' ' + w : w;
-        if (c.measureText(test).width > maxW && ln) {
-          out.push(ln); ln = w;
-          if (out.length === maxLines - 1) break;
-        } else ln = test;
+        if (c.measureText(test).width > maxW && ln) { out.push(ln); ln = w; if (out.length === maxLines - 1) break; }
+        else ln = test;
       }
       if (ln) out.push(ln);
       return out.slice(0, maxLines);
@@ -1448,307 +1792,583 @@
       return out;
     }
 
-    function drawStudioPoster(canvas, cfg, now) {
-      const t = (now % 1150) / 1150, phase = t * Math.PI * 2;
-      const theme = stResolveTheme(cfg.theme);
-      const accent = cfg.accent || theme.accent;
-      const artImg = cfg.mediaUrl ? stImg(cfg.mediaUrl) : null;
-      const masImg = cfg.mascot && cfg.mascot !== 'none' ? stImg(ST_MASCOTS[cfg.mascot]) : null;
-      const ctx = canvas.getContext('2d');
-
-      if (cfg.winnerPreview) {
-        const multi = cfg.winnerPreview === 'winner3';
-        const W = 680, H = multi ? 350 : 320;
-        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-        ctx.clearRect(0, 0, W, H);
-        ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.clip();
-        const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, '#382108'); bg.addColorStop(0.5, '#140d07'); bg.addColorStop(1, '#4a2706');
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        const sp = 30, sh = t * sp;
-        ctx.strokeStyle = 'rgba(255,224,102,0.12)'; ctx.lineWidth = 2;
-        for (let i = -H - sp; i < W + H + sp; i += sp) { ctx.beginPath(); ctx.moveTo(i + sh, 0); ctx.lineTo(i + sh - 140, H); ctx.stroke(); }
-
-        const hg = ctx.createLinearGradient(0, 0, W, 0);
-        hg.addColorStop(0, '#78350f'); hg.addColorStop(0.5, '#b45309'); hg.addColorStop(1, '#78350f');
-        ctx.fillStyle = hg;
-        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,47);
-        ctx.quadraticCurveTo(W*0.85,57,W*0.72,47); ctx.quadraticCurveTo(W*0.56,38,W*0.42,49);
-        ctx.quadraticCurveTo(W*0.25,58,W*0.12,47); ctx.quadraticCurveTo(W*0.05,42,0,49); ctx.closePath();
-        ctx.fill(); ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2.2; ctx.stroke();
-
-        ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff3b0'; ctx.font = '800 16px sans-serif';
-        ctx.fillText(multi ? 'GIVEAWAY WINNERS (3)!' : 'GIVEAWAY WINNER!', 24, 24);
-        const av = stImg(STATE?.staffUser?.avatar || (SITE_BASE + '/pfp.jpg')) || stImg(SITE_BASE + '/pfp.jpg');
-        const king = stImg(ST_MASCOTS.king);
-
-        if (!multi) {
-          const avX = 34, avY = 86, avS = 176;
-          ctx.save(); stRR(ctx, avX, avY, avS, avS, 30); ctx.clip();
-          if (av) stCover(ctx, av, avX, avY, avS, avS); else { ctx.fillStyle = '#24190d'; ctx.fillRect(avX, avY, avS, avS); }
-          ctx.restore();
-          stRR(ctx, avX - 2, avY - 2, avS + 4, avS + 4, 32); ctx.lineWidth = 4.5; ctx.strokeStyle = '#ffe066'; ctx.stroke();
-          stStar(ctx, avX + 12, avY + 12, 8, '#ffe066', 0.4 + 0.6 * Math.abs(Math.sin(phase)));
-          const rx = 236, rw = W - rx - 28;
-          ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffe066'; ctx.font = '800 12.5px sans-serif';
-          ctx.fillText(String(cfg.title || 'GIVEAWAY').toUpperCase().slice(0, 32), rx, 108);
-          ctx.fillStyle = '#fff8eb'; ctx.fillText(stFit(ctx, STATE?.staffUser?.username || 'Winner', rw, 34, 20), rx, 150);
-          stRR(ctx, rx, 168, rw, 98, 16); ctx.fillStyle = 'rgba(0,0,0,0.46)'; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,224,102,0.52)'; ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.fillStyle = '#bfa98e'; ctx.font = '800 11.5px sans-serif'; ctx.fillText('PRIZE WON', rx + 16, 192);
-          ctx.fillStyle = '#ffe066'; ctx.fillText(stFit(ctx, cfg.boxValue || 'PRIZE', rw - 82, 22, 14), rx + 16, 226);
-          ctx.fillStyle = '#a7f3d0'; ctx.font = '700 12px sans-serif'; ctx.fillText('Claim your prize from the host!', rx + 16, 250);
-          if (king) ctx.drawImage(king, rx + rw - 58, 190 - Math.abs(Math.sin(phase)) * 5, 48, 48);
-          stCheese(ctx, 122, 286, 30, t);
-        } else {
-          ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff8eb';
-          ctx.fillText(stFit(ctx, `${String(cfg.title || 'GIVEAWAY').toUpperCase()} | ${cfg.boxValue || 'PRIZE'}`, W - 56, 18, 13), W / 2, 86);
-          const names = [STATE?.staffUser?.username || 'Winner 1', 'Rat Friend 2', 'Rat Friend 3'];
-          names.forEach((nm, idx) => {
-            const cx = 140 + idx * 200, ay = 116, avS = 112;
-            ctx.save(); stRR(ctx, cx - avS / 2, ay, avS, avS, 22); ctx.clip();
-            if (av) stCover(ctx, av, cx - avS / 2, ay, avS, avS); else { ctx.fillStyle = '#24190d'; ctx.fillRect(cx - avS / 2, ay, avS, avS); }
-            ctx.restore();
-            stRR(ctx, cx - avS / 2 - 2, ay - 2, avS + 4, avS + 4, 24); ctx.lineWidth = 3.5;
-            ctx.strokeStyle = idx % 2 === 0 ? '#ffe066' : '#38bdf8'; ctx.stroke();
-            ctx.fillStyle = '#fff8eb'; ctx.fillText(stFit(ctx, nm, 180, 15, 11), cx, ay + avS + 24);
-          });
-          ctx.fillStyle = '#ffe066'; ctx.font = '800 13.5px sans-serif';
-          ctx.fillText('CONGRATS TO ALL OUR WINNERS!', W / 2, H - 28);
-          if (king) ctx.drawImage(king, 22, H - 66 - Math.abs(Math.sin(phase)) * 4, 44, 44);
-          stCheese(ctx, W - 44, H - 40, 32, t);
-        }
-        const sx = -160 + t * (W + 320), holo = ctx.createLinearGradient(sx - 75, 0, sx + 75, H);
-        holo.addColorStop(0, 'rgba(255,255,255,0)'); holo.addColorStop(0.3, 'rgba(244,114,182,0.2)');
-        holo.addColorStop(0.5, 'rgba(255,240,140,0.34)'); holo.addColorStop(0.7, 'rgba(56,189,248,0.2)'); holo.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = holo; ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-        stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.lineWidth = 5;
-        const bgd = ctx.createLinearGradient(Math.sin(phase) * 160, 0, W + Math.sin(phase) * 160, H);
-        bgd.addColorStop(0, '#ffe066'); bgd.addColorStop(0.35, '#f472b6'); bgd.addColorStop(0.7, '#38bdf8'); bgd.addColorStop(1, '#ffe066');
-        ctx.strokeStyle = bgd; ctx.stroke();
-        return;
-      }
-
-      if (cfg.template === 'journal') {
-        const W = 580, H = artImg ? 640 : 540;
-        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-        ctx.clearRect(0, 0, W, H);
-        ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.clip();
-        const cover = ctx.createLinearGradient(0, 0, W, H);
-        cover.addColorStop(0, theme.head[0]); cover.addColorStop(0.5, theme.head[1]); cover.addColorStop(1, theme.head[2]);
-        ctx.fillStyle = cover; ctx.fillRect(0, 0, W, H);
+    function stDrawShell(ctx, W, H, o) {
+      const { template, theme, accent, pattern, dim, bgImg, bgFocus, topTag, cornerTag, t, phase } = o;
+      if (template === 'journal') {
+        const cv = ctx.createLinearGradient(0, 0, W, H);
+        cv.addColorStop(0, theme.head[0]); cv.addColorStop(0.5, theme.head[1]); cv.addColorStop(1, theme.head[2]);
+        ctx.fillStyle = cv; ctx.fillRect(0, 0, W, H);
         stRR(ctx, 20, 14, W - 40, H - 28, 18);
-        const paper = ctx.createLinearGradient(0, 14, 0, H - 14);
-        paper.addColorStop(0, '#FFFDF5'); paper.addColorStop(1, '#FEF3C7');
-        ctx.fillStyle = paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = accent; ctx.stroke();
-        ctx.strokeStyle = 'rgba(217,155,60,0.25)'; ctx.lineWidth = 1.5;
-        for (let y = 96; y < H - 30; y += 38) { ctx.beginPath(); ctx.moveTo(72, y); ctx.lineTo(W - 32, y); ctx.stroke(); }
-        ctx.strokeStyle = 'rgba(251,113,133,0.42)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72, 16); ctx.lineTo(72, H - 16); ctx.stroke();
-        for (let ry = 52; ry < H - 36; ry += 48) {
+        const pp = ctx.createLinearGradient(0, 14, 0, H - 14);
+        pp.addColorStop(0, '#FFFDF5'); pp.addColorStop(1, '#FEF3C7');
+        ctx.fillStyle = pp; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = accent; ctx.stroke();
+        if (bgImg) {
+          ctx.save(); stRR(ctx, 20, 14, W - 40, H - 28, 18); ctx.clip();
+          ctx.globalAlpha = Math.max(0.08, Math.min(0.45, (100 - dim) / 170));
+          stCover(ctx, bgImg, 20, 14, W - 40, H - 28, bgFocus);
+          ctx.restore();
+        }
+        ctx.strokeStyle = 'rgba(217,155,60,0.24)'; ctx.lineWidth = 1.5;
+        for (let y = 94; y < H - 30; y += 38) { ctx.beginPath(); ctx.moveTo(72, y); ctx.lineTo(W - 32, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(251,113,133,0.40)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72, 16); ctx.lineTo(72, H - 16); ctx.stroke();
+        for (let ry = 50; ry < H - 36; ry += 48) {
           ctx.fillStyle = '#92400E'; ctx.beginPath(); ctx.arc(46, ry, 7, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(12, ry); ctx.lineTo(44, ry); ctx.stroke();
         }
-        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '800 12.5px sans-serif';
-        const pw = Math.min(280, ctx.measureText(cfg.topTag).width + 26);
-        stRR(ctx, 88, 32, pw, 28, 14); ctx.fillStyle = accent; ctx.fill();
-        ctx.fillStyle = '#1c1005'; ctx.fillText(cfg.topTag, 101, 46.5);
-        ctx.font = '800 11.5px sans-serif';
-        const sw = ctx.measureText(theme.tag).width + 22;
-        stRR(ctx, W - sw - 36, 32, sw, 28, 14); ctx.fillStyle = 'rgba(120,53,15,0.10)'; ctx.fill();
-        ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#78350F'; ctx.fillText(theme.tag, W - sw - 25, 46.5);
-
-        let curY = 82;
-        if (artImg) {
-          const fw = W - 134, fh = 176, fx = 88, fy = curY + 8;
-          stRR(ctx, fx - 6, fy - 6, fw + 12, fh + 16, 12); ctx.fillStyle = '#fff'; ctx.fill();
-          ctx.strokeStyle = '#E7C98F'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.save(); stRR(ctx, fx, fy, fw, fh, 8); ctx.clip(); stCover(ctx, artImg, fx, fy, fw, fh); ctx.restore();
-          ctx.fillStyle = theme.tape; ctx.fillRect(fx + fw / 2 - 42, fy - 15, 84, 18);
-          curY += fh + 36;
-        } else curY += 16;
-
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = cfg.textCol === '#fff8eb' ? '#1c1205' : cfg.textCol;
-        ctx.font = '900 30px sans-serif';
-        const tLines = stWrap(ctx, (cfg.title || 'TITLE').toUpperCase(), W - 130, 2);
-        tLines.forEach((ln, i) => ctx.fillText(ln, 88, curY + 26 + i * 36));
-        curY += tLines.length * 36 + 14;
-        if (cfg.subtitle) {
-          ctx.fillStyle = '#78350F'; ctx.font = '700 15.5px sans-serif';
-          const dLines = stWrap(ctx, cfg.subtitle, W - 130, 2);
-          dLines.forEach((ln, i) => ctx.fillText(ln, 88, curY + 14 + i * 22));
-          curY += dLines.length * 22 + 18;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        if (topTag) {
+          ctx.font = '800 13.5px sans-serif';
+          const pw = Math.min(340, ctx.measureText(topTag).width + 28);
+          stRR(ctx, 86, 30, pw, 30, 15); ctx.fillStyle = accent; ctx.fill();
+          ctx.fillStyle = stLum(accent) > 0.55 ? '#1c1005' : '#ffffff';
+          ctx.fillText(topTag, 100, 45.5);
         }
-        stRR(ctx, 88, curY, W - 126, 104, 16); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
-        ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.stroke();
-        ctx.fillStyle = '#B45309'; ctx.font = '800 12.5px sans-serif'; ctx.fillText(cfg.boxLabel, 106, curY + 28);
-        ctx.fillStyle = '#1c1205'; ctx.fillText(stFit(ctx, cfg.boxValue, W - 162, 24, 15), 106, curY + 64);
-        ctx.fillStyle = '#78350F'; ctx.font = '700 13px sans-serif'; ctx.fillText(cfg.footerNote, 106, curY + 90);
-        const botY = H - 56;
-        ctx.fillStyle = '#92400E'; ctx.font = '800 14px sans-serif'; ctx.fillText(cfg.ctaText, 88, botY + 8);
-        if (masImg) {
-          const hop = Math.abs(Math.sin(phase)) * 6;
-          ctx.save(); ctx.translate(W - 76, botY - 8 - hop); ctx.rotate(Math.sin(phase * 2) * 0.1);
-          ctx.drawImage(masImg, -34, -34, 68, 68); ctx.restore();
+        if (cornerTag) {
+          ctx.font = '800 12px sans-serif';
+          const sw = ctx.measureText(cornerTag).width + 22;
+          stRR(ctx, W - sw - 34, 30, sw, 30, 15); ctx.fillStyle = 'rgba(120,53,15,0.11)'; ctx.fill();
+          ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = '#78350F'; ctx.fillText(cornerTag, W - sw - 23, 45.5);
         }
-        stCheese(ctx, W - 146, botY - 2, 36, t);
-        if (cfg.foil !== 'off') {
-          const sx = -160 + t * (W + 320), holo = ctx.createLinearGradient(sx - 75, 0, sx + 75, H);
-          holo.addColorStop(0, 'rgba(255,255,255,0)'); holo.addColorStop(0.5, 'rgba(255,224,102,0.22)'); holo.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = holo; ctx.fillRect(0, 0, W, H);
-        }
-        ctx.restore();
-        stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.lineWidth = 4.2; ctx.strokeStyle = accent; ctx.stroke();
-        return;
+        return { padL: 86, padR: 34, topY: 76, isLight: true };
       }
 
-      // Dark Ratbellion Foil Template
-      const W = 680, H = artImg ? 450 : 350;
-      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-      ctx.clearRect(0, 0, W, H);
-      ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.clip();
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, theme.stops[0]); bg.addColorStop(0.55, theme.stops[1]); bg.addColorStop(1, theme.stops[2]);
+      if (template === 'wanted') { bg.addColorStop(0,'#2a1b10'); bg.addColorStop(0.5,'#170f09'); bg.addColorStop(1,'#362111'); }
+      else if (template === 'arcade') { bg.addColorStop(0,'#090d1a'); bg.addColorStop(0.55,'#111827'); bg.addColorStop(1,'#1e1b4b'); }
+      else { bg.addColorStop(0,theme.stops[0]); bg.addColorStop(0.55,theme.stops[1]); bg.addColorStop(1,theme.stops[2]); }
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      if (artImg) {
-        ctx.save(); ctx.globalAlpha = 0.22; stCover(ctx, artImg, 0, 0, W, H); ctx.restore();
-        ctx.fillStyle = `rgba(10,7,4,${(cfg.dim / 100).toFixed(2)})`; ctx.fillRect(0, 0, W, H);
+
+      if (bgImg) {
+        ctx.save(); ctx.globalAlpha = template === 'glass' ? 0.92 : 0.34;
+        stCover(ctx, bgImg, 0, 0, W, H, bgFocus); ctx.restore();
+        const ovA = template === 'glass' ? Math.max(0.18, Math.min(0.75, dim / 115)) : Math.max(0.2, Math.min(0.85, dim / 100));
+        ctx.fillStyle = `rgba(9,6,4,${ovA.toFixed(2)})`; ctx.fillRect(0, 0, W, H);
       }
-      if (cfg.pattern === 'stripes') {
-        const sp = 30, sh = t * sp; ctx.strokeStyle = stHexRgba(accent, 0.12); ctx.lineWidth = 2;
-        for (let i = -H - sp; i < W + H + sp; i += sp) { ctx.beginPath(); ctx.moveTo(i + sh, 0); ctx.lineTo(i + sh - 150, H); ctx.stroke(); }
-      } else if (cfg.pattern === 'grid') {
-        const st = 30, sh = t * st; ctx.strokeStyle = stHexRgba(accent, 0.12); ctx.lineWidth = 1;
+
+      const pat = template === 'minimal' && pattern === 'stripes' ? 'off' : pattern;
+      if (pat === 'stripes') {
+        const sp = 32, sh = t * sp; ctx.strokeStyle = stHexRgba(accent, 0.11); ctx.lineWidth = 2;
+        for (let i = -H - sp; i < W + H + sp; i += sp) { ctx.beginPath(); ctx.moveTo(i + sh, 0); ctx.lineTo(i + sh - 170, H); ctx.stroke(); }
+      } else if (pat === 'grid') {
+        const st = 32, sh = t * st; ctx.strokeStyle = stHexRgba(accent, 0.11); ctx.lineWidth = 1;
         for (let gx = -st + sh; gx < W + st; gx += st) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
         for (let gy = -st + sh; gy < H + st; gy += st) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-      } else if (cfg.pattern === 'bubbles') {
-        ctx.fillStyle = stHexRgba(accent, 0.10); ctx.strokeStyle = stHexRgba(accent, 0.22); ctx.lineWidth = 1.5;
-        [[0.1,0.22,20],[0.88,0.18,16],[0.22,0.8,26],[0.76,0.68,18]].forEach(([px,py,r]) => {
-          const cy = ((py * H) - t * 34 + H) % H, cx = px * W + Math.sin(phase + r) * 6;
-          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (pat === 'bubbles') {
+        ctx.fillStyle = stHexRgba(accent, 0.10); ctx.strokeStyle = stHexRgba(accent, 0.20); ctx.lineWidth = 1.5;
+        [[0.1,0.22,22],[0.88,0.18,18],[0.22,0.8,28],[0.76,0.68,20]].forEach(([px,py,r]) => {
+          const cy = ((py*H) - t*36 + H) % H, cx = px*W + Math.sin(phase+r)*6;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         });
-      } else if (cfg.pattern === 'scanlines') {
+      } else if (pat === 'scanlines') {
         const sh = Math.floor(t * 8); ctx.fillStyle = stHexRgba(accent, 0.14);
         for (let sy = sh; sy < H; sy += 8) ctx.fillRect(0, sy, W, 2);
       }
 
-      const hg = ctx.createLinearGradient(0, 0, W, 0);
-      hg.addColorStop(0, theme.head[0]); hg.addColorStop(0.5, theme.head[1]); hg.addColorStop(1, theme.head[2]);
-      ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,47);
-      ctx.quadraticCurveTo(W*0.85,57,W*0.72,47); ctx.quadraticCurveTo(W*0.56,38,W*0.42,49);
-      ctx.quadraticCurveTo(W*0.25,58,W*0.12,47); ctx.quadraticCurveTo(W*0.05,42,0,49); ctx.closePath();
-      ctx.fill(); ctx.strokeStyle = accent; ctx.lineWidth = 2.2; ctx.stroke();
-
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff8eb'; ctx.font = '800 15.5px sans-serif';
-      ctx.fillText(cfg.topTag, 24, 24);
-      ctx.font = '800 11.5px sans-serif'; const pw = ctx.measureText(theme.tag).width + 22;
-      stRR(ctx, W - pw - 20, 11, pw, 25, 12.5); ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fill();
-      ctx.strokeStyle = accent; ctx.lineWidth = 1.4; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#ffe066'; ctx.fillText(theme.tag, W - pw / 2 - 20, 24);
-
-      let curY = 74;
-      if (artImg) {
-        const ax = 28, ay = 68, aw = W - 56, ah = 152;
-        ctx.save(); stRR(ctx, ax, ay, aw, ah, 18); ctx.clip(); stCover(ctx, artImg, ax, ay, aw, ah); ctx.restore();
-        stRR(ctx, ax, ay, aw, ah, 18); ctx.lineWidth = 2.4; ctx.strokeStyle = stHexRgba(accent, 0.78); ctx.stroke();
-        stStar(ctx, ax + 14, ay + 14, 6.5, '#ffe066', 0.4 + 0.6 * Math.abs(Math.sin(phase)));
-        curY = ay + ah + 20;
+      if (template === 'foil') {
+        const hg = ctx.createLinearGradient(0, 0, W, 0);
+        hg.addColorStop(0,theme.head[0]); hg.addColorStop(0.5,theme.head[1]); hg.addColorStop(1,theme.head[2]);
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,54);
+        ctx.quadraticCurveTo(W*0.85,65,W*0.72,54); ctx.quadraticCurveTo(W*0.56,44,W*0.42,56);
+        ctx.quadraticCurveTo(W*0.25,66,W*0.12,54); ctx.quadraticCurveTo(W*0.05,48,0,56); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        if (topTag) { ctx.fillStyle = '#fff8eb'; ctx.font = '800 17px sans-serif'; ctx.fillText(topTag, 26, 27); }
+        if (cornerTag) {
+          ctx.font = '800 12.5px sans-serif'; const pw = ctx.measureText(cornerTag).width + 24;
+          stRR(ctx, W - pw - 22, 13, pw, 28, 14); ctx.fillStyle = 'rgba(0,0,0,0.52)'; ctx.fill();
+          ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.textAlign = 'center'; ctx.fillStyle = '#ffe066'; ctx.fillText(cornerTag, W - pw / 2 - 22, 27);
+        }
+        return { padL: 28, padR: 28, topY: 74, isLight: false };
       }
 
-      const maxW = W - (masImg ? 156 : 64);
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = cfg.textCol || '#fff8eb';
-      ctx.fillText(stFit(ctx, (cfg.title || 'TITLE').toUpperCase(), maxW, 30, 19), 28, curY + 24);
-      if (cfg.subtitle) {
-        ctx.fillStyle = '#e6d5bf'; ctx.font = '700 14px sans-serif';
-        ctx.fillText(stWrap(ctx, cfg.subtitle, maxW, 1)[0] || '', 28, curY + 48);
+      if (template === 'arcade') {
+        stRR(ctx, 14, 14, W - 28, H - 28, 22); ctx.lineWidth = 2; ctx.strokeStyle = stHexRgba(accent, 0.55); ctx.stroke();
+        ctx.fillStyle = Math.sin(phase) > -0.2 ? '#34d399' : '#065f46'; ctx.beginPath(); ctx.arc(38, 38, 6.5, 0, Math.PI*2); ctx.fill();
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        if (topTag) { ctx.fillStyle = accent; ctx.font = '800 15.5px sans-serif'; ctx.fillText(topTag, 54, 38); }
+        if (cornerTag) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffe066'; ctx.font = '800 13px sans-serif'; ctx.fillText(`[ ${cornerTag} ]`, W - 30, 38); }
+        ctx.strokeStyle = stHexRgba(accent, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(24, 58); ctx.lineTo(W - 24, 58); ctx.stroke();
+        return { padL: 32, padR: 32, topY: 72, isLight: false };
       }
-      const boxY = curY + (cfg.subtitle ? 64 : 42), boxW = W - (masImg ? 156 : 56);
-      stRR(ctx, 28, boxY, boxW, 92, 16); ctx.fillStyle = 'rgba(0,0,0,0.46)'; ctx.fill();
-      ctx.strokeStyle = stHexRgba(accent, 0.65); ctx.lineWidth = 1.8; ctx.stroke();
-      ctx.fillStyle = accent; ctx.font = '800 11.5px sans-serif'; ctx.fillText(cfg.boxLabel, 44, boxY + 24);
-      ctx.fillStyle = '#ffe066'; ctx.fillText(stFit(ctx, cfg.boxValue, boxW - 32, 23, 14), 44, boxY + 56);
-      ctx.fillStyle = '#bfa98e'; ctx.font = '700 12px sans-serif'; ctx.fillText(cfg.footerNote, 44, boxY + 79);
 
-      if (masImg) {
-        const mx = W - 76, hop = Math.abs(Math.sin(phase)) * 6;
-        ctx.save(); ctx.translate(mx, boxY + 24 - hop); ctx.rotate(Math.sin(phase * 2) * 0.11);
-        ctx.drawImage(masImg, -36, -36, 72, 72); ctx.restore();
-        stCheese(ctx, mx, boxY + 84, 34, t);
+      if (template === 'wanted') {
+        stRR(ctx, 16, 16, W - 32, H - 32, 16); ctx.lineWidth = 2; ctx.strokeStyle = stHexRgba(accent, 0.55); ctx.stroke();
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe066'; ctx.font = '900 22px sans-serif';
+        ctx.fillText((topTag || 'WANTED').split('').join(' '), W / 2, 42);
+        ctx.strokeStyle = stHexRgba(accent, 0.45); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(40, 62); ctx.lineTo(W - 40, 62); ctx.stroke();
+        return { padL: 34, padR: 34, topY: 74, isLight: false };
       }
-      ctx.fillStyle = stHexRgba(accent, 0.92); ctx.font = '800 12.5px sans-serif'; ctx.fillText(cfg.ctaText, 28, H - 36);
-      ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,248,235,0.52)'; ctx.font = '700 10.5px sans-serif'; ctx.fillText("MIKE'S FANCLUB", W - 24, H - 36);
 
-      if (cfg.foil === 'laser') {
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      if (topTag) {
+        ctx.font = '800 13.5px sans-serif'; const pw = Math.min(360, ctx.measureText(topTag).width + 28);
+        stRR(ctx, 28, 24, pw, 30, 15); ctx.fillStyle = template === 'glass' ? 'rgba(12,10,8,0.72)' : stHexRgba(accent, 0.22); ctx.fill();
+        ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = '#ffe066'; ctx.fillText(topTag, 42, 39.5);
+      }
+      if (cornerTag) {
+        ctx.font = '800 12px sans-serif'; const cw = ctx.measureText(cornerTag).width + 24;
+        stRR(ctx, W - cw - 28, 24, cw, 30, 15); ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fill();
+        ctx.strokeStyle = stHexRgba(accent, 0.65); ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#fff8eb'; ctx.fillText(cornerTag, W - cw / 2 - 28, 39.5);
+      }
+      return { padL: 28, padR: 28, topY: 70, isLight: false };
+    }
+
+    function stDrawMascotDecor(ctx, W, H, o) {
+      if (o.decorPos === 'hidden' || (!o.mascotImg && (!o.decor || o.decor === 'none'))) return;
+      const hop = Math.abs(Math.sin(o.phase)) * 6;
+      let mx = W - 66, my = H - 86, dx = W - 134, dy = H - 70;
+      if (o.decorPos === 'bottom-left') { mx = 66; my = H - 86; dx = 134; dy = H - 70; }
+      else if (o.decorPos === 'top-right') { mx = W - 66; my = o.topY + 46; dx = W - 130; dy = o.topY + 48; }
+      if (o.mascotImg) {
+        ctx.save(); ctx.translate(mx, my - hop); ctx.rotate(Math.sin(o.phase * 2) * 0.1);
+        ctx.drawImage(o.mascotImg, -38, -38, 76, 76); ctx.restore();
+      } else { dx = mx; dy = my + 4; }
+      if (o.decor && o.decor !== 'none') stDecor(ctx, o.decor, dx, dy, 40, o.accent, o.t);
+    }
+
+    function stFinishCard(ctx, W, H, accent, foil, template, t, phase) {
+      if (foil === 'laser') {
         const sy = -40 + t * (H + 80); ctx.fillStyle = stHexRgba(accent, 0.85); ctx.fillRect(0, sy, W, 2.5);
-      } else if (cfg.foil !== 'off') {
-        const sx = -160 + t * (W + 320), holo = ctx.createLinearGradient(sx - 75, 0, sx + 75, H);
+      } else if (foil && foil !== 'off') {
+        const sx = -160 + t * (W + 320), holo = ctx.createLinearGradient(sx - 80, 0, sx + 80, H);
         holo.addColorStop(0, 'rgba(255,255,255,0)');
-        if (cfg.foil === 'rainbow') {
-          holo.addColorStop(0.28, 'rgba(244,114,182,0.2)'); holo.addColorStop(0.5, 'rgba(255,240,140,0.34)'); holo.addColorStop(0.72, 'rgba(56,189,248,0.2)');
+        if (foil === 'rainbow') {
+          holo.addColorStop(0.28,'rgba(244,114,182,0.2)'); holo.addColorStop(0.5,'rgba(255,240,140,0.34)'); holo.addColorStop(0.72,'rgba(56,189,248,0.2)');
         } else holo.addColorStop(0.5, 'rgba(255,232,140,0.24)');
         holo.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = holo; ctx.fillRect(0, 0, W, H);
       }
       ctx.restore();
-      stRR(ctx, 4, 4, W - 8, H - 8, 24); ctx.lineWidth = cfg.foil === 'rainbow' ? 5 : 4.2;
-      const bGrad = ctx.createLinearGradient(Math.sin(phase) * 160, 0, W + Math.sin(phase) * 160, H);
-      if (cfg.foil === 'rainbow') { bGrad.addColorStop(0,'#ffe066'); bGrad.addColorStop(0.35,'#f472b6'); bGrad.addColorStop(0.7,'#38bdf8'); bGrad.addColorStop(1,'#ffe066'); }
-      else { bGrad.addColorStop(0,'#fb8500'); bGrad.addColorStop(0.5,'#ffe066'); bGrad.addColorStop(1,accent); }
-      ctx.strokeStyle = bGrad; ctx.stroke();
+      stRR(ctx, 4, 4, W - 8, H - 8, template === 'arcade' ? 30 : 24);
+      ctx.lineWidth = foil === 'rainbow' ? 5.5 : template === 'minimal' ? 3 : 4.5;
+      const bgd = ctx.createLinearGradient(Math.sin(phase) * 160, 0, W + Math.sin(phase) * 160, H);
+      if (foil === 'rainbow') { bgd.addColorStop(0,'#ffe066'); bgd.addColorStop(0.35,'#f472b6'); bgd.addColorStop(0.7,'#38bdf8'); bgd.addColorStop(1,'#ffe066'); }
+      else if (template === 'minimal') { bgd.addColorStop(0, stHexRgba(accent, 0.85)); bgd.addColorStop(1, stHexRgba(accent, 0.35)); }
+      else { bgd.addColorStop(0,'#fb8500'); bgd.addColorStop(0.5,'#ffe066'); bgd.addColorStop(1,accent); }
+      ctx.strokeStyle = bgd; ctx.stroke();
     }
 
-    function getGwPreviewCfg() {
-      const mystery = document.getElementById('gwMystery').checked;
-      const winners = Math.max(1, Number(document.getElementById('gwWinners').value || 1));
+    function drawMainPosterPreview(canvas, cfg, now) {
+      const t = (now % 1150) / 1150, phase = t * Math.PI * 2;
+      const theme = stResolveTheme(cfg.theme);
+      const accent = stHex(cfg.accent, theme.accent);
+      const textCol = stTextCol(cfg.textCol, cfg.template);
+      const artImg = cfg.mediaUrl ? stImg(cfg.mediaUrl) : null;
+      const mascotImg = cfg.mascot && cfg.mascot !== 'none' ? stImg(ST_MASCOTS[cfg.mascot]) : null;
+      const artLayout = cfg.artLayout || (cfg.template === 'glass' ? 'full' : (cfg.template === 'journal' || cfg.template === 'wanted') ? 'polaroid' : 'top');
+      const hasTopArt = Boolean(artImg && (artLayout === 'top' || artLayout === 'polaroid'));
+      const hasSplitArt = Boolean(artImg && (artLayout === 'left' || artLayout === 'right'));
+      const W = 640, H = hasTopArt ? 600 : (cfg.template === 'journal' ? 540 : 480);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, cfg.template === 'arcade' ? 30 : 24); ctx.clip();
+
+      const bgForShell = artImg && (artLayout === 'full' || cfg.template === 'glass' || !hasSplitArt) ? artImg : null;
+      const topTag = cfg.topTag === 'OFF' ? '' : cfg.topTag;
+      const cornerTag = cfg.cornerTag === 'OFF' ? '' : (cfg.cornerTag || theme.tag);
+      const shell = stDrawShell(ctx, W, H, {
+        template: cfg.template, theme, accent, pattern: cfg.pattern, dim: cfg.dim,
+        bgImg: bgForShell, bgFocus: cfg.artFocus, topTag, cornerTag, t, phase,
+      });
+
+      let contentX = shell.padL, contentW = W - shell.padL - shell.padR, curY = shell.topY;
+      if (artImg && artLayout === 'top') {
+        const ah = 212;
+        ctx.save(); stRR(ctx, contentX, curY, contentW, ah, 18); ctx.clip(); stCover(ctx, artImg, contentX, curY, contentW, ah, cfg.artFocus); ctx.restore();
+        stRR(ctx, contentX, curY, contentW, ah, 18); ctx.lineWidth = 2.6; ctx.strokeStyle = stHexRgba(accent, 0.85); ctx.stroke();
+        stStar(ctx, contentX + 14, curY + 14, 7, '#ffe066', 0.4 + 0.6 * Math.abs(Math.sin(phase)));
+        curY += ah + 20;
+      } else if (artImg && artLayout === 'polaroid') {
+        const ah = 200, fx = contentX + 10, fw = contentW - 20, fy = curY + 8;
+        ctx.save(); ctx.translate(fx + fw/2, fy + ah/2); ctx.rotate(cfg.template === 'wanted' ? -0.025 : 0.015);
+        stRR(ctx, -fw/2 - 8, -ah/2 - 8, fw + 16, ah + 22, 12); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#d6c199'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); stRR(ctx, -fw/2, -ah/2, fw, ah, 8); ctx.clip(); stCover(ctx, artImg, -fw/2, -ah/2, fw, ah, cfg.artFocus); ctx.restore();
+        ctx.fillStyle = theme.tape; ctx.fillRect(-44, -ah/2 - 17, 88, 19); ctx.restore();
+        curY += ah + 34;
+      } else if (hasSplitArt) {
+        const splitW = 224, splitH = H - curY - 68, ax = artLayout === 'left' ? contentX : (W - shell.padR - splitW);
+        ctx.save(); stRR(ctx, ax, curY + 6, splitW, splitH, 18); ctx.clip(); stCover(ctx, artImg, ax, curY + 6, splitW, splitH, cfg.artFocus); ctx.restore();
+        stRR(ctx, ax, curY + 6, splitW, splitH, 18); ctx.lineWidth = 2.6; ctx.strokeStyle = stHexRgba(accent, 0.85); ctx.stroke();
+        if (artLayout === 'left') { contentX = ax + splitW + 18; contentW = W - shell.padR - contentX; }
+        else contentW = ax - contentX - 18;
+        curY += 16;
+      } else if (cfg.template === 'glass') curY += 22;
+      else curY += 16;
+
+      let innerX = contentX, innerW = contentW;
+      if (cfg.template === 'glass' && !hasSplitArt) {
+        stRR(ctx, contentX, curY, contentW, H - curY - 46, 22);
+        ctx.fillStyle = 'rgba(12,10,8,0.68)'; ctx.fill();
+        ctx.strokeStyle = stHexRgba(accent, 0.65); ctx.lineWidth = 1.8; ctx.stroke();
+        innerX = contentX + 22; innerW = contentW - 44; curY += 20;
+      }
+
+      const align = cfg.textAlign === 'center' ? 'center' : 'left';
+      const anchorX = align === 'center' ? innerX + innerW / 2 : innerX;
+      ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = textCol;
+      const tSz = hasSplitArt ? 28 : 36;
+      ctx.font = `900 ${tSz}px sans-serif`;
+      const tLines = stWrap(ctx, String(cfg.title || 'TITLE').toUpperCase(), innerW, 2);
+      tLines.forEach((ln, i) => ctx.fillText(ln, anchorX, curY + tSz - 4 + i * (tSz + 6)));
+      curY += tLines.length * (tSz + 6) + 8;
+
+      if (cfg.subtitle) {
+        ctx.fillStyle = shell.isLight ? '#6b3b12' : '#e6d5bf';
+        ctx.font = '700 17px sans-serif';
+        const sLines = stWrap(ctx, cfg.subtitle, innerW, 2);
+        sLines.forEach((ln, i) => ctx.fillText(ln, anchorX, curY + 14 + i * 22));
+        curY += sLines.length * 22 + 16;
+      } else curY += 10;
+
+      const hasDecor = cfg.decorPos !== 'hidden' && (Boolean(mascotImg) || (cfg.decor && cfg.decor !== 'none'));
+      const resR = hasDecor && cfg.decorPos === 'bottom-right' && !hasSplitArt && cfg.template !== 'glass' ? 116 : 0;
+      const resL = hasDecor && cfg.decorPos === 'bottom-left' && !hasSplitArt && cfg.template !== 'glass' ? 116 : 0;
+      const bx = innerX + resL, bw = Math.max(240, innerW - resR - resL);
+      stRR(ctx, bx, curY, bw, 114, 18);
+      ctx.fillStyle = shell.isLight ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.50)'; ctx.fill();
+      ctx.strokeStyle = stHexRgba(accent, 0.78); ctx.lineWidth = 2.2; ctx.stroke();
+
+      const bAnchor = align === 'center' ? bx + bw / 2 : bx + 18;
+      ctx.textAlign = align;
+      ctx.fillStyle = shell.isLight ? '#b45309' : accent; ctx.font = '800 13px sans-serif';
+      ctx.fillText(cfg.boxLabel, bAnchor, curY + 28);
+      ctx.fillStyle = shell.isLight ? '#1c1205' : '#ffe066';
+      ctx.fillText(stFit(ctx, cfg.boxValue, bw - 36, 28, 16), bAnchor, curY + 68);
+      ctx.fillStyle = shell.isLight ? '#78350F' : '#cbb69d';
+      ctx.fillText(stFit(ctx, cfg.footerNote, bw - 36, 13.5, 11), bAnchor, curY + 96);
+
+      stDrawMascotDecor(ctx, W, H, { mascotImg, decor: cfg.decor, decorPos: cfg.decorPos, accent, topY: shell.topY, t, phase });
+
+      const botY = H - 28;
+      if (cfg.ctaText && cfg.ctaText !== 'OFF') {
+        ctx.textAlign = 'left'; ctx.fillStyle = shell.isLight ? '#92400E' : stHexRgba(accent, 0.96); ctx.font = '800 14px sans-serif';
+        ctx.fillText(cfg.ctaText, shell.padL, botY);
+      }
+      if (cfg.watermark && cfg.watermark !== 'OFF') {
+        ctx.textAlign = 'right'; ctx.fillStyle = shell.isLight ? 'rgba(120,53,15,0.65)' : 'rgba(255,248,235,0.56)'; ctx.font = '700 11.5px sans-serif';
+        ctx.fillText(cfg.watermark, W - shell.padR, botY);
+      }
+      stFinishCard(ctx, W, H, accent, cfg.foil, cfg.template, t, phase);
+    }
+
+    function drawWinnerPreview(canvas, cfg, now) {
+      const t = (now % 1150) / 1150, phase = t * Math.PI * 2;
+      const multi = STUDIO.gwWinSim > 1;
+      const W = 640, H = multi ? 450 : 430;
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const ctx = canvas.getContext('2d');
+      const theme = stResolveTheme(cfg.theme);
+      const accent = stHex(cfg.accent, '#ffe066');
+      const textCol = stTextCol(cfg.textCol, cfg.template);
+      const bgImg = cfg.bgUrl ? stImg(cfg.bgUrl) : null;
+      const mascotImg = cfg.mascot && cfg.mascot !== 'none' ? stImg(ST_MASCOTS[cfg.mascot]) : null;
+      const av = stImg(STATE?.staffUser?.avatar || (SITE_BASE + '/pfp.jpg')) || stImg(SITE_BASE + '/pfp.jpg');
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, cfg.template === 'arcade' ? 30 : 24); ctx.clip();
+      const shell = stDrawShell(ctx, W, H, {
+        template: cfg.template, theme, accent, pattern: cfg.pattern, dim: cfg.dim,
+        bgImg, bgFocus: cfg.artFocus || 'center',
+        topTag: cfg.headerTag || (multi ? 'GIVEAWAY WINNERS (3)!' : 'GIVEAWAY WINNER!'),
+        cornerTag: cfg.cornerTag === 'OFF' ? '' : (cfg.cornerTag || 'CONGRATULATIONS'),
+        t, phase,
+      });
+
+      if (!multi) {
+        const avS = 196, avX = shell.padL + 4, avY = shell.topY + 46;
+        ctx.save(); stRR(ctx, avX, avY, avS, avS, 32); ctx.clip();
+        if (av) stCover(ctx, av, avX, avY, avS, avS, 'center'); else { ctx.fillStyle = '#24190d'; ctx.fillRect(avX, avY, avS, avS); }
+        ctx.restore();
+        stRR(ctx, avX - 2, avY - 2, avS + 4, avS + 4, 34); ctx.lineWidth = 4.5; ctx.strokeStyle = accent; ctx.stroke();
+        stStar(ctx, avX + 14, avY + 14, 8, '#ffe066', 0.4 + 0.6 * Math.abs(Math.sin(phase)));
+
+        const rx = avX + avS + 24, rw = W - rx - shell.padR;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = shell.isLight ? '#b45309' : accent; ctx.fillText(stFit(ctx, cfg.subHeader, rw, 14, 11), rx, avY + 26);
+        ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, STATE?.staffUser?.username || 'Winner', rw, 38, 22), rx, avY + 72);
+        const by = avY + 92;
+        stRR(ctx, rx, by, rw, 116, 18); ctx.fillStyle = shell.isLight ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.52)'; ctx.fill();
+        ctx.strokeStyle = stHexRgba(accent, 0.72); ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = shell.isLight ? '#b45309' : '#bfa98e'; ctx.font = '800 12.5px sans-serif'; ctx.fillText(cfg.prizeLabel, rx + 16, by + 28);
+        ctx.fillStyle = shell.isLight ? '#1c1205' : '#ffe066'; ctx.fillText(stFit(ctx, cfg.prizeValue, rw - 32, 26, 15), rx + 16, by + 68);
+        ctx.fillStyle = shell.isLight ? '#15803d' : '#a7f3d0'; ctx.fillText(stFit(ctx, cfg.footerNote, rw - 32, 13.5, 11), rx + 16, by + 98);
+      } else {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, `${cfg.subHeader} | ${cfg.prizeValue}`, W - shell.padL - shell.padR, 21, 14), W / 2, shell.topY + 28);
+        const names = [STATE?.staffUser?.username || 'Winner 1', 'Rat Friend 2', 'Rat Friend 3'];
+        names.forEach((nm, idx) => {
+          const cx = 132 + idx * 188, ay = shell.topY + 66, avS = 132;
+          ctx.save(); stRR(ctx, cx - avS/2, ay, avS, avS, 24); ctx.clip();
+          if (av) stCover(ctx, av, cx - avS/2, ay, avS, avS, 'center'); else { ctx.fillStyle = '#24190d'; ctx.fillRect(cx - avS/2, ay, avS, avS); }
+          ctx.restore();
+          stRR(ctx, cx - avS/2 - 2, ay - 2, avS + 4, avS + 4, 26); ctx.lineWidth = 3.8; ctx.strokeStyle = idx % 2 === 0 ? accent : '#38bdf8'; ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, nm, 174, 17, 12), cx, ay + avS + 26);
+        });
+        ctx.fillStyle = shell.isLight ? '#92400E' : '#ffe066'; ctx.font = '800 15px sans-serif';
+        ctx.fillText(cfg.multiFooter, W / 2, H - 56);
+      }
+      stDrawMascotDecor(ctx, W, H, { mascotImg, decor: cfg.decor, decorPos: cfg.decorPos, accent, topY: shell.topY, t, phase });
+      if (cfg.watermark && cfg.watermark !== 'OFF') {
+        ctx.textAlign = 'right'; ctx.fillStyle = shell.isLight ? 'rgba(120,53,15,0.65)' : 'rgba(255,248,235,0.56)'; ctx.font = '700 11.5px sans-serif';
+        ctx.fillText(cfg.watermark, W - shell.padR, H - 24);
+      }
+      stFinishCard(ctx, W, H, accent, cfg.foil, cfg.template, t, phase);
+    }
+
+    function drawPodiumPreview(canvas, cfg, now) {
+      const t = (now % 1150) / 1150, phase = t * Math.PI * 2;
+      const W = 640, H = 470;
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const ctx = canvas.getContext('2d');
+      const theme = stResolveTheme(cfg.theme);
+      const accent = stHex(cfg.accent, '#ffe066');
+      const textCol = stTextCol(cfg.textCol, cfg.template);
+      const bgImg = cfg.bgUrl ? stImg(cfg.bgUrl) : null;
+      const mascotImg = cfg.mascot && cfg.mascot !== 'none' ? stImg(ST_MASCOTS[cfg.mascot]) : null;
+      const king = stImg(ST_MASCOTS.king);
+      const av = stImg(STATE?.staffUser?.avatar || (SITE_BASE + '/pfp.jpg')) || stImg(SITE_BASE + '/pfp.jpg');
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); stRR(ctx, 4, 4, W - 8, H - 8, cfg.template === 'arcade' ? 30 : 24); ctx.clip();
+      const shell = stDrawShell(ctx, W, H, {
+        template: cfg.template, theme, accent, pattern: cfg.pattern, dim: cfg.dim,
+        bgImg, bgFocus: cfg.artFocus || 'center',
+        topTag: cfg.headerTag || 'CONTEST RESULTS',
+        cornerTag: cfg.cornerTag === 'OFF' ? '' : (cfg.cornerTag || theme.tag),
+        t, phase,
+      });
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, cfg.titleTxt, W - shell.padL - shell.padR, 28, 17), W / 2, shell.topY + 28);
+      if (cfg.subNote) {
+        ctx.fillStyle = shell.isLight ? '#92400E' : '#ffe066';
+        ctx.fillText(stFit(ctx, cfg.subNote, W - shell.padL - shell.padR, 14.5, 11), W / 2, shell.topY + 52);
+      }
+
+      const simN = STUDIO.evPodSim;
+      const me = STATE?.staffUser?.username || 'NOMI';
+      if (simN === 1) {
+        const avS = 148, cx = W / 2, ay = shell.topY + 86;
+        ctx.save(); stRR(ctx, cx - avS/2, ay, avS, avS, 28); ctx.clip();
+        if (av) stCover(ctx, av, cx - avS/2, ay, avS, avS, 'center'); ctx.restore();
+        stRR(ctx, cx - avS/2 - 2, ay - 2, avS + 4, avS + 4, 30); ctx.lineWidth = 4; ctx.strokeStyle = '#ffe066'; ctx.stroke();
+        if (king) ctx.drawImage(king, cx - 24, ay - 42 - Math.abs(Math.sin(phase)) * 5, 48, 48);
+        ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, me, W - 80, 28, 16), cx, ay + avS + 38);
+        ctx.fillStyle = shell.isLight ? '#b45309' : '#ffe066'; ctx.font = '800 16px sans-serif';
+        ctx.fillText('1ST PLACE  |  "Sample Entry"  (12 votes)', cx, ay + avS + 66);
+        stDrawMascotDecor(ctx, W, H, { mascotImg, decor: cfg.decor, decorPos: cfg.decorPos, accent, topY: shell.topY, t, phase });
+      } else {
+        const slots = simN === 2
+          ? [{ x: 108, y: 292, w: 196, h: 132, rank: '1ST', col: '#ffe066', nm: me, sc: '14 votes', first: true },
+             { x: 336, y: 326, w: 196, h: 98, rank: '2ND', col: '#e2e8f0', nm: 'Runner Up', sc: '9 votes', first: false }]
+          : [{ x: 40, y: 318, w: 176, h: 108, rank: '2ND', col: '#e2e8f0', nm: 'Artist 2', sc: '9 votes', first: false },
+             { x: 232, y: 282, w: 176, h: 144, rank: '1ST', col: '#ffe066', nm: me, sc: '14 votes', first: true },
+             { x: 424, y: 338, w: 176, h: 88, rank: '3RD', col: '#fb923c', nm: 'Artist 3', sc: '6 votes', first: false }];
+        for (const sl of slots) {
+          const cx = sl.x + sl.w / 2;
+          stRR(ctx, sl.x, sl.y, sl.w, sl.h, 16);
+          ctx.fillStyle = shell.isLight ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.52)'; ctx.fill();
+          ctx.strokeStyle = sl.col; ctx.lineWidth = 2.8; ctx.stroke();
+          ctx.fillStyle = shell.isLight && !sl.first ? '#475569' : sl.col; ctx.font = '900 28px sans-serif';
+          ctx.fillText(sl.rank, cx, sl.y + sl.h / 2 + 10);
+          const avS = sl.first ? 92 : 76, ay = sl.y - avS - 42;
+          ctx.save(); stRR(ctx, cx - avS/2, ay, avS, avS, 20); ctx.clip();
+          if (av) stCover(ctx, av, cx - avS/2, ay, avS, avS, 'center'); ctx.restore();
+          stRR(ctx, cx - avS/2 - 2, ay - 2, avS + 4, avS + 4, 22); ctx.lineWidth = 3.2; ctx.strokeStyle = sl.col; ctx.stroke();
+          if (sl.first && king) ctx.drawImage(king, cx - 20, ay - 34 - Math.abs(Math.sin(phase)) * 4, 40, 40);
+          ctx.fillStyle = textCol; ctx.fillText(stFit(ctx, sl.nm, sl.w - 8, 16, 11), cx, sl.y - 22);
+          ctx.fillStyle = shell.isLight ? '#92400E' : sl.col; ctx.font = '800 12.5px sans-serif'; ctx.fillText(sl.sc, cx, sl.y - 6);
+        }
+      }
+      if (cfg.watermark && cfg.watermark !== 'OFF') {
+        ctx.textAlign = 'right'; ctx.fillStyle = shell.isLight ? 'rgba(120,53,15,0.65)' : 'rgba(255,248,235,0.56)'; ctx.font = '700 11.5px sans-serif';
+        ctx.fillText(cfg.watermark, W - shell.padR, H - 20);
+      }
+      stFinishCard(ctx, W, H, accent, cfg.foil, cfg.template, t, phase);
+    }
+
+    function readGwDesign() {
       return {
         template: document.getElementById('gwTemplate').value,
         theme: document.getElementById('gwTheme').value,
+        art_layout: document.getElementById('gwArtLayout').value,
+        art_focus: document.getElementById('gwArtFocus').value,
         pattern: document.getElementById('gwPattern').value,
         foil: document.getElementById('gwFoil').value,
         mascot: document.getElementById('gwMascot').value,
+        decor: document.getElementById('gwDecor').value,
+        decor_pos: document.getElementById('gwDecorPos').value,
+        text_align: document.getElementById('gwAlign').value,
         accent: document.getElementById('gwAccent').value,
-        textCol: document.getElementById('gwTextCol').value,
+        text_color: document.getElementById('gwTextCol').value,
         dim: Number(document.getElementById('gwDim').value || 42),
-        mediaUrl: STUDIO.gwMediaUrl,
-        winnerPreview: STUDIO.gwPreviewMode === 'poster' ? '' : STUDIO.gwPreviewMode,
-        topTag: mystery ? 'MYSTERY GIVEAWAY' : 'COMMUNITY GIVEAWAY',
-        title: document.getElementById('gwTitle').value.trim() || 'WEEKEND CHEESE DROP',
-        subtitle: document.getElementById('gwDesc').value.trim() || 'A little something for the community',
-        boxLabel: mystery ? 'MYSTERY REWARD' : 'THE PRIZE',
-        boxValue: mystery ? 'HIDDEN UNTIL TIMER ENDS' : (document.getElementById('gwReward').value.trim() || '5,000 CHEESE CHIPS'),
-        footerNote: `${winners} WINNER SLOT${winners === 1 ? '' : 'S'}`,
-        ctaText: 'TAP ENTER BELOW TO JOIN',
+        media_id: STUDIO.media.gwMain.mediaId || '',
+        top_tag: document.getElementById('gwLblTop').value.trim(),
+        corner_tag: document.getElementById('gwLblCorner').value.trim(),
+        box_label: document.getElementById('gwLblBox').value.trim(),
+        box_value: document.getElementById('gwLblVal').value.trim(),
+        footer_note: document.getElementById('gwLblFoot').value.trim(),
+        cta_text: document.getElementById('gwLblCta').value.trim(),
+        watermark: document.getElementById('gwLblWm').value.trim(),
+        winner: {
+          template: document.getElementById('gwWinTemplate').value,
+          theme: document.getElementById('gwWinTheme').value,
+          pattern: document.getElementById('gwWinPattern').value,
+          foil: document.getElementById('gwWinFoil').value,
+          mascot: document.getElementById('gwWinMascot').value,
+          decor: document.getElementById('gwWinDecor').value,
+          decor_pos: document.getElementById('gwWinDecorPos').value,
+          inherit_bg: document.getElementById('gwWinInherit').checked,
+          accent: document.getElementById('gwWinAccent').value,
+          text_color: document.getElementById('gwWinTextCol').value,
+          dim: Number(document.getElementById('gwWinDim').value || 46),
+          media_id: STUDIO.media.gwWin.mediaId || '',
+          header_tag: document.getElementById('gwWinHdr').value.trim(),
+          corner_tag: document.getElementById('gwWinCorner').value.trim(),
+          sub_header: document.getElementById('gwWinSub').value.trim(),
+          prize_label: document.getElementById('gwWinPrLbl').value.trim(),
+          footer_note: document.getElementById('gwWinNote').value.trim(),
+          multi_footer: document.getElementById('gwWinMulti').value.trim(),
+          watermark: document.getElementById('gwWinWm').value.trim(),
+        },
       };
     }
 
-    function getEvPreviewCfg() {
-      const mode = document.getElementById('evMode').value;
+    function readEvDesign() {
       return {
         template: document.getElementById('evTemplate').value,
         theme: document.getElementById('evTheme').value,
+        art_layout: document.getElementById('evArtLayout').value,
+        art_focus: document.getElementById('evArtFocus').value,
         pattern: document.getElementById('evPattern').value,
         foil: document.getElementById('evFoil').value,
         mascot: document.getElementById('evMascot').value,
+        decor: document.getElementById('evDecor').value,
+        decor_pos: document.getElementById('evDecorPos').value,
+        text_align: document.getElementById('evAlign').value,
         accent: document.getElementById('evAccent').value,
-        textCol: document.getElementById('evTextCol').value,
+        text_color: document.getElementById('evTextCol').value,
         dim: Number(document.getElementById('evDim').value || 42),
-        mediaUrl: STUDIO.evMediaUrl,
-        topTag: mode === 'festival' ? 'FESTIVAL | LIVE NOW' : mode === 'live' ? 'LIVE EVENT | UPCOMING' : 'CONTEST | ENTRIES OPEN',
-        title: document.getElementById('evTitle').value.trim() || (mode === 'festival' ? 'SERVER FESTIVAL' : mode === 'live' ? 'COMMUNITY NIGHT' : 'FANART CONTEST'),
-        subtitle: document.getElementById('evDesc').value.trim() || 'Join in and have fun with the server!',
-        boxLabel: mode === 'contest' ? 'CONTEST PRIZE' : mode === 'festival' ? 'FESTIVAL GOAL' : 'EVENT LOCATION',
-        boxValue: mode === 'contest'
-          ? (document.getElementById('evPrize').value.trim() || 'COMMUNITY ENTRIES WELCOME')
-          : mode === 'festival'
-            ? `COLLECT ${document.getElementById('evStamps').value || 3} STAMPS`
-            : (document.getElementById('evLoc').value.trim() || 'DISCORD SERVER'),
-        footerNote: mode === 'contest' ? `${document.getElementById('evVoteMode').value.toUpperCase()} JUDGING` : mode === 'festival' ? 'SERVER-WIDE FESTIVAL' : 'COMMUNITY HANGOUT',
-        ctaText: mode === 'live' ? 'TAP GOING OR MAYBE BELOW TO RSVP' : mode === 'festival' ? 'JOIN THE FESTIVAL & COLLECT STAMPS' : 'TAP SUBMIT ENTRY BELOW TO COMPETE',
+        media_id: STUDIO.media.evMain.mediaId || '',
+        top_tag: document.getElementById('evLblTop').value.trim(),
+        corner_tag: document.getElementById('evLblCorner').value.trim(),
+        box_label: document.getElementById('evLblBox').value.trim(),
+        box_value: document.getElementById('evLblVal').value.trim(),
+        footer_note: document.getElementById('evLblFoot').value.trim(),
+        cta_text: document.getElementById('evLblCta').value.trim(),
+        watermark: document.getElementById('evLblWm').value.trim(),
+        podium: {
+          template: document.getElementById('evPodTemplate').value,
+          theme: document.getElementById('evPodTheme').value,
+          pattern: document.getElementById('evPodPattern').value,
+          foil: document.getElementById('evPodFoil').value,
+          mascot: document.getElementById('evPodMascot').value,
+          decor: document.getElementById('evPodDecor').value,
+          decor_pos: document.getElementById('evPodDecorPos').value,
+          inherit_bg: document.getElementById('evPodInherit').checked,
+          accent: document.getElementById('evPodAccent').value,
+          text_color: document.getElementById('evPodTextCol').value,
+          dim: Number(document.getElementById('evPodDim').value || 46),
+          media_id: STUDIO.media.evPod.mediaId || '',
+          header_tag: document.getElementById('evPodHdr').value.trim(),
+          corner_tag: document.getElementById('evPodCorner').value.trim(),
+          title_override: document.getElementById('evPodTitle').value.trim(),
+          subtitle_note: document.getElementById('evPodSub').value.trim(),
+          watermark: document.getElementById('evPodWm').value.trim(),
+        },
       };
+    }
+
+    function applyGwDesign(d) {
+      d = d || {};
+      document.getElementById('gwTemplate').value = d.template || 'foil';
+      document.getElementById('gwTheme').value = d.theme || 'auto';
+      document.getElementById('gwArtLayout').value = d.art_layout || 'top';
+      document.getElementById('gwArtFocus').value = d.art_focus || 'center';
+      document.getElementById('gwPattern').value = d.pattern || 'stripes';
+      document.getElementById('gwFoil').value = d.foil || 'gold';
+      document.getElementById('gwMascot').value = d.mascot ?? 'mouse';
+      document.getElementById('gwDecor').value = d.decor ?? 'sparkles';
+      document.getElementById('gwDecorPos').value = d.decor_pos || 'bottom-right';
+      document.getElementById('gwAlign').value = d.text_align || 'left';
+      document.getElementById('gwAccent').value = stHex(d.accent, '#ffb703');
+      document.getElementById('gwTextCol').value = stHex(d.text_color, '#fff8eb');
+      document.getElementById('gwDim').value = d.dim ?? 42;
+      document.getElementById('gwLblTop').value = d.top_tag || '';
+      document.getElementById('gwLblCorner').value = d.corner_tag || '';
+      document.getElementById('gwLblBox').value = d.box_label || '';
+      document.getElementById('gwLblVal').value = d.box_value || '';
+      document.getElementById('gwLblFoot').value = d.footer_note || '';
+      document.getElementById('gwLblCta').value = d.cta_text || '';
+      document.getElementById('gwLblWm').value = d.watermark || '';
+      const w = d.winner || {};
+      document.getElementById('gwWinTemplate').value = w.template || 'foil';
+      document.getElementById('gwWinTheme').value = w.theme || 'auto';
+      document.getElementById('gwWinPattern').value = w.pattern || 'stripes';
+      document.getElementById('gwWinFoil').value = w.foil || 'rainbow';
+      document.getElementById('gwWinMascot').value = w.mascot ?? 'king';
+      document.getElementById('gwWinDecor').value = w.decor ?? 'sparkles';
+      document.getElementById('gwWinDecorPos').value = w.decor_pos || 'bottom-right';
+      document.getElementById('gwWinInherit').checked = w.inherit_bg !== false;
+      document.getElementById('gwWinAccent').value = stHex(w.accent, '#ffe066');
+      document.getElementById('gwWinTextCol').value = stHex(w.text_color, '#fff8eb');
+      document.getElementById('gwWinDim').value = w.dim ?? 46;
+      document.getElementById('gwWinHdr').value = w.header_tag || '';
+      document.getElementById('gwWinCorner').value = w.corner_tag || '';
+      document.getElementById('gwWinSub').value = w.sub_header || '';
+      document.getElementById('gwWinPrLbl').value = w.prize_label || '';
+      document.getElementById('gwWinNote').value = w.footer_note || '';
+      document.getElementById('gwWinMulti').value = w.multi_footer || '';
+      document.getElementById('gwWinWm').value = w.watermark || '';
+    }
+
+    function applyEvDesign(d) {
+      d = d || {};
+      document.getElementById('evTemplate').value = d.template || 'foil';
+      document.getElementById('evTheme').value = d.theme || 'auto';
+      document.getElementById('evArtLayout').value = d.art_layout || 'top';
+      document.getElementById('evArtFocus').value = d.art_focus || 'center';
+      document.getElementById('evPattern').value = d.pattern || 'stripes';
+      document.getElementById('evFoil').value = d.foil || 'gold';
+      document.getElementById('evMascot').value = d.mascot ?? 'king';
+      document.getElementById('evDecor').value = d.decor ?? 'sparkles';
+      document.getElementById('evDecorPos').value = d.decor_pos || 'bottom-right';
+      document.getElementById('evAlign').value = d.text_align || 'left';
+      document.getElementById('evAccent').value = stHex(d.accent, '#c084fc');
+      document.getElementById('evTextCol').value = stHex(d.text_color, '#fff8eb');
+      document.getElementById('evDim').value = d.dim ?? 42;
+      document.getElementById('evLblTop').value = d.top_tag || '';
+      document.getElementById('evLblCorner').value = d.corner_tag || '';
+      document.getElementById('evLblBox').value = d.box_label || '';
+      document.getElementById('evLblVal').value = d.box_value || '';
+      document.getElementById('evLblFoot').value = d.footer_note || '';
+      document.getElementById('evLblCta').value = d.cta_text || '';
+      document.getElementById('evLblWm').value = d.watermark || '';
+      const p = d.podium || {};
+      document.getElementById('evPodTemplate').value = p.template || 'foil';
+      document.getElementById('evPodTheme').value = p.theme || 'auto';
+      document.getElementById('evPodPattern').value = p.pattern || 'stripes';
+      document.getElementById('evPodFoil').value = p.foil || 'rainbow';
+      document.getElementById('evPodMascot').value = p.mascot ?? 'king';
+      document.getElementById('evPodDecor').value = p.decor ?? 'trophy';
+      document.getElementById('evPodDecorPos').value = p.decor_pos || 'bottom-right';
+      document.getElementById('evPodInherit').checked = p.inherit_bg !== false;
+      document.getElementById('evPodAccent').value = stHex(p.accent, '#ffe066');
+      document.getElementById('evPodTextCol').value = stHex(p.text_color, '#fff8eb');
+      document.getElementById('evPodDim').value = p.dim ?? 46;
+      document.getElementById('evPodHdr').value = p.header_tag || '';
+      document.getElementById('evPodCorner').value = p.corner_tag || '';
+      document.getElementById('evPodTitle').value = p.title_override || '';
+      document.getElementById('evPodSub').value = p.subtitle_note || '';
+      document.getElementById('evPodWm').value = p.watermark || '';
     }
 
     function startStudioPreviewLoop() {
@@ -1756,11 +2376,85 @@
       function loop(now) {
         if (CUR_TAB === 'giveaways') {
           const c = document.getElementById('gwCanvas');
-          if (c) drawStudioPoster(c, getGwPreviewCfg(), now);
+          if (c) {
+            const d = readGwDesign();
+            const mystery = document.getElementById('gwMystery').checked;
+            const winners = Math.max(1, Number(document.getElementById('gwWinners').value || 1));
+            const title = document.getElementById('gwTitle').value.trim() || 'WEEKEND CHEESE DROP';
+            const reward = document.getElementById('gwReward').value.trim() || '5,000 CHEESE CHIPS';
+            if (STUDIO.gwCard === 'winner') {
+              const w = d.winner;
+              const bgUrl = STUDIO.media.gwWin.url || (w.inherit_bg ? STUDIO.media.gwMain.url : '');
+              drawWinnerPreview(c, {
+                template: w.template, theme: w.theme, pattern: w.pattern, foil: w.foil,
+                mascot: w.mascot, decor: w.decor, decorPos: w.decor_pos,
+                accent: w.accent, textCol: w.text_color, dim: w.dim, artFocus: d.art_focus, bgUrl,
+                headerTag: w.header_tag ? w.header_tag.toUpperCase() : '',
+                cornerTag: w.corner_tag ? w.corner_tag.toUpperCase() : '',
+                subHeader: (w.sub_header || title).toUpperCase(),
+                prizeLabel: (w.prize_label || 'PRIZE WON').toUpperCase(),
+                prizeValue: reward,
+                footerNote: w.footer_note || 'Claim your prize from the host!',
+                multiFooter: (w.multi_footer || 'CONGRATS TO ALL OUR WINNERS!').toUpperCase(),
+                watermark: w.watermark ? w.watermark.toUpperCase() : "MIKE'S FANCLUB",
+              }, now);
+            } else {
+              drawMainPosterPreview(c, {
+                template: d.template, theme: d.theme, artLayout: d.art_layout, artFocus: d.art_focus,
+                pattern: d.pattern, foil: d.foil, mascot: d.mascot, decor: d.decor, decorPos: d.decor_pos,
+                textAlign: d.text_align, accent: d.accent, textCol: d.text_color, dim: d.dim,
+                mediaUrl: STUDIO.media.gwMain.url,
+                topTag: d.top_tag ? d.top_tag.toUpperCase() : (mystery ? 'MYSTERY GIVEAWAY' : 'COMMUNITY GIVEAWAY'),
+                cornerTag: d.corner_tag ? d.corner_tag.toUpperCase() : '',
+                title,
+                subtitle: document.getElementById('gwDesc').value.trim() || 'A little something for the community',
+                boxLabel: (d.box_label || (mystery ? 'MYSTERY REWARD' : 'THE PRIZE')).toUpperCase(),
+                boxValue: d.box_value || (mystery ? 'HIDDEN UNTIL TIMER ENDS' : reward),
+                footerNote: (d.footer_note || `${winners} WINNER SLOT${winners === 1 ? '' : 'S'}`).toUpperCase(),
+                ctaText: d.cta_text ? d.cta_text.toUpperCase() : 'TAP ENTER BELOW TO JOIN',
+                watermark: d.watermark ? d.watermark.toUpperCase() : "MIKE'S FANCLUB",
+              }, now);
+            }
+          }
           STUDIO.raf = requestAnimationFrame(loop);
         } else if (CUR_TAB === 'events') {
           const c = document.getElementById('evCanvas');
-          if (c) drawStudioPoster(c, getEvPreviewCfg(), now);
+          if (c) {
+            const d = readEvDesign();
+            const mode = document.getElementById('evMode').value;
+            const title = document.getElementById('evTitle').value.trim() || (mode === 'festival' ? 'SERVER FESTIVAL' : mode === 'live' ? 'COMMUNITY NIGHT' : 'FANART CONTEST');
+            const prize = document.getElementById('evPrize').value.trim();
+            if (STUDIO.evCard === 'podium') {
+              const p = d.podium;
+              const bgUrl = STUDIO.media.evPod.url || (p.inherit_bg ? STUDIO.media.evMain.url : '');
+              drawPodiumPreview(c, {
+                template: p.template, theme: p.theme, pattern: p.pattern, foil: p.foil,
+                mascot: p.mascot, decor: p.decor, decorPos: p.decor_pos,
+                accent: p.accent, textCol: p.text_color, dim: p.dim, artFocus: d.art_focus, bgUrl,
+                headerTag: p.header_tag ? p.header_tag.toUpperCase() : 'CONTEST RESULTS',
+                cornerTag: p.corner_tag ? p.corner_tag.toUpperCase() : '',
+                titleTxt: (p.title_override || title).toUpperCase(),
+                subNote: p.subtitle_note || (prize ? `Prize: ${prize}` : ''),
+                watermark: p.watermark ? p.watermark.toUpperCase() : "MIKE'S FANCLUB",
+              }, now);
+            } else {
+              drawMainPosterPreview(c, {
+                template: d.template, theme: d.theme, artLayout: d.art_layout, artFocus: d.art_focus,
+                pattern: d.pattern, foil: d.foil, mascot: d.mascot, decor: d.decor, decorPos: d.decor_pos,
+                textAlign: d.text_align, accent: d.accent, textCol: d.text_color, dim: d.dim,
+                mediaUrl: STUDIO.media.evMain.url,
+                topTag: d.top_tag ? d.top_tag.toUpperCase() : (mode === 'festival' ? 'FESTIVAL | LIVE NOW' : mode === 'live' ? 'LIVE EVENT | UPCOMING' : 'CONTEST | ENTRIES OPEN'),
+                cornerTag: d.corner_tag ? d.corner_tag.toUpperCase() : '',
+                title,
+                subtitle: document.getElementById('evDesc').value.trim() || 'Join in and have fun with the server!',
+                boxLabel: (d.box_label || (mode === 'contest' ? 'CONTEST PRIZE' : mode === 'festival' ? 'FESTIVAL GOAL' : 'EVENT LOCATION')).toUpperCase(),
+                boxValue: d.box_value || (mode === 'contest' ? (prize || 'COMMUNITY ENTRIES WELCOME') : mode === 'festival' ? `COLLECT ${document.getElementById('evStamps').value || 3} STAMPS` : (document.getElementById('evLoc').value.trim() || 'DISCORD SERVER')),
+                footerNote: (d.footer_note || (mode === 'contest' ? `${document.getElementById('evVoteMode').value.toUpperCase()} JUDGING` : mode === 'festival' ? 'SERVER-WIDE FESTIVAL' : 'COMMUNITY HANGOUT')).toUpperCase(),
+                ctaText: d.cta_text ? d.cta_text.toUpperCase() : (mode === 'live' ? 'TAP GOING OR MAYBE BELOW TO RSVP' : mode === 'festival' ? 'JOIN THE FESTIVAL & COLLECT STAMPS' : 'TAP SUBMIT ENTRY BELOW TO COMPETE'),
+                watermark: d.watermark ? d.watermark.toUpperCase() : "MIKE'S FANCLUB",
+              }, now);
+            }
+          }
           STUDIO.raf = requestAnimationFrame(loop);
         } else {
           STUDIO.raf = null;
@@ -1769,71 +2463,97 @@
       STUDIO.raf = requestAnimationFrame(loop);
     }
 
-    function setGwPreviewMode(m) {
-      STUDIO.gwPreviewMode = m;
-      document.getElementById('gwPrevModePoster').classList.toggle('on', m === 'poster');
-      document.getElementById('gwPrevModeWin1').classList.toggle('on', m === 'winner1');
-      document.getElementById('gwPrevModeWin3').classList.toggle('on', m === 'winner3');
+    function setGwEditorCard(card) {
+      STUDIO.gwCard = card;
+      document.getElementById('gwSubMainBtn').classList.toggle('on', card === 'main');
+      document.getElementById('gwSubWinBtn').classList.toggle('on', card === 'winner');
+      document.getElementById('gwDesignMain').classList.toggle('hide', card !== 'main');
+      document.getElementById('gwDesignWinner').classList.toggle('hide', card !== 'winner');
+      document.getElementById('gwWinSimRow').classList.toggle('hide', card !== 'winner');
       syncGwPreview();
     }
+    function setGwWinSim(n) {
+      STUDIO.gwWinSim = n;
+      document.getElementById('gwSim1Btn').classList.toggle('on', n === 1);
+      document.getElementById('gwSim3Btn').classList.toggle('on', n === 3);
+      syncGwPreview();
+    }
+    function setEvEditorCard(card) {
+      STUDIO.evCard = card;
+      document.getElementById('evSubMainBtn').classList.toggle('on', card === 'main');
+      document.getElementById('evSubPodBtn').classList.toggle('on', card === 'podium');
+      document.getElementById('evDesignMain').classList.toggle('hide', card !== 'main');
+      document.getElementById('evDesignPodium').classList.toggle('hide', card !== 'podium');
+      document.getElementById('evPodSimRow').classList.toggle('hide', card !== 'podium');
+      syncEvPreview();
+    }
+    function setEvPodSim(n) {
+      STUDIO.evPodSim = n;
+      document.getElementById('evPod1Btn').classList.toggle('on', n === 1);
+      document.getElementById('evPod2Btn').classList.toggle('on', n === 2);
+      document.getElementById('evPod3Btn').classList.toggle('on', n === 3);
+      syncEvPreview();
+    }
+    function togglePreviewPin(which) {
+      const box = document.getElementById(which + 'PreviewBox');
+      const btn = document.getElementById(which + 'PinBtn');
+      const on = box.classList.toggle('pinned');
+      btn.textContent = on ? 'Pin: ON' : 'Pin: OFF';
+    }
 
-    function roleName(id) {
-      const r = (STATE?.roles || []).find(x => x.id === id);
-      return r ? '@' + r.name : '';
-    }
-    function chanName(id) {
-      const c = (STATE?.channels || []).find(x => x.id === id);
-      return c ? '#' + c.name : '#channel';
-    }
+    function roleName(id) { const r = (STATE?.roles || []).find(x => x.id === id); return r ? '@' + r.name : ''; }
+    function chanName(id) { const c = (STATE?.channels || []).find(x => x.id === id); return c ? '#' + c.name : '#channel'; }
 
     function syncGwPreview() {
+      const mock = document.getElementById('gwDiscordMock');
+      const reward = document.getElementById('gwReward').value.trim() || 'Prize';
+      if (STUDIO.gwCard === 'winner') {
+        mock.innerHTML = `<div class="dc-mock-out">🎉 <b>Congratulations @Winner!</b> You won <b>${esc(reward)}</b>!</div>
+          <div class="dc-mock-card" style="border-left-color:${esc(document.getElementById('gwWinAccent').value)}">
+            <div><b>Prize:</b> ${esc(reward)} | <b>Host:</b> @${esc(STATE?.staffUser?.username || 'You')}</div>
+            <div class="dc-mock-meta">Full-width animated Winner Card above + real Discord mention ping!</div>
+          </div>`;
+        return;
+      }
       const out = document.getElementById('gwOutside').value.trim();
       const accent = document.getElementById('gwAccent').value || '#ffb703';
       const req = document.getElementById('gwReqRole').value;
       const excl = document.getElementById('gwExclRole').value;
       const bonus = document.getElementById('gwBonusRole').value;
-      const exStaff = document.getElementById('gwExStaff').checked;
-      const showPart = document.getElementById('gwShowPart').checked;
-      const dur = document.getElementById('gwDuration').value.trim() || '2d';
-      const ch = document.getElementById('gwChannel').value;
-
       const rules = [];
       if (req) rules.push('needs ' + roleName(req));
       if (excl) rules.push('excludes ' + roleName(excl));
-      if (exStaff) rules.push('no staff entries');
+      if (document.getElementById('gwExStaff').checked) rules.push('no staff entries');
       if (bonus) rules.push('bonus: ' + roleName(bonus) + ' (2x)');
-
-      const mock = document.getElementById('gwDiscordMock');
-      if (STUDIO.gwPreviewMode !== 'poster') {
-        mock.innerHTML = `<div class="dc-mock-out">🎉 <b>Congratulations @Winner!</b> You won <b>${esc(document.getElementById('gwReward').value.trim() || 'Prize')}</b>!</div>
-          <div class="dc-mock-card" style="border-left-color:#ffe066"><div><b>Prize:</b> ${esc(document.getElementById('gwReward').value.trim() || 'Prize')} | <b>Host:</b> @${esc(STATE?.staffUser?.username || 'You')}</div><div class="dc-mock-meta">Paired with the animated Winner Celebration Card above + real Discord winner ping!</div></div>`;
-        return;
-      }
       mock.innerHTML = `
         ${out ? `<div class="dc-mock-out">${esc(out)}</div>` : ''}
         <div class="dc-mock-card" style="border-left-color:${esc(accent)}">
           <div><b>Host:</b> @${esc(STATE?.staffUser?.username || 'You')}</div>
           ${rules.length ? `<div class="dc-mock-meta">${esc(rules.join(' | '))}</div>` : ''}
-          <div class="dc-mock-meta">Ends in ${esc(dur)} • Posting in ${esc(chanName(ch))}</div>
+          <div class="dc-mock-meta">Ends in ${esc(document.getElementById('gwDuration').value.trim() || '2d')} • Full-width GIF in ${esc(chanName(document.getElementById('gwChannel').value))}</div>
         </div>
         <div class="dc-mock-btns">
           <span class="dc-mock-btn blurple">Enter</span>
-          ${showPart ? '<span class="dc-mock-btn">Participants (0)</span>' : ''}
+          ${document.getElementById('gwShowPart').checked ? '<span class="dc-mock-btn">Participants (0)</span>' : ''}
         </div>`;
     }
 
     function syncEvPreview() {
+      const mock = document.getElementById('evDiscordMock');
       const mode = document.getElementById('evMode').value;
-      document.getElementById('evModeBadge').textContent = mode.toUpperCase();
+      if (STUDIO.evCard === 'podium') {
+        mock.innerHTML = `<div class="dc-mock-out">🎉 <b>Contest Winners: @Winner!</b></div>
+          <div class="dc-mock-card" style="border-left-color:${esc(document.getElementById('evPodAccent').value)}">
+            <div><b>1st:</b> Entry #1 by @${esc(STATE?.staffUser?.username || 'Winner')}</div>
+            <div class="dc-mock-meta">Full-width animated Podium GIF posted straight to Discord!</div>
+          </div>`;
+        return;
+      }
       const out = document.getElementById('evOutside').value.trim();
       const accent = document.getElementById('evAccent').value || '#c084fc';
       const autoCat = document.getElementById('evAutoCat').checked;
       const annCh = autoCat ? document.getElementById('evAnnCh').value : document.getElementById('evMainCh').value;
       const afterCat = (STATE?.categories || []).find(c => c.id === document.getElementById('evAfterCat').value);
-      const acc = document.getElementById('evAccessRole').value;
-      const excl = document.getElementById('evExclRole').value;
-      const exStaff = document.getElementById('evExStaff').checked;
-
       const lines = [];
       if (mode === 'contest') {
         lines.push(`<b>Judging:</b> ${esc(document.getElementById('evVoteMode').value)}${document.getElementById('evAnon').checked ? ' (anonymous)' : ''}`);
@@ -1843,23 +2563,18 @@
       } else {
         const loc = document.getElementById('evLoc').value.trim();
         if (loc) lines.push(`<b>Where:</b> ${esc(loc)}`);
-        lines.push(`<b>Going (0):</b> none yet`);
+        lines.push('<b>Going (0):</b> none yet');
       }
       lines.push(`<b>Host:</b> @${esc(STATE?.staffUser?.username || 'You')}`);
       const meta = [];
-      if (autoCat) meta.push(`Auto-category under "${afterCat ? afterCat.name : 'THE BURROW'}"`);
-      meta.push(`Announcement in ${chanName(annCh)}`);
-      if (acc) meta.push('access: ' + roleName(acc));
-      if (excl) meta.push('excluded: ' + roleName(excl));
-      if (exStaff) meta.push('staff excluded');
-
+      if (autoCat) meta.push(`Category under "${afterCat ? afterCat.name : 'THE BURROW'}"`);
+      meta.push(`Posts in ${chanName(annCh)}`);
       const btns = mode === 'contest'
         ? '<span class="dc-mock-btn blurple">Submit Entry</span>'
         : mode === 'festival'
           ? '<span class="dc-mock-btn blurple">Join festival</span><span class="dc-mock-btn">My stamps</span>'
           : '<span class="dc-mock-btn green">Going (0)</span><span class="dc-mock-btn">Maybe (0)</span><span class="dc-mock-btn red">Can\'t go</span><span class="dc-mock-btn">Start thread</span>';
-
-      document.getElementById('evDiscordMock').innerHTML = `
+      mock.innerHTML = `
         ${out ? `<div class="dc-mock-out">${esc(out)}</div>` : ''}
         <div class="dc-mock-card" style="border-left-color:${esc(accent)}">
           ${lines.map(l => `<div>${l}</div>`).join('')}
@@ -1879,81 +2594,13 @@
         <div class="dc-mock-card" style="border-left-color:#38bdf8">
           ${title ? `<div style="font-weight:800;font-size:14px;margin-bottom:4px">${esc(title)}</div>` : ''}
           <div style="white-space:pre-wrap">${esc(msg)}</div>
-          ${STUDIO.rmImageUrl ? `<img src="${esc(STUDIO.rmImageUrl)}" style="max-width:220px;border-radius:6px;margin-top:8px;display:block" />` : ''}
+          ${STUDIO.media.rm.url ? `<img src="${esc(STUDIO.media.rm.url)}" style="max-width:220px;border-radius:6px;margin-top:8px;display:block" />` : ''}
           <div class="dc-mock-meta">Posting in ${esc(chanName(ch))}${when ? ' at ' + esc(when.replace('T', ' ')) : ''}</div>
         </div>
         <div class="dc-mock-btns"><span class="dc-mock-btn green">Done</span><span class="dc-mock-btn">Snooze 1d</span></div>`;
     }
 
-    function populateDiscordDropdowns() {
-      const channels = STATE.channels || [];
-      const categories = STATE.categories || [];
-      const roles = STATE.roles || [];
-
-      const chOpts = (optBlank) => (optBlank ? `<option value="">${optBlank}</option>` : '') +
-        channels.map(c => `<option value="${esc(c.id)}">#${esc(c.name)}${c.parent_name ? ' (' + esc(c.parent_name) + ')' : ''}</option>`).join('');
-      const roleOpts = (blank) => `<option value="">${blank}</option>` +
-        roles.map(r => `<option value="${esc(r.id)}">@${esc(r.name)}</option>`).join('');
-      const catOpts = `<option value="">Auto-find THE BURROW</option>` +
-        categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-
-      const fillSel = (id, html, keepVal = true) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const prev = keepVal ? el.value : '';
-        el.innerHTML = html;
-        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
-      };
-
-      fillSel('gwChannel', chOpts(false));
-      fillSel('evAnnCh', chOpts(false));
-      fillSel('evMainCh', chOpts(false));
-      fillSel('evSubCh', chOpts('None (button on announcement)'));
-      fillSel('evRevCh', chOpts('None (auto-approve)'));
-      fillSel('rmChannel', chOpts(false));
-      fillSel('evAfterCat', catOpts);
-
-      // Auto-select THE BURROW if nothing picked yet
-      const afterEl = document.getElementById('evAfterCat');
-      if (afterEl && !afterEl.value) {
-        const burrow = categories.find(c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').includes('burrow'));
-        if (burrow) afterEl.value = burrow.id;
-      }
-
-      for (const rid of ['gwReqRole', 'gwExclRole', 'gwBonusRole', 'evAccessRole', 'evExclRole', 'evFestPingRole', 'evFestRewRole', 'rmPingRole']) {
-        fillSel(rid, roleOpts('None'));
-      }
-      fillSel('gwPingInsert', roleOpts('+ Insert @Role ping...'), false);
-      fillSel('evPingInsert', roleOpts('+ Insert @Role ping...'), false);
-    }
-
-    function insertRolePing(inputId, sel) {
-      if (!sel.value) return;
-      const inp = document.getElementById(inputId);
-      inp.value = (inp.value ? inp.value + ' ' : '') + `<@&${sel.value}>`;
-      sel.value = '';
-      if (inputId === 'gwOutside') syncGwPreview();
-      else syncEvPreview();
-    }
-
-    function onEvModeChange() {
-      const m = document.getElementById('evMode').value;
-      document.getElementById('evContestFields').classList.toggle('hide', m !== 'contest');
-      document.getElementById('evFestFields').classList.toggle('hide', m !== 'festival');
-      document.getElementById('evLiveFields').classList.toggle('hide', m !== 'live');
-      document.getElementById('evPrizeWrap').classList.toggle('hide', m !== 'contest');
-      document.getElementById('evLocWrap').classList.toggle('hide', m !== 'live');
-      document.getElementById('evAnonWrap').classList.toggle('hide', m !== 'contest');
-      syncEvPreview();
-    }
-
-    function toggleEvAutoCat() {
-      const on = document.getElementById('evAutoCat').checked;
-      document.getElementById('evAutoCatFields').classList.toggle('hide', !on);
-      document.getElementById('evManualChFields').classList.toggle('hide', on);
-      syncEvPreview();
-    }
-
+    // LOCAL-ONLY IMAGE PICKING (Previews instantly with zero CORS & zero wasted DB rows!)
     function compressStudioFile(file) {
       return new Promise((resolve, reject) => {
         if (file.type === 'image/gif' && file.size <= 1_800_000) {
@@ -1981,54 +2628,156 @@
       });
     }
 
-    async function uploadStudioMedia(input, target) {
+    async function pickLocalMedia(input, slot) {
       const file = input.files?.[0];
       if (!file) return;
-      const stEl = document.getElementById(target + 'ArtStatus');
-      stEl.textContent = 'Uploading...';
       try {
         const dataUrl = await compressStudioFile(file);
-        const res = await api('POST', { action: 'upload_community_media', image: dataUrl });
-        if (target === 'gw') {
-          STUDIO.gwMediaId = res.id; STUDIO.gwMediaUrl = res.url;
-          document.getElementById('gwClearArtBtn').classList.remove('hide');
-          syncGwPreview();
-        } else if (target === 'ev') {
-          STUDIO.evMediaId = res.id; STUDIO.evMediaUrl = res.url;
-          document.getElementById('evClearArtBtn').classList.remove('hide');
-          syncEvPreview();
-        } else {
-          STUDIO.rmImageUrl = res.url;
-          document.getElementById('rmClearArtBtn').classList.remove('hide');
-          syncRmPreview();
-        }
-        stEl.textContent = 'Artwork ready!';
-        toast('Artwork uploaded (no Discord storage channel needed!)');
-      } catch (e) {
-        stEl.textContent = '';
-        toast(e.message, true);
-      } finally { input.value = ''; }
+        STUDIO.media[slot] = { dataUrl, mediaId: '', url: dataUrl };
+        document.getElementById(slot + 'ClearBtn').classList.remove('hide');
+        document.getElementById(slot + 'ArtStatus').textContent = 'Preview ready (uploads on publish)';
+        if (slot.startsWith('gw')) syncGwPreview();
+        else if (slot.startsWith('ev')) syncEvPreview();
+        else syncRmPreview();
+      } catch (e) { toast(e.message, true); }
+      finally { input.value = ''; }
     }
 
-    function clearStudioMedia(target) {
-      if (target === 'gw') {
-        STUDIO.gwMediaId = ''; STUDIO.gwMediaUrl = '';
-        document.getElementById('gwClearArtBtn').classList.add('hide');
-        document.getElementById('gwArtStatus').textContent = '';
-        syncGwPreview();
-      } else if (target === 'ev') {
-        STUDIO.evMediaId = ''; STUDIO.evMediaUrl = '';
-        document.getElementById('evClearArtBtn').classList.add('hide');
-        document.getElementById('evArtStatus').textContent = '';
-        syncEvPreview();
-      } else {
-        STUDIO.rmImageUrl = '';
-        document.getElementById('rmClearArtBtn').classList.add('hide');
-        document.getElementById('rmArtStatus').textContent = '';
-        syncRmPreview();
+    function clearLocalMedia(slot) {
+      STUDIO.media[slot] = { dataUrl: '', mediaId: '', url: '' };
+      const clr = document.getElementById(slot + 'ClearBtn');
+      const st = document.getElementById(slot + 'ArtStatus');
+      if (clr) clr.classList.add('hide');
+      if (st) st.textContent = '';
+      if (slot.startsWith('gw')) syncGwPreview();
+      else if (slot.startsWith('ev')) syncEvPreview();
+      else syncRmPreview();
+    }
+
+    async function ensureSlotUploaded(slot) {
+      const m = STUDIO.media[slot];
+      if (!m || !m.dataUrl) return m?.mediaId || '';
+      const res = await api('POST', { action: 'upload_community_media', image: m.dataUrl });
+      STUDIO.media[slot] = { dataUrl: '', mediaId: res.id, url: res.url };
+      return res.id;
+    }
+
+    function populateDiscordDropdowns() {
+      const channels = STATE.channels || [], categories = STATE.categories || [], roles = STATE.roles || [];
+      const chOpts = (blank) => (blank ? `<option value="">${blank}</option>` : '') +
+        channels.map(c => `<option value="${esc(c.id)}">#${esc(c.name)}${c.parent_name ? ' (' + esc(c.parent_name) + ')' : ''}</option>`).join('');
+      const roleOpts = (blank) => `<option value="">${blank}</option>` +
+        roles.map(r => `<option value="${esc(r.id)}">@${esc(r.name)}</option>`).join('');
+      const catOpts = `<option value="">Auto-find THE BURROW</option>` +
+        categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      const fill = (id, html, keep = true) => {
+        const el = document.getElementById(id); if (!el) return;
+        const prev = keep ? el.value : ''; el.innerHTML = html;
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      };
+      for (const cid of ['gwChannel', 'evAnnCh', 'evMainCh', 'rmChannel', 'annChan']) fill(cid, chOpts(false));
+      fill('evSubCh', chOpts('None (button on announcement)'));
+      fill('evRevCh', chOpts('None (auto-approve)'));
+      fill('evAfterCat', catOpts);
+      const afterEl = document.getElementById('evAfterCat');
+      if (afterEl && !afterEl.value) {
+        const burrow = categories.find(c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').includes('burrow'));
+        if (burrow) afterEl.value = burrow.id;
       }
+      for (const rid of ['gwReqRole', 'gwExclRole', 'gwBonusRole', 'evAccessRole', 'evExclRole', 'evFestPingRole', 'evFestRewRole', 'rmPingRole']) fill(rid, roleOpts('None'));
+      fill('gwPingInsert', roleOpts('+ Insert @Role ping...'), false);
+      fill('evPingInsert', roleOpts('+ Insert @Role ping...'), false);
     }
 
+    function insertRolePing(inputId, sel) {
+      if (!sel.value) return;
+      const inp = document.getElementById(inputId);
+      inp.value = (inp.value ? inp.value + ' ' : '') + `<@&${sel.value}>`;
+      sel.value = '';
+      if (inputId === 'gwOutside') syncGwPreview(); else syncEvPreview();
+    }
+
+    function onEvModeChange() {
+      const m = document.getElementById('evMode').value;
+      document.getElementById('evContestFields').classList.toggle('hide', m !== 'contest');
+      document.getElementById('evFestFields').classList.toggle('hide', m !== 'festival');
+      document.getElementById('evLiveFields').classList.toggle('hide', m !== 'live');
+      document.getElementById('evPrizeWrap').classList.toggle('hide', m !== 'contest');
+      document.getElementById('evLocWrap').classList.toggle('hide', m !== 'live');
+      document.getElementById('evAnonWrap').classList.toggle('hide', m !== 'contest');
+      syncEvPreview();
+    }
+    function toggleEvAutoCat() {
+      const on = document.getElementById('evAutoCat').checked;
+      document.getElementById('evAutoCatFields').classList.toggle('hide', !on);
+      document.getElementById('evManualChFields').classList.toggle('hide', on);
+      syncEvPreview();
+    }
+
+    // PRESETS & STORAGE
+    function renderStorageStats() {
+      const st = STATE.storageStats || {};
+      const el = document.getElementById('storageStatsLine');
+      if (!el) return;
+      const mb = (Number(st.mediaKb || 0) / 1024).toFixed(2);
+      el.textContent = `Stored artwork: ${st.mediaCount || 0} file(s) (~${st.mediaKb || 0} KB / ${mb} MB)  |  Finished logs: ${st.finishedGiveaways || 0} giveaways, ${st.finishedEvents || 0} events, ${st.finishedReminders || 0} reminders. Discord permanently hosts all posted GIFs, so purging old media never breaks past Discord cards!`;
+    }
+    async function purgeStorage(purgeLogs) {
+      if (purgeLogs && !confirm('Delete all ended/cancelled giveaway & event logs AND all unused uploaded images? (Active giveaways/events and past Discord messages stay 100% intact.)')) return;
+      try {
+        const r = await api('POST', { action: 'studio_purge_storage', maxAgeDays: purgeLogs ? 0 : 7, purgeFinishedLogs: purgeLogs });
+        toast(r.msg); loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function deleteRecord(kind, id) {
+      if (!confirm(`Delete this finished ${kind} record and free its stored images?`)) return;
+      try { const r = await api('POST', { action: 'studio_delete_record', kind, id }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
+    }
+    function renderPresetDropdowns() {
+      const p = STATE.studioPresets || { giveaway: {}, event: {} };
+      const fillP = (selId, map) => {
+        const el = document.getElementById(selId); if (!el) return;
+        const names = Object.keys(map || {}).sort();
+        el.innerHTML = '<option value="">Load Design Preset...</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      };
+      fillP('gwPresetSel', p.giveaway);
+      fillP('evPresetSel', p.event);
+    }
+    async function saveStudioPreset(kind) {
+      const inp = document.getElementById(kind === 'event' ? 'evPresetName' : 'gwPresetName');
+      const name = inp.value.trim();
+      if (!name) { toast('Enter a preset name first', true); return; }
+      const design = kind === 'event' ? readEvDesign() : readGwDesign();
+      try {
+        const r = await api('POST', { action: 'studio_save_preset', kind, name, design });
+        STATE.studioPresets = r.presets;
+        inp.value = '';
+        renderPresetDropdowns();
+        toast(r.msg);
+      } catch (e) { toast(e.message, true); }
+    }
+    function loadStudioPreset(kind) {
+      const sel = document.getElementById(kind === 'event' ? 'evPresetSel' : 'gwPresetSel');
+      const name = sel.value;
+      const d = STATE.studioPresets?.[kind]?.[name];
+      if (!d) return;
+      if (kind === 'event') { applyEvDesign(d); syncEvPreview(); }
+      else { applyGwDesign(d); syncGwPreview(); }
+      toast(`Loaded preset "${name}"!`);
+    }
+    async function deleteStudioPreset(kind) {
+      const sel = document.getElementById(kind === 'event' ? 'evPresetSel' : 'gwPresetSel');
+      const name = sel.value;
+      if (!name || !confirm(`Delete preset "${name}"?`)) return;
+      try {
+        const r = await api('POST', { action: 'studio_delete_preset', kind, name });
+        STATE.studioPresets = r.presets;
+        renderPresetDropdowns();
+        toast(r.msg);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // GIVEAWAY CRUD
     function resetGwStudio() {
       STUDIO.gwEditId = null;
       document.getElementById('gwEditBanner').classList.add('hide');
@@ -2042,21 +2791,14 @@
       document.getElementById('gwMystery').checked = false;
       document.getElementById('gwExStaff').checked = false;
       document.getElementById('gwShowPart').checked = true;
-      document.getElementById('gwTemplate').value = 'foil';
-      document.getElementById('gwTheme').value = 'auto';
-      document.getElementById('gwPattern').value = 'stripes';
-      document.getElementById('gwFoil').value = 'gold';
-      document.getElementById('gwMascot').value = 'mouse';
-      document.getElementById('gwAccent').value = '#ffb703';
-      document.getElementById('gwTextCol').value = '#fff8eb';
-      document.getElementById('gwDim').value = 42;
-      clearStudioMedia('gw');
-      syncGwPreview();
+      applyGwDesign({});
+      clearLocalMedia('gwMain');
+      clearLocalMedia('gwWin');
+      setGwEditorCard('main');
     }
 
     function editGwInStudio(id) {
-      const g = (STATE.giveaways || []).find(x => x.id === id);
-      if (!g) return;
+      const g = (STATE.giveaways || []).find(x => x.id === id); if (!g) return;
       STUDIO.gwEditId = g.id;
       document.getElementById('gwEditBanner').classList.remove('hide');
       document.getElementById('gwEditLabel').textContent = `Editing live giveaway "${g.title}" (${g.id})`;
@@ -2075,28 +2817,30 @@
       document.getElementById('gwExStaff').checked = Boolean(g.exclude_staff);
       document.getElementById('gwShowPart').checked = g.show_participants !== false;
       const d = g.design || {};
-      document.getElementById('gwTemplate').value = d.template || 'foil';
-      document.getElementById('gwTheme').value = d.theme || 'auto';
-      document.getElementById('gwPattern').value = d.pattern || 'stripes';
-      document.getElementById('gwFoil').value = d.foil || 'gold';
-      document.getElementById('gwMascot').value = d.mascot || 'mouse';
-      document.getElementById('gwAccent').value = d.accent || ('#' + (Number(g.color || 0xffb703) & 0xffffff).toString(16).padStart(6, '0'));
-      document.getElementById('gwTextCol').value = d.text_color || '#fff8eb';
-      document.getElementById('gwDim').value = d.dim ?? 42;
+      applyGwDesign(d);
       if (d.media_id) {
-        STUDIO.gwMediaId = d.media_id;
-        STUDIO.gwMediaUrl = `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.media_id)}`;
-        document.getElementById('gwClearArtBtn').classList.remove('hide');
-        document.getElementById('gwArtStatus').textContent = 'Custom artwork loaded';
-      } else clearStudioMedia('gw');
+        STUDIO.media.gwMain = { dataUrl: '', mediaId: d.media_id, url: `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.media_id)}` };
+        document.getElementById('gwMainClearBtn').classList.remove('hide');
+        document.getElementById('gwMainArtStatus').textContent = 'Saved artwork loaded';
+      } else clearLocalMedia('gwMain');
+      if (d.winner?.media_id) {
+        STUDIO.media.gwWin = { dataUrl: '', mediaId: d.winner.media_id, url: `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.winner.media_id)}` };
+        document.getElementById('gwWinClearBtn').classList.remove('hide');
+        document.getElementById('gwWinArtStatus').textContent = 'Saved winner bg loaded';
+      } else clearLocalMedia('gwWin');
       syncGwPreview();
-      document.getElementById('gwCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('gwPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function submitGiveawayStudio() {
       const btn = document.getElementById('gwPublishBtn');
       btn.disabled = true;
+      const oldTxt = btn.textContent;
+      btn.textContent = 'Rendering & Publishing...';
       try {
+        await ensureSlotUploaded('gwMain');
+        await ensureSlotUploaded('gwWin');
+        const design = readGwDesign();
         const payload = {
           title: document.getElementById('gwTitle').value.trim() || 'Giveaway',
           reward: document.getElementById('gwReward').value.trim() || 'TBA',
@@ -2112,17 +2856,7 @@
           mystery: document.getElementById('gwMystery').checked,
           exclude_staff: document.getElementById('gwExStaff').checked,
           show_participants: document.getElementById('gwShowPart').checked,
-          design: {
-            template: document.getElementById('gwTemplate').value,
-            theme: document.getElementById('gwTheme').value,
-            pattern: document.getElementById('gwPattern').value,
-            foil: document.getElementById('gwFoil').value,
-            mascot: document.getElementById('gwMascot').value,
-            accent: document.getElementById('gwAccent').value,
-            text_color: document.getElementById('gwTextCol').value,
-            dim: Number(document.getElementById('gwDim').value || 42),
-            media_id: STUDIO.gwMediaId || '',
-          },
+          design,
         };
         const r = STUDIO.gwEditId
           ? await api('POST', { action: 'studio_giveaway_update', id: STUDIO.gwEditId, payload })
@@ -2130,7 +2864,7 @@
         toast(r.msg);
         resetGwStudio();
         loadData();
-      } catch (e) { toast(e.message, true); }
+      } catch (e) { toast(e.message, true); btn.textContent = oldTxt; }
       finally { btn.disabled = false; }
     }
 
@@ -2154,15 +2888,16 @@
             ${g.status === 'active' ? `<button class="btn red sm" onclick="gwAction('studio_giveaway_cancel','${esc(g.id)}')">Cancel</button>` : ''}
             ${g.status === 'ended' ? `<button class="btn blue sm" onclick="gwAction('studio_giveaway_reroll','${esc(g.id)}')">Reroll</button>` : ''}
             ${g.status === 'ended' && !g.paid_by ? `<button class="btn green sm" onclick="gwAction('studio_giveaway_paid','${esc(g.id)}')">Mark Paid</button>` : ''}
+            ${g.status !== 'active' ? `<button class="btn red sm" onclick="deleteRecord('giveaway','${esc(g.id)}')">Delete</button>` : ''}
           </div>
         </div>`).join('');
     }
-
     async function gwAction(action, id) {
       if (action === 'studio_giveaway_cancel' && !confirm('Cancel this giveaway?')) return;
       try { const r = await api('POST', { action, id }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
     }
 
+    // EVENT CRUD
     function resetEvStudio() {
       STUDIO.evEditId = null;
       document.getElementById('evEditBanner').classList.add('hide');
@@ -2174,13 +2909,14 @@
       document.getElementById('evOutside').value = '';
       document.getElementById('evAutoCat').checked = true;
       toggleEvAutoCat();
-      clearStudioMedia('ev');
-      syncEvPreview();
+      applyEvDesign({});
+      clearLocalMedia('evMain');
+      clearLocalMedia('evPod');
+      setEvEditorCard('main');
     }
 
     function editEvInStudio(id) {
-      const ev = (STATE.events || []).find(x => x.id === id);
-      if (!ev) return;
+      const ev = (STATE.events || []).find(x => x.id === id); if (!ev) return;
       STUDIO.evEditId = ev.id;
       document.getElementById('evEditBanner').classList.remove('hide');
       document.getElementById('evEditLabel').textContent = `Editing live ${ev.mode} "${ev.title}" (${ev.id})`;
@@ -2200,28 +2936,30 @@
       document.getElementById('evExStaff').checked = Boolean(cfg.exclude_staff);
       document.getElementById('evAnon').checked = cfg.anonymous !== false;
       const d = ev.design || {};
-      document.getElementById('evTemplate').value = d.template || 'foil';
-      document.getElementById('evTheme').value = d.theme || 'auto';
-      document.getElementById('evPattern').value = d.pattern || 'stripes';
-      document.getElementById('evFoil').value = d.foil || 'gold';
-      document.getElementById('evMascot').value = d.mascot || 'king';
-      document.getElementById('evAccent').value = d.accent || ('#' + (Number(ev.color || 0xc084fc) & 0xffffff).toString(16).padStart(6, '0'));
-      document.getElementById('evTextCol').value = d.text_color || '#fff8eb';
-      document.getElementById('evDim').value = d.dim ?? 42;
+      applyEvDesign(d);
       if (d.media_id) {
-        STUDIO.evMediaId = d.media_id;
-        STUDIO.evMediaUrl = `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.media_id)}`;
-        document.getElementById('evClearArtBtn').classList.remove('hide');
-        document.getElementById('evArtStatus').textContent = 'Custom artwork loaded';
-      } else clearStudioMedia('ev');
+        STUDIO.media.evMain = { dataUrl: '', mediaId: d.media_id, url: `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.media_id)}` };
+        document.getElementById('evMainClearBtn').classList.remove('hide');
+        document.getElementById('evMainArtStatus').textContent = 'Saved artwork loaded';
+      } else clearLocalMedia('evMain');
+      if (d.podium?.media_id) {
+        STUDIO.media.evPod = { dataUrl: '', mediaId: d.podium.media_id, url: `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(d.podium.media_id)}` };
+        document.getElementById('evPodClearBtn').classList.remove('hide');
+        document.getElementById('evPodArtStatus').textContent = 'Saved podium bg loaded';
+      } else clearLocalMedia('evPod');
       syncEvPreview();
-      document.getElementById('evCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('evPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function submitEventStudio() {
       const btn = document.getElementById('evPublishBtn');
       btn.disabled = true;
+      const oldTxt = btn.textContent;
+      btn.textContent = 'Rendering & Publishing...';
       try {
+        await ensureSlotUploaded('evMain');
+        await ensureSlotUploaded('evPod');
+        const design = readEvDesign();
         const mode = document.getElementById('evMode').value;
         const autoCat = document.getElementById('evAutoCat').checked;
         const liveStartRaw = document.getElementById('evLiveStart').value;
@@ -2253,17 +2991,7 @@
           anonymous: document.getElementById('evAnon').checked,
           sync_discord: document.getElementById('evSyncDc').checked,
           outside_msg: document.getElementById('evOutside').value.trim(),
-          design: {
-            template: document.getElementById('evTemplate').value,
-            theme: document.getElementById('evTheme').value,
-            pattern: document.getElementById('evPattern').value,
-            foil: document.getElementById('evFoil').value,
-            mascot: document.getElementById('evMascot').value,
-            accent: document.getElementById('evAccent').value,
-            text_color: document.getElementById('evTextCol').value,
-            dim: Number(document.getElementById('evDim').value || 42),
-            media_id: STUDIO.evMediaId || '',
-          },
+          design,
         };
         const r = STUDIO.evEditId
           ? await api('POST', { action: 'studio_event_update', id: STUDIO.evEditId, payload })
@@ -2271,7 +2999,7 @@
         toast(r.msg);
         resetEvStudio();
         loadData();
-      } catch (e) { toast(e.message, true); }
+      } catch (e) { toast(e.message, true); btn.textContent = oldTxt; }
       finally { btn.disabled = false; }
     }
 
@@ -2296,11 +3024,11 @@
             ${e.status === 'active' ? `<button class="btn blue sm" onclick="evAdvance('${esc(e.id)}')">${nextLbl}</button>` : ''}
             ${e.status === 'active' && e.category_id ? `<button class="btn red sm" onclick="evCancel('${esc(e.id)}', true)">Cancel &amp; Delete Channels</button>` : ''}
             ${e.status === 'active' ? `<button class="btn sec sm" onclick="evCancel('${esc(e.id)}', false)">Cancel${e.category_id ? ' (Keep Ch)' : ''}</button>` : ''}
+            ${e.status !== 'active' ? `<button class="btn red sm" onclick="deleteRecord('event','${esc(e.id)}')">Delete</button>` : ''}
           </div>
         </div>`;
       }).join('');
     }
-
     async function evAdvance(id) {
       try { const r = await api('POST', { action: 'studio_event_advance', id }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
     }
@@ -2309,6 +3037,7 @@
       try { const r = await api('POST', { action: 'studio_event_cancel', id, deleteChannels: delCh }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
     }
 
+    // REMINDERS CRUD
     function resetRmStudio() {
       STUDIO.rmEditId = null;
       document.getElementById('rmEditBanner').classList.add('hide');
@@ -2317,13 +3046,10 @@
       document.getElementById('rmMsg').value = '';
       document.getElementById('rmWhen').value = '';
       document.getElementById('rmPingRole').value = '';
-      clearStudioMedia('rm');
-      syncRmPreview();
+      clearLocalMedia('rm');
     }
-
     function editRmInStudio(id) {
-      const r = (STATE.reminders || []).find(x => x.id === id);
-      if (!r) return;
+      const r = (STATE.reminders || []).find(x => x.id === id); if (!r) return;
       STUDIO.rmEditId = r.id;
       document.getElementById('rmEditBanner').classList.remove('hide');
       document.getElementById('rmEditLabel').textContent = `Editing reminder (${r.id})`;
@@ -2334,38 +3060,38 @@
       document.getElementById('rmMsg').value = r.message || '';
       if (r.fire_at) {
         const dt = new Date(r.fire_at);
-        const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        document.getElementById('rmWhen').value = local;
+        document.getElementById('rmWhen').value = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       }
       if (r.image_url) {
-        STUDIO.rmImageUrl = r.image_url;
-        document.getElementById('rmClearArtBtn').classList.remove('hide');
+        STUDIO.media.rm = { dataUrl: '', mediaId: '', url: r.image_url };
+        document.getElementById('rmClearBtn').classList.remove('hide');
         document.getElementById('rmArtStatus').textContent = 'Image attached';
-      } else clearStudioMedia('rm');
+      } else clearLocalMedia('rm');
       syncRmPreview();
     }
-
     async function submitReminderStudio() {
       const whenVal = document.getElementById('rmWhen').value;
       if (!whenVal) { toast('Pick a future date & time first', true); return; }
       try {
+        let imgUrl = STUDIO.media.rm.url || '';
+        if (STUDIO.media.rm.dataUrl) {
+          const mid = await ensureSlotUploaded('rm');
+          imgUrl = `${API_BASE}/api/poster?type=media&id=${encodeURIComponent(mid)}`;
+        }
         const payload = {
           channel_id: document.getElementById('rmChannel').value,
           ping_role_id: document.getElementById('rmPingRole').value,
           title: document.getElementById('rmTitle').value.trim(),
           message: document.getElementById('rmMsg').value.trim(),
-          image_url: STUDIO.rmImageUrl || '',
+          image_url: imgUrl,
           fire_at: new Date(whenVal).toISOString(),
         };
         const r = STUDIO.rmEditId
           ? await api('POST', { action: 'studio_reminder_update', id: STUDIO.rmEditId, payload })
           : await api('POST', { action: 'studio_reminder_create', payload });
-        toast(r.msg);
-        resetRmStudio();
-        loadData();
+        toast(r.msg); resetRmStudio(); loadData();
       } catch (e) { toast(e.message, true); }
     }
-
     function renderRemindersList() {
       const list = STATE.reminders || [];
       const pendCnt = list.filter(r => r.status === 'pending').length;
@@ -2384,14 +3110,13 @@
             ${r.status === 'pending' ? `<button class="btn sec sm" onclick="editRmInStudio('${esc(r.id)}')">Edit</button>` : ''}
             ${r.status === 'pending' ? `<button class="btn green sm" onclick="rmAction('studio_reminder_send_now','${esc(r.id)}')">Send Now</button>` : ''}
             ${r.status === 'pending' ? `<button class="btn red sm" onclick="rmAction('studio_reminder_cancel','${esc(r.id)}')">Cancel</button>` : ''}
+            ${r.status !== 'pending' ? `<button class="btn red sm" onclick="deleteRecord('reminder','${esc(r.id)}')">Delete</button>` : ''}
           </div>
         </div>`).join('');
     }
-
     async function rmAction(action, id) {
       try { const r = await api('POST', { action, id }); toast(r.msg); loadData(); } catch (e) { toast(e.message, true); }
     }
-
     async function syncBotCommands() {
       toast('Syncing Discord slash commands...');
       try { const r = await api('POST', { action: 'sync_commands' }); toast(r.msg); } catch (e) { toast(e.message, true); }
