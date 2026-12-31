@@ -375,10 +375,22 @@
     .gate-card img { width: 68px; height: 68px; border-radius: 18px; border: 2px solid var(--accent); margin-bottom: 10px; object-fit: cover; }
     .gate-card h1 { font-size: 1.25rem; color: var(--accent-hi); margin-bottom: 6px; }
     .gate-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  
+    .arc-box.cur-arc { border-color: var(--border-hi); }
+    .arc-hdr { gap: 4px; flex-wrap: wrap; }
+    .arc-hdr-title { flex: 1; min-width: 70px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-act { background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 2px 5px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .mini-act:hover { color: var(--text); border-color: var(--border-hi); }
+    .mini-act.del:hover { color: #fff; background: var(--danger); border-color: var(--danger); }
+    .fp-img-strip { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
+    .fp-img-chip { position: relative; width: 64px; height: 64px; border-radius: 9px; overflow: hidden; border: 1px solid var(--border-hi); background: var(--bg-2); }
+    .fp-img-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fp-img-chip button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(244,63,94,0.92); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; line-height: 1; }
+    .goal-edit-btn { background: none; border: none; color: var(--accent-hi); text-decoration: underline dotted; font: inherit; font-weight: 850; cursor: pointer; padding: 0; }
   </style>
 </head>
 <body>
-  <!-- AUTH GATEKEEPER SCREEN (Strictly Creator + Server Admins Only!) -->
+  <!-- AUTH GATEKEEPER SCREEN (Creator + Server Admins Only) -->
   <div id="gateScreen" class="gate-wrap">
     <div class="gate-card">
       <img src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
@@ -391,7 +403,7 @@
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE APP (Hidden until Discord role verified!) -->
+  <!-- MAIN WORKSPACE APP -->
   <div id="appWrap" class="hide">
     <header class="topbar">
       <div class="topbar-in">
@@ -463,9 +475,15 @@
             </div>
 
             <div class="card">
-              <h3><span>✅ Creator &amp; Admin To-Do List</span><span class="badge purple" id="todoDoneBadge">0/0 done</span></h3>
+              <h3>
+                <span>✅ Creator &amp; Admin To-Do List</span>
+                <span class="btns" style="gap:5px;">
+                  <span class="badge purple" id="todoDoneBadge">0/0 done</span>
+                  <button class="btn sm sec" onclick="clearDoneTodos()">Clear Done</button>
+                </span>
+              </h3>
               <div class="grid-f" style="margin-bottom:7px;">
-                <input id="todoTitleInp" placeholder="Add a task..." style="background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 9px;font-size:0.82rem;" />
+                <input id="todoTitleInp" placeholder="Add a task..." style="background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 9px;font-size:0.82rem;" onkeydown="if(event.key==='Enter')addTodoItem()" />
                 <div class="btns" style="gap:5px;">
                   <select id="todoCatSel" style="flex:1;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;font-size:0.76rem;">
                     <option value="Writing">✍️ Writing</option>
@@ -488,7 +506,13 @@
 
           <div>
             <div class="card">
-              <h3><span>🕒 Recently Did</span><button class="btn sm sec" onclick="showView('snapshots')">Snapshots</button></h3>
+              <h3>
+                <span>🕒 Recently Did</span>
+                <span class="btns" style="gap:5px;">
+                  <button class="btn sm sec" onclick="clearActivityLog()">Clear</button>
+                  <button class="btn sm sec" onclick="showView('snapshots')">Snapshots</button>
+                </span>
+              </h3>
               <div id="dashActivityList"></div>
             </div>
 
@@ -516,6 +540,7 @@
               <button class="btn sm ok" onclick="openAddNodeModal()">+ Add Lore Block</button>
               <button class="btn sm blue" id="connectModeBtn" onclick="toggleConnectMode()">🔗 Connect Blocks: OFF</button>
               <button class="btn sm sec" id="tlModeBtn" onclick="toggleTimelineLanes()">⏳ Timeline Lanes: OFF</button>
+              <button class="btn sm sec" onclick="renameEraLanes()">✏️ Era Names</button>
               <button class="btn sm sec" onclick="autoLayoutNodes()">✨ Auto-Arrange</button>
             </div>
             <div class="btns">
@@ -530,12 +555,7 @@
             <div class="space-stars"></div>
             <div class="space-grid-dots"></div>
             <div id="spaceWorld" class="space-world">
-              <div class="space-timeline-lanes">
-                <div class="era-lane" style="left:40px;"><span class="era-lane-lbl">Era 1</span></div>
-                <div class="era-lane" style="left:380px;"><span class="era-lane-lbl">Era 2</span></div>
-                <div class="era-lane" style="left:720px;"><span class="era-lane-lbl">Era 3</span></div>
-                <div class="era-lane" style="left:1060px;"><span class="era-lane-lbl">Era 4</span></div>
-              </div>
+              <div class="space-timeline-lanes" id="spaceEraLanes"></div>
               <svg id="spaceSvg"></svg>
               <div id="spaceNodesLayer"></div>
             </div>
@@ -552,7 +572,7 @@
       <!-- VIEW 2: STORY & PARTS WRITER -->
       <section id="v-writer" class="view">
         <div class="goal-bar-wrap writer-extras">
-          <span>🎯 <b>Word Goal:</b> <span id="goalProgressTxt">0 / 500 words</span></span>
+          <span>🎯 <b>Word Goal:</b> <button class="goal-edit-btn" id="goalProgressTxt" onclick="editDailyGoal()" title="Tap to change word goal">0 / 500 words</button></span>
           <div class="goal-track"><div class="goal-fill" id="goalFillBar" style="width:0%"></div></div>
           <div class="btns" style="gap:4px;">
             <button class="btn sm sec" onclick="setWriteFont('serif')">Serif</button>
@@ -595,7 +615,7 @@
               </div>
             </div>
 
-            <input id="partTitleInp" class="title-inp" placeholder="Chapter, character, or lore part title..." oninput="onWriterInput()" />
+            <input id="partTitleInp" class="title-inp" placeholder="Type a title to start writing right away..." oninput="onWriterInput()" />
 
             <div class="fmt-bar">
               <button class="fmt-btn" onclick="wrapText('**','**')"><b>B</b></button>
@@ -606,7 +626,7 @@
               <button class="fmt-btn" onclick="insertLine('\n---\n')">── Break</button>
             </div>
 
-            <textarea id="partBodyInp" class="writing-paper" placeholder="Start writing here... Auto-saves locally immediately and syncs to cloud every 20 seconds." oninput="onWriterInput()"></textarea>
+            <textarea id="partBodyInp" class="writing-paper" placeholder="Just start typing — a new story part will be created automatically in your selected Arc. Auto-saves every 20 seconds." oninput="onWriterInput()"></textarea>
 
             <div class="writer-extras" style="margin-top:10px;">
               <div class="fld" style="margin-bottom:0;">
@@ -673,12 +693,13 @@
             </div>
 
             <div class="fld">
-              <label>Attached Images (up to 4 — 0 KB DB)</label>
+              <label>Attached Images (up to 4 — tap ✕ on any image to remove)</label>
               <div class="btns">
                 <label class="btn sm sec" style="cursor:pointer;">🖼️ Attach Artwork<input type="file" accept="image/*" style="display:none;" onchange="addForumImage(this)" /></label>
-                <button class="btn sm red" onclick="if(CUR_FP()){CUR_FP().images=[];syncForumDraft();}">Clear Images</button>
+                <button class="btn sm red" onclick="if(CUR_FP()){CUR_FP().images=[];renderForumTagsAndSections();syncForumDraft();}">Clear All</button>
                 <span id="fpImgCnt" style="font-size:0.74rem;color:var(--ok);"></span>
               </div>
+              <div class="fp-img-strip" id="fpImgStrip"></div>
             </div>
 
             <div style="padding:10px;border-radius:11px;background:var(--bg-2);border:1px solid var(--border);margin-bottom:10px;">
@@ -707,14 +728,18 @@
       <!-- VIEW 4: IDEA CORKBOARD -->
       <section id="v-ideas" class="view">
         <div class="card">
-          <h3><span>💡 Idea Corkboard</span></h3>
+          <h3 id="ideaFormHdr"><span>💡 Idea Corkboard</span></h3>
+          <input type="hidden" id="ideaEditId" />
           <div class="grid-f">
             <div class="fld"><label>Idea Title</label><input id="ideaTitleInp" placeholder="Short title..." /></div>
             <div class="fld"><label>Lane</label><select id="ideaLaneSel"><option value="spark">✨ Raw Sparks</option><option value="cooking">🔥 Cooking</option><option value="ready">✅ Ready</option></select></div>
             <div class="fld"><label>Color</label><select id="ideaTagSel"><option value="gold">Character</option><option value="purple">Plot Twist</option><option value="blue">Location</option><option value="ok">Visual</option></select></div>
           </div>
           <div class="fld"><label>Notes</label><textarea id="ideaNoteInp" rows="2" placeholder="Rough thought or outline..."></textarea></div>
-          <button class="btn ok sm" onclick="addIdeaCard()">+ Pin Idea</button>
+          <div class="btns">
+            <button class="btn ok sm" id="ideaSaveBtn" onclick="addIdeaCard()">+ Pin Idea</button>
+            <button class="btn sec sm hide" id="ideaCancelBtn" onclick="cancelIdeaEdit()">Cancel Edit</button>
+          </div>
         </div>
         <div class="cork-cols" id="corkboardCols"></div>
       </section>
@@ -782,6 +807,7 @@
         <label>Thumbnail Image (optional)</label>
         <div class="btns">
           <label class="btn sm sec" style="cursor:pointer;">📁 Upload<input type="file" accept="image/*" style="display:none;" onchange="pickNodeThumb(this)" /></label>
+          <button class="btn sm red" onclick="TEMP_NODE_THUMB='';document.getElementById('nmThumbStat').textContent='Cleared'">Clear</button>
           <span id="nmThumbStat" style="font-size:0.74rem;color:var(--ok);"></span>
         </div>
       </div>
@@ -805,14 +831,15 @@
       secret:    { label: "Secret",    col: "#c084fc", glow: "rgba(192,132,252,0.32)", emoji: "🔒" },
     };
 
-    // COMPLETELY CLEAN EMPTY STARTING WORKSPACE (Zero fake examples!)
     function createCleanWorkspace() {
       return {
+        activeArcId: "arc_1",
         activePartId: "",
         activeForumId: "",
         dailyGoal: 500,
         selectedNodeId: "",
         sharedNote: "",
+        eraNames: ["Era 1", "Era 2", "Era 3", "Era 4"],
         todos: [],
         activity: [],
         nodes: [],
@@ -835,6 +862,7 @@
     let CONNECT_MODE = false, CONNECT_FROM = null, TIMELINE_LANES = false, TEMP_NODE_THUMB = "";
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const jsEsc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const actorName = () => AUTH?.user?.username || "Creator";
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 2800); }
     function logActivity(icon, text) {
@@ -866,7 +894,7 @@
       return d;
     }
 
-    // ===== LIVE 20-SECOND CLOUD AUTOSAVE + LOCAL CRASH BACKUP =====
+    // ===== 20s CLOUD AUTOSAVE + LOCAL CRASH BACKUP =====
     function markDirty() {
       DIRTY = true;
       try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ ts: Date.now(), ws: WS })); } catch {}
@@ -906,7 +934,6 @@
     }, 1000);
     addEventListener("beforeunload", () => { if (DIRTY) { try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ ts: Date.now(), ws: WS })); } catch {} } });
 
-    // Image compressor + zero-storage upload via /api/lore upload_asset
     function compressToDataUrl(file) {
       return new Promise((resolve, reject) => {
         if (file.type === "image/gif") { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.onerror = reject; fr.readAsDataURL(file); return; }
@@ -969,9 +996,9 @@
         : "Clean workspace ready — start a Story Part, drop blocks onto your Lore Space Map, or draft a #MiKE-LORE post.";
 
       const pend = [
-        ...pendingParts.map(p => ({ badge: p.status.toUpperCase(), cls: p.status === "polishing" ? "ok" : "gold", title: p.title, sub: `Story Part • ${countWords(p.body)} words`, btn: "✍️ Resume", act: `WS.activePartId='${esc(p.id)}';showView('writer')` })),
-        ...draftForums.map(f => ({ badge: "FORUM DRAFT", cls: "purple", title: f.title, sub: `#MiKE-LORE Draft`, btn: "📢 Edit & Send", act: `WS.activeForumId='${esc(f.id)}';showView('forum')` })),
-        ...readyIdeas.map(i => ({ badge: "READY IDEA", cls: "ok", title: i.title, sub: i.note.slice(0, 60), btn: "→ Turn Into Part", act: `promoteIdea('${esc(i.id)}')` })),
+        ...pendingParts.map(p => ({ badge: p.status.toUpperCase(), cls: p.status === "polishing" ? "ok" : "gold", title: p.title, sub: `Story Part • ${countWords(p.body)} words`, btn: "✍️ Resume", act: `WS.activePartId='${jsEsc(p.id)}';showView('writer')` })),
+        ...draftForums.map(f => ({ badge: "FORUM DRAFT", cls: "purple", title: f.title, sub: `#MiKE-LORE Draft`, btn: "📢 Edit & Send", act: `WS.activeForumId='${jsEsc(f.id)}';showView('forum')` })),
+        ...readyIdeas.map(i => ({ badge: "READY IDEA", cls: "ok", title: i.title, sub: (i.note || "").slice(0, 60), btn: "→ Turn Into Part", act: `promoteIdea('${jsEsc(i.id)}')` })),
       ];
       document.getElementById("pendCountBadge").textContent = `${pend.length} pending`;
       document.getElementById("dashPendingList").innerHTML = pend.length
@@ -982,18 +1009,42 @@
       document.getElementById("todoDoneBadge").textContent = `${doneCnt}/${WS.todos.length} done`;
       const sorted = [...WS.todos].sort((a, b) => Number(a.done) - Number(b.done));
       document.getElementById("dashTodoList").innerHTML = sorted.length
-        ? sorted.map(t => `<div class="todo-item ${t.done ? "done" : ""}"><input class="todo-chk" type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo('${esc(t.id)}')"/><div style="flex:1;min-width:0;"><div class="todo-txt" style="font-weight:800;font-size:0.83rem;">${esc(t.text)}</div><div style="margin-top:3px;display:flex;gap:5px;"><span class="badge">${esc(t.cat)}</span><span class="badge purple">${esc(t.who)}</span></div></div><button class="btn sm sec" style="padding:3px 7px;" onclick="deleteTodo('${esc(t.id)}')">✕</button></div>`).join("")
+        ? sorted.map(t => `<div class="todo-item ${t.done ? "done" : ""}"><input class="todo-chk" type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo('${jsEsc(t.id)}')"/><div style="flex:1;min-width:0;"><div class="todo-txt" style="font-weight:800;font-size:0.83rem;">${esc(t.text)}</div><div style="margin-top:3px;display:flex;gap:5px;"><span class="badge">${esc(t.cat)}</span><span class="badge purple">${esc(t.who)}</span></div></div><div class="btns" style="gap:4px;"><button class="mini-act" title="Edit task" onclick="editTodo('${jsEsc(t.id)}')">✏️</button><button class="mini-act del" title="Delete task" onclick="deleteTodo('${jsEsc(t.id)}')">✕</button></div></div>`).join("")
         : `<div style="font-size:0.8rem;color:var(--muted);">No to-dos yet.</div>`;
 
-      document.getElementById("dashActivityList").innerHTML = (WS.activity || []).slice(0, 8).map(a => `<div class="act-row"><div class="act-ico">${esc(a.icon || "✨")}</div><div style="flex:1;min-width:0;"><div><b>${esc(a.who)}</b> ${esc(a.text)}</div><div style="font-size:0.71rem;color:var(--muted);">${esc(a.at)}</div></div></div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">Your recent edits and publishes will show up here.</div>`;
+      document.getElementById("dashActivityList").innerHTML = (WS.activity || []).slice(0, 10).map((a, i) => `<div class="act-row"><div class="act-ico">${esc(a.icon || "✨")}</div><div style="flex:1;min-width:0;"><div><b>${esc(a.who)}</b> ${esc(a.text)}</div><div style="font-size:0.71rem;color:var(--muted);">${esc(a.at)}</div></div><button class="mini-act del" title="Remove" onclick="deleteActivity(${i})">✕</button></div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">Your recent edits and publishes will show up here.</div>`;
       document.getElementById("sharedNoteInp").value = WS.sharedNote || "";
     }
     function addTodoItem() { const inp = document.getElementById("todoTitleInp"), text = inp.value.trim(); if (!text) return; WS.todos.unshift({ id: "td"+Date.now(), text, cat: document.getElementById("todoCatSel").value, who: document.getElementById("todoWhoSel").value, done: false }); inp.value = ""; logActivity("📌", `Added task "${text}"`); markDirty(); renderDashboard(); }
+    function editTodo(id) { const t = WS.todos.find(x => x.id === id); if (!t) return; const next = prompt("Edit task text:", t.text); if (next === null || !next.trim()) return; t.text = next.trim(); markDirty(); renderDashboard(); }
     function toggleTodo(id) { const t = WS.todos.find(x => x.id === id); if (!t) return; t.done = !t.done; if (t.done) logActivity("✅", `Finished "${t.text}"`); markDirty(); renderDashboard(); }
     function deleteTodo(id) { WS.todos = WS.todos.filter(x => x.id !== id); markDirty(); renderDashboard(); }
+    function clearDoneTodos() { const before = WS.todos.length; WS.todos = WS.todos.filter(t => !t.done); if (WS.todos.length !== before) { markDirty(); renderDashboard(); toast("Cleared completed tasks"); } }
+    function deleteActivity(idx) { WS.activity.splice(idx, 1); markDirty(); renderDashboard(); }
+    function clearActivityLog() { if (!WS.activity.length || !confirm("Clear the recent activity feed?")) return; WS.activity = []; markDirty(); renderDashboard(); }
     function onSharedNoteInput() { WS.sharedNote = document.getElementById("sharedNoteInp").value; markDirty(); }
 
     // ===== VIEW 1: COSMIC LORE UNIVERSE MAP =====
+    function getEraNames() { return Array.isArray(WS.eraNames) && WS.eraNames.length === 4 ? WS.eraNames : ["Era 1", "Era 2", "Era 3", "Era 4"]; }
+    function renderEraLanes() {
+      const names = getEraNames();
+      const pos = [40, 380, 720, 1060];
+      document.getElementById("spaceEraLanes").innerHTML = names.map((nm, i) => `<div class="era-lane" style="left:${pos[i]}px;"><span class="era-lane-lbl">${esc(nm)}</span></div>`).join("");
+      const sel = document.getElementById("nmEra");
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = names.map((nm, i) => `<option value="${i}">${esc(nm)}</option>`).join("");
+        sel.value = cur || "0";
+      }
+    }
+    function renameEraLanes() {
+      const cur = getEraNames();
+      const raw = prompt("Rename the 4 Timeline Era lanes (comma-separated):", cur.join(", "));
+      if (raw === null) return;
+      const parts = raw.split(",").map(s => s.trim()).filter(Boolean);
+      WS.eraNames = [0,1,2,3].map(i => parts[i] || cur[i] || `Era ${i+1}`);
+      markDirty(); renderSpaceMap(); toast("Updated Era lane names!");
+    }
     function applySpaceCamera() { document.getElementById("spaceWorld").style.transform = `translate(${SPACE_CAM.x}px, ${SPACE_CAM.y}px) scale(${SPACE_CAM.scale})`; document.getElementById("zoomLbl").textContent = Math.round(SPACE_CAM.scale * 100) + "%"; }
     function zoomSpace(d) { SPACE_CAM.scale = Math.max(0.45, Math.min(1.6, Math.round((SPACE_CAM.scale + d) * 100) / 100)); applySpaceCamera(); }
     function fitSpaceView() {
@@ -1021,16 +1072,19 @@
         const x1 = a.x+98, y1 = a.y+56, x2 = b.x+98, y2 = b.y+56, mx = (x1+x2)/2, my = (y1+y2)/2, dx = x2-x1, dy = y2-y1;
         const bend = Math.min(48, Math.hypot(dx, dy)*0.14), cx = mx - dy*0.08, cy = my + (dx >= 0 ? -bend : bend);
         const col = (NODE_STYLES[a.type] || NODE_STYLES.character).col, lbl = esc(e.label || "related"), lw = Math.max(54, lbl.length*6.5 + 16);
-        out += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.24" stroke-width="7"/><path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.92" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrHead)"/><g class="edge-pill" onclick="editEdge('${esc(e.id)}')"><rect x="${(cx+mx)/2-lw/2}" y="${(cy+my)/2-11}" width="${lw}" height="22" rx="11" fill="#17121d" stroke="${col}" stroke-width="1.3"/><text x="${(cx+mx)/2}" y="${(cy+my)/2+4}" text-anchor="middle" fill="#fff8eb" font-size="10.5" font-weight="800" font-family="sans-serif">${lbl}</text></g>`;
+        out += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.24" stroke-width="7"/><path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.92" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrHead)"/><g class="edge-pill" onclick="editEdge('${jsEsc(e.id)}')"><rect x="${(cx+mx)/2-lw/2}" y="${(cy+my)/2-11}" width="${lw}" height="22" rx="11" fill="#17121d" stroke="${col}" stroke-width="1.3"/><text x="${(cx+mx)/2}" y="${(cy+my)/2+4}" text-anchor="middle" fill="#fff8eb" font-size="10.5" font-weight="800" font-family="sans-serif">${lbl}</text></g>`;
       }
       svg.innerHTML = out;
     }
     function editEdge(id) { const idx = WS.edges.findIndex(x => x.id === id); if (idx === -1) return; const next = prompt("Rename link label (leave blank to delete):", WS.edges[idx].label); if (next === null) return; if (!next.trim()) WS.edges.splice(idx, 1); else WS.edges[idx].label = next.trim().slice(0, 26); markDirty(); renderSpaceMap(); }
     function renderSpaceMap() {
+      renderEraLanes();
+      const eraNames = getEraNames();
       document.getElementById("spaceNodesLayer").innerHTML = WS.nodes.map(n => {
         const st = NODE_STYLES[n.type] || NODE_STYLES.character, cnt = WS.edges.filter(e => e.from === n.id || e.to === n.id).length;
         const av = n.img ? `<img src="${esc(n.img)}" alt=""/>` : esc(n.emoji || st.emoji);
-        return `<div class="lore-node ${n.id===WS.selectedNodeId?"selected":""} ${n.id===CONNECT_FROM?"connect-src":""}" data-nid="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--node-col:${st.col};--node-glow:${st.glow};"><div class="node-hdr"><div class="node-av">${av}</div><div style="min-width:0;flex:1;"><div class="node-type" style="color:${st.col};">${st.label} • Era ${Number(n.era||0)+1}</div><div class="node-title">${esc(n.title)}</div></div></div><div class="node-desc">${esc(n.desc || "")}</div><div class="node-foot"><span>🔗 ${cnt}</span><span>${n.partId?"✍️ Part":"Block"}</span></div></div>`;
+        const eraLbl = eraNames[Math.max(0, Math.min(3, Number(n.era||0)))] || `Era ${Number(n.era||0)+1}`;
+        return `<div class="lore-node ${n.id===WS.selectedNodeId?"selected":""} ${n.id===CONNECT_FROM?"connect-src":""}" data-nid="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--node-col:${st.col};--node-glow:${st.glow};"><div class="node-hdr"><div class="node-av">${av}</div><div style="min-width:0;flex:1;"><div class="node-type" style="color:${st.col};">${st.label} • ${esc(eraLbl)}</div><div class="node-title">${esc(n.title)}</div></div></div><div class="node-desc">${esc(n.desc || "")}</div><div class="node-foot"><span>🔗 ${cnt}</span><span>${n.partId?"✍️ Part":"Block"}</span></div></div>`;
       }).join("");
       renderSpaceEdges(); applySpaceCamera();
       document.getElementById("spaceCountsLbl").textContent = `${WS.nodes.length} blocks • ${WS.edges.length} links`;
@@ -1041,7 +1095,7 @@
       if (!n) { box.innerHTML = `<span style="color:var(--muted);font-size:0.8rem;">Tap <b>+ Add Lore Block</b> to start mapping characters, chapters, locations, and secrets.</span>`; return; }
       const st = NODE_STYLES[n.type] || NODE_STYLES.character;
       const conns = WS.edges.filter(e => e.from === n.id || e.to === n.id).map(e => { const o = WS.nodes.find(x => x.id === (e.from === n.id ? e.to : e.from)); return o ? `${o.title} (${e.label})` : ""; }).filter(Boolean);
-      box.innerHTML = `<div style="flex:1;min-width:200px;"><b style="color:${st.col};">${esc(n.emoji||st.emoji)} ${esc(n.title)}</b> <span class="badge">${st.label}</span><div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(n.desc)}</div><div style="font-size:0.73rem;color:var(--blue);margin-top:3px;"><b>Connected:</b> ${conns.length ? esc(conns.join(" • ")) : "None"}</div></div><div class="btns"><button class="btn sm sec" onclick="openEditNodeModal('${esc(n.id)}')">✏️ Edit</button><button class="btn sm blue" onclick="startQuickConnect('${esc(n.id)}')">🔗 Link</button><button class="btn sm ok" onclick="openOrCreatePartForNode('${esc(n.id)}')">✍️ Story Part</button><button class="btn sm red" onclick="deleteMapNode('${esc(n.id)}')">✕</button></div>`;
+      box.innerHTML = `<div style="flex:1;min-width:200px;"><b style="color:${st.col};">${esc(n.emoji||st.emoji)} ${esc(n.title)}</b> <span class="badge">${st.label}</span><div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(n.desc)}</div><div style="font-size:0.73rem;color:var(--blue);margin-top:3px;"><b>Connected:</b> ${conns.length ? esc(conns.join(" • ")) : "None"}</div></div><div class="btns"><button class="btn sm sec" onclick="openEditNodeModal('${jsEsc(n.id)}')">✏️ Edit</button><button class="btn sm blue" onclick="startQuickConnect('${jsEsc(n.id)}')">🔗 Link</button><button class="btn sm ok" onclick="openOrCreatePartForNode('${jsEsc(n.id)}')">✍️ Story Part</button><button class="btn sm red" onclick="deleteMapNode('${jsEsc(n.id)}')">✕</button></div>`;
     }
     function startQuickConnect(id) { CONNECT_MODE = true; CONNECT_FROM = id; document.getElementById("connectModeBtn").textContent = "🔗 Tap Target Block..."; toast("Now tap the second block!"); renderSpaceMap(); }
 
@@ -1082,8 +1136,8 @@
       }
       renderSpaceMap();
     }
-    function openAddNodeModal() { TEMP_NODE_THUMB = ""; document.getElementById("nodeModalTitle").textContent = "+ Add Lore Block"; document.getElementById("nmEditId").value = ""; document.getElementById("nmTitle").value = ""; document.getElementById("nmDesc").value = ""; document.getElementById("nmThumbStat").textContent = ""; document.getElementById("nodeModal").classList.add("open"); }
-    function openEditNodeModal(id) { const n = WS.nodes.find(x => x.id === id); if (!n) return; TEMP_NODE_THUMB = n.img || ""; document.getElementById("nodeModalTitle").textContent = "✏️ Edit Lore Block"; document.getElementById("nmEditId").value = n.id; document.getElementById("nmTitle").value = n.title; document.getElementById("nmType").value = n.type; document.getElementById("nmEra").value = String(n.era||0); document.getElementById("nmEmoji").value = n.emoji || "✨"; document.getElementById("nmDesc").value = n.desc || ""; document.getElementById("nmThumbStat").textContent = TEMP_NODE_THUMB ? "✓ Image attached" : ""; document.getElementById("nodeModal").classList.add("open"); }
+    function openAddNodeModal() { renderEraLanes(); TEMP_NODE_THUMB = ""; document.getElementById("nodeModalTitle").textContent = "+ Add Lore Block"; document.getElementById("nmEditId").value = ""; document.getElementById("nmTitle").value = ""; document.getElementById("nmDesc").value = ""; document.getElementById("nmThumbStat").textContent = ""; document.getElementById("nodeModal").classList.add("open"); }
+    function openEditNodeModal(id) { renderEraLanes(); const n = WS.nodes.find(x => x.id === id); if (!n) return; TEMP_NODE_THUMB = n.img || ""; document.getElementById("nodeModalTitle").textContent = "✏️ Edit Lore Block"; document.getElementById("nmEditId").value = n.id; document.getElementById("nmTitle").value = n.title; document.getElementById("nmType").value = n.type; document.getElementById("nmEra").value = String(n.era||0); document.getElementById("nmEmoji").value = n.emoji || "✨"; document.getElementById("nmDesc").value = n.desc || ""; document.getElementById("nmThumbStat").textContent = TEMP_NODE_THUMB ? "✓ Image attached" : ""; document.getElementById("nodeModal").classList.add("open"); }
     async function pickNodeThumb(input) { const f = input.files?.[0]; if (!f) return; try { TEMP_NODE_THUMB = await uploadAssetFile(f); document.getElementById("nmThumbStat").textContent = "✓ Uploaded!"; toast("✓ Uploaded!"); } catch (e) { toast(e.message); } finally { input.value = ""; } }
     function saveNodeModal() {
       const title = document.getElementById("nmTitle").value.trim(); if (!title) { toast("Enter a title"); return; }
@@ -1099,32 +1153,72 @@
       if (!WS.arcs.length) WS.arcs.push({ id: "arc_1", title: "Arc 1", parts: [] });
       const pid = "p" + Date.now();
       WS.arcs[0].parts.push({ id: pid, title: n.title, status: "drafting", body: n.desc || "", notes: "" });
-      n.partId = pid; WS.activePartId = pid; markDirty(); showView("writer");
+      n.partId = pid; WS.activePartId = pid; WS.activeArcId = WS.arcs[0].id; markDirty(); showView("writer");
     }
 
-    // ===== VIEW 2: WRITER =====
+    // ===== VIEW 2: WRITER (ZERO BARRIERS + FULL ARC/PART EDIT/MOVE/DELETE) =====
     const allParts = () => (WS.arcs || []).flatMap(a => a.parts || []);
-    function findPart(id) { for (const a of (WS.arcs || [])) { const p = (a.parts || []).find(x => x.id === id); if (p) return { arc: a, part: p }; } const first = allParts()[0]; return first ? { arc: WS.arcs.find(a => a.parts.includes(first)), part: first } : null; }
+    function findPart(id) {
+      for (const a of (WS.arcs || [])) { const p = (a.parts || []).find(x => x.id === id); if (p) return { arc: a, part: p }; }
+      const first = allParts()[0];
+      return first ? { arc: WS.arcs.find(a => a.parts.includes(first)), part: first } : null;
+    }
     const countWords = t => String(t || "").trim().split(/\s+/).filter(Boolean).length;
     let WRITE_SZ = 15;
     function setWriteFont(f) { document.documentElement.style.setProperty("--write-font", f === "serif" ? 'Georgia, "Times New Roman", serif' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'); }
     function adjWriteSize(d) { WRITE_SZ = Math.max(12, Math.min(22, WRITE_SZ + d)); document.documentElement.style.setProperty("--write-size", WRITE_SZ + "px"); }
+    function editDailyGoal() {
+      const val = prompt("Set your target word goal:", String(WS.dailyGoal || 500));
+      if (val === null) return;
+      const n = Math.max(50, Math.min(500000, Number(val) || 500));
+      WS.dailyGoal = n; markDirty(); updateWriterGoals(); toast(`🎯 Word goal set to ${n.toLocaleString()} words!`);
+    }
+    function updateWriterGoals() {
+      const totalW = allParts().reduce((s, p) => s + countWords(p.body), 0);
+      document.getElementById("totalWordsLbl").textContent = totalW.toLocaleString() + " words";
+      const goal = WS.dailyGoal || 500;
+      const pct = Math.min(100, Math.round((totalW / goal) * 100));
+      document.getElementById("goalProgressTxt").textContent = `${totalW.toLocaleString()} / ${goal.toLocaleString()} words (${pct}%) ✏️`;
+      document.getElementById("goalFillBar").style.width = pct + "%";
+    }
+
+    function renderArcsSidebarOnly() {
+      if (!WS.arcs.length) WS.arcs.push({ id: "arc_1", title: "Arc 1", parts: [] });
+      if (!WS.arcs.some(a => a.id === WS.activeArcId)) WS.activeArcId = WS.arcs[0].id;
+      document.getElementById("arcsTree").innerHTML = WS.arcs.map((arc, ai) => `
+        <div class="arc-box ${arc.id === WS.activeArcId ? "cur-arc" : ""}">
+          <div class="arc-hdr">
+            <span class="arc-hdr-title" title="Select arc" onclick="WS.activeArcId='${jsEsc(arc.id)}';renderArcsSidebarOnly()">${esc(arc.title)}</span>
+            <button class="mini-act" title="Add Part" onclick="addPartToArc(${ai})">+ Part</button>
+            <button class="mini-act" title="Rename Arc" onclick="renameArc(${ai})">✏️</button>
+            ${ai > 0 ? `<button class="mini-act" title="Move Arc Up" onclick="moveArc(${ai},-1)">▲</button>` : ""}
+            ${ai < WS.arcs.length - 1 ? `<button class="mini-act" title="Move Arc Down" onclick="moveArc(${ai},1)">▼</button>` : ""}
+            <button class="mini-act del" title="Delete Arc" onclick="deleteArc(${ai})">✕</button>
+          </div>
+          ${(arc.parts || []).map((p, pi) => {
+            const w = countWords(p.body);
+            const ico = p.status === "published" ? "🚀" : p.status === "polishing" ? "✨" : p.status === "outline" ? "📝" : "✍️";
+            return `<div class="part-item ${p.id === WS.activePartId ? "active" : ""}" onclick="selectPart('${jsEsc(arc.id)}','${jsEsc(p.id)}')">
+              <div style="min-width:0;flex:1;">
+                <div class="part-title">${ico} ${esc(p.title)}</div>
+                <div class="part-sub">${w} words • ${esc(p.status)}</div>
+              </div>
+              <div class="btns" style="gap:3px;flex-shrink:0;" onclick="event.stopPropagation()">
+                ${pi > 0 ? `<button class="mini-act" title="Move Up" onclick="movePart(${ai},${pi},-1)">▲</button>` : ""}
+                ${pi < arc.parts.length - 1 ? `<button class="mini-act" title="Move Down" onclick="movePart(${ai},${pi},1)">▼</button>` : ""}
+                ${WS.arcs.length > 1 ? `<button class="mini-act" title="Move to another Arc" onclick="transferPartToArc(${ai},${pi})">⇄</button>` : ""}
+                <button class="mini-act del" title="Delete Part" onclick="deletePart(${ai},${pi})">✕</button>
+              </div>
+            </div>`;
+          }).join("") || `<div style="padding:8px;font-size:0.74rem;color:var(--muted);">No parts yet — tap <b>+ Part</b> or just start typing on the right!</div>`}
+        </div>`).join("");
+      updateWriterGoals();
+    }
 
     function renderWriter() {
-      const found = findPart(WS.activePartId); if (found) WS.activePartId = found.part.id;
-      let totalW = 0;
-      document.getElementById("arcsTree").innerHTML = (WS.arcs || []).map((arc, ai) => `
-        <div class="arc-box"><div class="arc-hdr"><span>${esc(arc.title)}</span><button class="btn sm sec" style="padding:2px 7px;" onclick="addPartToArc(${ai})">+ Part</button></div>
-        ${(arc.parts || []).map((p, pi) => { const w = countWords(p.body); totalW += w; return `<div class="part-item ${p.id===WS.activePartId?"active":""}" onclick="WS.activePartId='${esc(p.id)}';renderWriter()"><div style="min-width:0;flex:1;"><div class="part-title">${p.status==="published"?"🚀":"✍️"} ${esc(p.title)}</div><div class="part-sub">${w} words • ${esc(p.status)}</div></div><button class="btn sm sec" style="padding:2px 6px;" onclick="event.stopPropagation();deletePart(${ai},${pi})">✕</button></div>`; }).join("") || `<div style="padding:8px;font-size:0.74rem;color:var(--muted);">Tap + Part to start writing</div>`}</div>`).join("");
-      document.getElementById("totalWordsLbl").textContent = totalW.toLocaleString() + " words";
-      const pct = Math.min(100, Math.round((totalW / (WS.dailyGoal || 500)) * 100));
-      document.getElementById("goalProgressTxt").textContent = `${totalW} / ${WS.dailyGoal || 500} words (${pct}%)`;
-      document.getElementById("goalFillBar").style.width = pct + "%";
-
-      const hasPart = Boolean(found);
-      document.getElementById("partTitleInp").disabled = !hasPart;
-      document.getElementById("partBodyInp").disabled = !hasPart;
-      document.getElementById("partNotesInp").disabled = !hasPart;
+      const found = findPart(WS.activePartId);
+      if (found) { WS.activePartId = found.part.id; WS.activeArcId = found.arc.id; }
+      renderArcsSidebarOnly();
       if (found) {
         const p = found.part;
         document.getElementById("partTitleInp").value = p.title;
@@ -1136,33 +1230,116 @@
         document.getElementById("partTitleInp").value = "";
         document.getElementById("partBodyInp").value = "";
         document.getElementById("partNotesInp").value = "";
-        document.getElementById("partWordCount").textContent = "Tap + Part on the left to start";
+        document.getElementById("partStatusSel").value = "drafting";
+        document.getElementById("partWordCount").textContent = "0 words";
       }
     }
+
+    function selectPart(arcId, partId) { WS.activeArcId = arcId; WS.activePartId = partId; renderWriter(); }
+
+    // Never block typing! Auto-create a part in the active arc on the first keystroke if none exists.
+    function ensureActivePart() {
+      let f = findPart(WS.activePartId);
+      if (f) return f;
+      if (!WS.arcs.length) WS.arcs.push({ id: "arc_1", title: "Arc 1", parts: [] });
+      const arc = WS.arcs.find(a => a.id === WS.activeArcId) || WS.arcs[0];
+      const id = "p" + Date.now();
+      const title = document.getElementById("partTitleInp").value.trim() || "Untitled Part";
+      const part = { id, title, status: document.getElementById("partStatusSel").value || "drafting", body: document.getElementById("partBodyInp").value || "", notes: document.getElementById("partNotesInp").value || "" };
+      arc.parts.push(part);
+      WS.activeArcId = arc.id;
+      WS.activePartId = id;
+      logActivity("✍️", `Started "${title}"`);
+      renderArcsSidebarOnly();
+      return { arc, part };
+    }
+
     function onWriterInput() {
-      const f = findPart(WS.activePartId); if (!f) return;
-      f.part.title = document.getElementById("partTitleInp").value || "Untitled";
+      const f = ensureActivePart();
+      f.part.title = document.getElementById("partTitleInp").value || "Untitled Part";
       f.part.body = document.getElementById("partBodyInp").value;
       f.part.notes = document.getElementById("partNotesInp").value;
-      document.getElementById("partWordCount").textContent = `${countWords(f.part.body)} words`;
-      const actT = document.querySelector(".part-item.active .part-title"); if (actT) actT.textContent = "✍️ " + f.part.title;
+      const w = countWords(f.part.body);
+      document.getElementById("partWordCount").textContent = `${w} words`;
+      const ico = f.part.status === "published" ? "🚀" : f.part.status === "polishing" ? "✨" : f.part.status === "outline" ? "📝" : "✍️";
+      const actT = document.querySelector(".part-item.active .part-title");
+      const actSub = document.querySelector(".part-item.active .part-sub");
+      if (actT) actT.textContent = `${ico} ${f.part.title}`;
+      if (actSub) actSub.textContent = `${w} words • ${f.part.status}`;
+      updateWriterGoals();
       markDirty();
     }
-    function updatePartMeta() { const f = findPart(WS.activePartId); if (!f) return; f.part.status = document.getElementById("partStatusSel").value; markDirty(); renderWriter(); }
-    function wrapText(pre, post) { const ta = document.getElementById("partBodyInp"); if (ta.disabled) return; const s = ta.selectionStart, e = ta.selectionEnd; ta.setRangeText(pre + (ta.value.slice(s,e)||"text") + post, s, e, "end"); ta.focus(); onWriterInput(); }
-    function insertLine(str) { const ta = document.getElementById("partBodyInp"); if (ta.disabled) return; ta.setRangeText(str, ta.selectionStart, ta.selectionStart, "end"); ta.focus(); onWriterInput(); }
-    function addNewArc() { const nm = prompt("New Arc / Folder name:"); if (!nm || !nm.trim()) return; WS.arcs.push({ id: "arc"+Date.now(), title: nm.trim(), parts: [] }); markDirty(); renderWriter(); }
+    function updatePartMeta() { const f = ensureActivePart(); f.part.status = document.getElementById("partStatusSel").value; markDirty(); renderArcsSidebarOnly(); }
+    function wrapText(pre, post) { const ta = document.getElementById("partBodyInp"); const s = ta.selectionStart, e = ta.selectionEnd; ta.setRangeText(pre + (ta.value.slice(s,e)||"text") + post, s, e, "end"); ta.focus(); onWriterInput(); }
+    function insertLine(str) { const ta = document.getElementById("partBodyInp"); ta.setRangeText(str, ta.selectionStart, ta.selectionStart, "end"); ta.focus(); onWriterInput(); }
+
+    function addNewArc() {
+      const nm = prompt("New Arc / Folder name:"); if (!nm || !nm.trim()) return;
+      const id = "arc" + Date.now();
+      WS.arcs.push({ id, title: nm.trim(), parts: [] });
+      WS.activeArcId = id;
+      logActivity("📁", `Created arc "${nm.trim()}"`);
+      markDirty(); renderArcsSidebarOnly();
+    }
+    function renameArc(ai) {
+      const arc = WS.arcs[ai]; if (!arc) return;
+      const nm = prompt("Rename Arc:", arc.title); if (!nm || !nm.trim()) return;
+      arc.title = nm.trim(); markDirty(); renderArcsSidebarOnly();
+    }
+    function moveArc(ai, dir) {
+      const j = ai + dir; if (j < 0 || j >= WS.arcs.length) return;
+      [WS.arcs[ai], WS.arcs[j]] = [WS.arcs[j], WS.arcs[ai]];
+      markDirty(); renderArcsSidebarOnly();
+    }
+    function deleteArc(ai) {
+      const arc = WS.arcs[ai]; if (!arc) return;
+      const cnt = (arc.parts || []).length;
+      const msg = cnt ? `Delete "${arc.title}" AND its ${cnt} story part(s)?` : `Delete empty arc "${arc.title}"?`;
+      if (!confirm(msg)) return;
+      WS.arcs.splice(ai, 1);
+      if (!WS.arcs.length) WS.arcs.push({ id: "arc_" + Date.now(), title: "Arc 1", parts: [] });
+      if (!findPart(WS.activePartId)) WS.activePartId = allParts()[0]?.id || "";
+      WS.activeArcId = WS.arcs[0].id;
+      logActivity("🗑️", `Deleted arc "${arc.title}"`);
+      markDirty(); renderWriter(); toast(`Deleted arc "${arc.title}"`);
+    }
     function addPartToArc(ai, pTitle="", pBody="") {
       if (!WS.arcs.length) WS.arcs.push({ id: "arc_1", title: "Arc 1", parts: [] });
       const title = pTitle || prompt("New Part / Chapter title:"); if (!title || !title.trim()) return;
-      const id = "p"+Date.now();
+      const id = "p" + Date.now();
       WS.arcs[ai].parts.push({ id, title: title.trim(), status: "drafting", body: pBody, notes: "" });
-      WS.activePartId = id; logActivity("✍️", `Started "${title.trim()}"`); markDirty(); showView("writer");
+      WS.activeArcId = WS.arcs[ai].id; WS.activePartId = id;
+      logActivity("✍️", `Started "${title.trim()}"`); markDirty(); showView("writer");
+      setTimeout(() => document.getElementById("partBodyInp").focus(), 40);
     }
-    function deletePart(ai, pi) { if (!confirm("Delete this part?")) return; WS.arcs[ai].parts.splice(pi, 1); WS.activePartId = allParts()[0]?.id || ""; markDirty(); renderWriter(); }
+    function movePart(ai, pi, dir) {
+      const arr = WS.arcs[ai]?.parts; if (!arr) return;
+      const j = pi + dir; if (j < 0 || j >= arr.length) return;
+      [arr[pi], arr[j]] = [arr[j], arr[pi]];
+      markDirty(); renderArcsSidebarOnly();
+    }
+    function transferPartToArc(ai, pi) {
+      const part = WS.arcs[ai]?.parts?.[pi]; if (!part || WS.arcs.length < 2) return;
+      const choices = WS.arcs.map((a, idx) => `${idx + 1}. ${a.title}`).join("\n");
+      const pick = prompt(`Move "${part.title}" to which Arc? Enter number:\n${choices}`);
+      if (!pick) return;
+      const targetIdx = Number(pick) - 1;
+      if (isNaN(targetIdx) || targetIdx < 0 || targetIdx >= WS.arcs.length || targetIdx === ai) return;
+      WS.arcs[ai].parts.splice(pi, 1);
+      WS.arcs[targetIdx].parts.push(part);
+      WS.activeArcId = WS.arcs[targetIdx].id;
+      markDirty(); renderWriter(); toast(`Moved to "${WS.arcs[targetIdx].title}"`);
+    }
+    function deletePart(ai, pi) {
+      const p = WS.arcs[ai]?.parts?.[pi]; if (!p) return;
+      if (!confirm(`Delete "${p.title}"?`)) return;
+      WS.arcs[ai].parts.splice(pi, 1);
+      if (WS.activePartId === p.id) WS.activePartId = allParts()[0]?.id || "";
+      markDirty(); renderWriter();
+    }
 
     async function publishPartToLiveWiki() {
-      const f = findPart(WS.activePartId); if (!f) { toast("Create a story part first."); return; }
+      const f = findPart(WS.activePartId); if (!f) { toast("Write something first!"); return; }
       const cat = prompt("Wiki Category (Characters / Chapters / Locations / Items):", "Chapters") || "Chapters";
       const btn = document.getElementById("pubWikiBtn");
       btn.disabled = true; btn.textContent = "Publishing...";
@@ -1243,11 +1420,15 @@
     function renderForumTagsAndSections() {
       const fp = CUR_FP();
       document.getElementById("fpTagsBox").innerHTML = REAL_FORUM_TAGS.length
-        ? REAL_FORUM_TAGS.map(t => { const on = (fp.tags || []).includes(t.id); return `<button class="btn sm ${on ? "" : "sec"}" onclick="toggleFpTag('${esc(t.id)}')">${esc(t.emoji_name || "🏷️")} ${esc(t.name)}</button>`; }).join("")
+        ? REAL_FORUM_TAGS.map(t => { const on = (fp.tags || []).includes(t.id); return `<button class="btn sm ${on ? "" : "sec"}" onclick="toggleFpTag('${jsEsc(t.id)}')">${esc(t.emoji_name || "🏷️")} ${esc(t.name)}</button>`; }).join("")
         : `<span style="font-size:0.76rem;color:var(--muted);">No tags configured on #MiKE-LORE yet (or check bot view permission).</span>`;
-      document.getElementById("fpImgCnt").textContent = (fp.images || []).length ? `${fp.images.length} artwork(s) attached` : "";
-      document.getElementById("fpSectionsBox").innerHTML = (fp.sections || []).map((s, i) => `<div style="padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg-2);margin-bottom:7px;"><div style="display:flex;gap:6px;margin-bottom:5px;"><input value="${esc(s.heading)}" placeholder="Section Heading" oninput="CUR_FP().sections[${i}].heading=this.value;syncForumDraft(false)" style="flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-weight:800;"/><button class="btn sm sec" onclick="moveFpSec(${i},-1)">▲</button><button class="btn sm red" onclick="CUR_FP().sections.splice(${i},1);renderForumTagsAndSections();syncForumDraft(false)">✕</button></div><textarea rows="2" oninput="CUR_FP().sections[${i}].body=this.value;syncForumDraft(false)" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px;">${esc(s.body)}</textarea></div>`).join("") || `<div style="font-size:0.76rem;color:var(--muted);">No extra sections.</div>`;
+      const imgs = fp.images || [];
+      document.getElementById("fpImgCnt").textContent = imgs.length ? `${imgs.length} artwork(s) attached` : "";
+      document.getElementById("fpImgStrip").innerHTML = imgs.map((u, i) => `<div class="fp-img-chip"><img src="${esc(u)}" alt=""/><button title="Remove image" onclick="removeForumImage(${i})">✕</button></div>`).join("");
+
+      document.getElementById("fpSectionsBox").innerHTML = (fp.sections || []).map((s, i) => `<div style="padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg-2);margin-bottom:7px;"><div style="display:flex;gap:5px;margin-bottom:5px;"><input value="${esc(s.heading)}" placeholder="Section Heading" oninput="CUR_FP().sections[${i}].heading=this.value;syncForumDraft(false)" style="flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-weight:800;"/><button class="btn sm sec" onclick="moveFpSec(${i},-1)">▲</button><button class="btn sm sec" onclick="moveFpSec(${i},1)">▼</button><button class="btn sm red" onclick="CUR_FP().sections.splice(${i},1);renderForumTagsAndSections();syncForumDraft(false)">✕</button></div><textarea rows="2" oninput="CUR_FP().sections[${i}].body=this.value;syncForumDraft(false)" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px;">${esc(s.body)}</textarea></div>`).join("") || `<div style="font-size:0.76rem;color:var(--muted);">No extra sections.</div>`;
     }
+    function removeForumImage(idx) { const fp = CUR_FP(); if (!fp?.images) return; fp.images.splice(idx, 1); renderForumTagsAndSections(); syncForumDraft(false); }
     function toggleFpTag(tid) { const fp = CUR_FP(); fp.tags = fp.tags || []; if (fp.tags.includes(tid)) fp.tags = fp.tags.filter(x => x !== tid); else if (fp.tags.length < 5) fp.tags.push(tid); markDirty(); renderForumTagsAndSections(); renderForumPreview(); }
     function addForumSection(heading, body) { CUR_FP().sections.push({ heading, body }); markDirty(); renderForumTagsAndSections(); renderForumPreview(); }
     function moveFpSec(i, d) { const arr = CUR_FP().sections, j = i+d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; markDirty(); renderForumTagsAndSections(); renderForumPreview(); }
@@ -1297,27 +1478,79 @@
       finally { btn.disabled = false; renderForumComposer(); }
     }
 
-    // ===== IDEAS, MOODBOARD & SNAPSHOTS =====
-    function quickSparkPrompt() { const t = prompt("⚡ Quick Idea:"); if (!t || !t.trim()) return; WS.ideas.unshift({ id: "i"+Date.now(), lane: "spark", tag: "purple", title: t.trim(), note: "" }); logActivity("💡", `Pinned idea "${t.trim()}"`); markDirty(); toast("⚡ Idea saved!"); }
+    // ===== IDEAS (NOW WITH FULL EDIT + MOVE LEFT/RIGHT + DELETE) =====
+    function quickSparkPrompt() { const t = prompt("⚡ Quick Idea:"); if (!t || !t.trim()) return; WS.ideas.unshift({ id: "i"+Date.now(), lane: "spark", tag: "purple", title: t.trim(), note: "" }); logActivity("💡", `Pinned idea "${t.trim()}"`); markDirty(); toast("⚡ Idea saved!"); if (document.getElementById("v-ideas").classList.contains("on")) renderIdeas(); }
     function renderIdeas() {
       const lanes = [{ id: "spark", label: "✨ Raw Sparks" }, { id: "cooking", label: "🔥 Cooking" }, { id: "ready", label: "✅ Ready" }];
-      document.getElementById("corkboardCols").innerHTML = lanes.map(l => `<div class="cork-col"><h3><span>${l.label}</span><span class="badge">${WS.ideas.filter(x=>x.lane===l.id).length}</span></h3>${WS.ideas.filter(x=>x.lane===l.id).map(c=>`<div class="sticky-card ${esc(c.tag)}"><b>${esc(c.title)}</b><div style="font-size:0.78rem;color:var(--muted);margin:3px 0 8px;">${esc(c.note)}</div><div class="btns"><button class="btn sm blue" onclick="dropIdeaOnMap('${esc(c.id)}')">🌌 Map</button><button class="btn sm ok" onclick="promoteIdea('${esc(c.id)}')">→ Part</button><button class="btn sm sec" onclick="moveIdeaLane('${esc(c.id)}')">▸</button><button class="btn sm red" onclick="WS.ideas=WS.ideas.filter(x=>x.id!=='${esc(c.id)}');markDirty();renderIdeas()">✕</button></div></div>`).join("") || `<div style="font-size:0.75rem;color:var(--muted);">Empty</div>`}</div>`).join("");
+      document.getElementById("corkboardCols").innerHTML = lanes.map(l => `<div class="cork-col"><h3><span>${l.label}</span><span class="badge">${WS.ideas.filter(x=>x.lane===l.id).length}</span></h3>${WS.ideas.filter(x=>x.lane===l.id).map(c=>`<div class="sticky-card ${esc(c.tag)}"><b>${esc(c.title)}</b><div style="font-size:0.78rem;color:var(--muted);margin:3px 0 8px;">${esc(c.note)}</div><div class="btns" style="gap:4px;"><button class="btn sm sec" title="Edit Idea" onclick="startEditIdea('${jsEsc(c.id)}')">✏️</button><button class="btn sm blue" onclick="dropIdeaOnMap('${jsEsc(c.id)}')">🌌 Map</button><button class="btn sm ok" onclick="promoteIdea('${jsEsc(c.id)}')">→ Part</button><button class="btn sm sec" onclick="moveIdeaLane('${jsEsc(c.id)}',-1)">◂</button><button class="btn sm sec" onclick="moveIdeaLane('${jsEsc(c.id)}',1)">▸</button><button class="btn sm red" onclick="deleteIdea('${jsEsc(c.id)}')">✕</button></div></div>`).join("") || `<div style="font-size:0.75rem;color:var(--muted);">Empty</div>`}</div>`).join("");
     }
-    function addIdeaCard() { const title = document.getElementById("ideaTitleInp").value.trim(); if (!title) return; WS.ideas.unshift({ id: "i"+Date.now(), lane: document.getElementById("ideaLaneSel").value, tag: document.getElementById("ideaTagSel").value, title, note: document.getElementById("ideaNoteInp").value.trim() }); document.getElementById("ideaTitleInp").value=""; document.getElementById("ideaNoteInp").value=""; logActivity("💡", `Pinned idea "${title}"`); markDirty(); renderIdeas(); }
-    function moveIdeaLane(id) { const c = WS.ideas.find(x=>x.id===id); if (!c) return; const o=["spark","cooking","ready"]; c.lane = o[(o.indexOf(c.lane)+1)%3]; markDirty(); renderIdeas(); }
+    function startEditIdea(id) {
+      const c = WS.ideas.find(x => x.id === id); if (!c) return;
+      document.getElementById("ideaEditId").value = c.id;
+      document.getElementById("ideaTitleInp").value = c.title;
+      document.getElementById("ideaLaneSel").value = c.lane;
+      document.getElementById("ideaTagSel").value = c.tag;
+      document.getElementById("ideaNoteInp").value = c.note || "";
+      document.getElementById("ideaSaveBtn").textContent = "💾 Save Idea";
+      document.getElementById("ideaCancelBtn").classList.remove("hide");
+      document.getElementById("ideaTitleInp").focus();
+    }
+    function cancelIdeaEdit() {
+      document.getElementById("ideaEditId").value = "";
+      document.getElementById("ideaTitleInp").value = "";
+      document.getElementById("ideaNoteInp").value = "";
+      document.getElementById("ideaSaveBtn").textContent = "+ Pin Idea";
+      document.getElementById("ideaCancelBtn").classList.add("hide");
+    }
+    function addIdeaCard() {
+      const title = document.getElementById("ideaTitleInp").value.trim(); if (!title) return;
+      const editId = document.getElementById("ideaEditId").value;
+      const lane = document.getElementById("ideaLaneSel").value, tag = document.getElementById("ideaTagSel").value, note = document.getElementById("ideaNoteInp").value.trim();
+      if (editId) {
+        const c = WS.ideas.find(x => x.id === editId);
+        if (c) Object.assign(c, { title, lane, tag, note });
+        cancelIdeaEdit(); toast("Updated idea!");
+      } else {
+        WS.ideas.unshift({ id: "i"+Date.now(), lane, tag, title, note });
+        document.getElementById("ideaTitleInp").value = ""; document.getElementById("ideaNoteInp").value = "";
+        logActivity("💡", `Pinned idea "${title}"`);
+      }
+      markDirty(); renderIdeas();
+    }
+    function moveIdeaLane(id, dir = 1) { const c = WS.ideas.find(x=>x.id===id); if (!c) return; const o=["spark","cooking","ready"]; c.lane = o[(o.indexOf(c.lane)+dir+3)%3]; markDirty(); renderIdeas(); }
+    function deleteIdea(id) { WS.ideas = WS.ideas.filter(x => x.id !== id); if (document.getElementById("ideaEditId").value === id) cancelIdeaEdit(); markDirty(); renderIdeas(); }
     function promoteIdea(id) { const c = WS.ideas.find(x=>x.id===id); if (c) addPartToArc(0, c.title, c.note); }
     function dropIdeaOnMap(id) { const c = WS.ideas.find(x=>x.id===id); if (!c) return; const nid="n_"+Date.now(); WS.nodes.push({ id: nid, type: c.tag==="purple"?"secret":c.tag==="blue"?"location":"character", era: 1, x: 200, y: 180, title: c.title, emoji: "💡", img: "", desc: c.note, partId: "" }); WS.selectedNodeId = nid; logActivity("🌌", `Dropped "${c.title}" onto Map`); markDirty(); showView("spacemap"); }
 
+    // ===== MOODBOARD & SWATCHES (FULL EDIT & DELETE) =====
     function renderMoodboard() {
-      document.getElementById("swatchesBox").innerHTML = WS.swatches.map((s,i)=>`<span class="swatch-pill" onclick="navigator.clipboard?.writeText('${s.hex}').catch(()=>{});toast('Copied ${s.hex}!')"><span class="swatch-dot" style="background:${s.hex};"></span><span>${esc(s.name)}</span><code style="color:var(--muted);font-size:0.68rem;">${s.hex}</code><button style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:900;" onclick="event.stopPropagation();WS.swatches.splice(${i},1);markDirty();renderMoodboard()">×</button></span>`).join("") || `<span style="font-size:0.78rem;color:var(--muted);">No color swatches saved yet.</span>`;
-      document.getElementById("moodGrid").innerHTML = WS.moodPins.map((m,i)=>`<div class="mood-pin"><div class="mood-img">${m.img?`<img src="${esc(m.img)}" alt=""/>`:"🎨"}</div><div style="padding:8px;"><b style="font-size:0.8rem;">${esc(m.caption)}</b><div class="btns" style="justify-content:space-between;margin-top:5px;"><span class="badge">${esc(m.tag)}</span><button class="btn sm red" onclick="WS.moodPins.splice(${i},1);markDirty();renderMoodboard()">✕</button></div></div></div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">No pinned art references yet.</div>`;
+      document.getElementById("swatchesBox").innerHTML = WS.swatches.map((s,i)=>`<span class="swatch-pill" onclick="navigator.clipboard?.writeText('${jsEsc(s.hex)}').catch(()=>{});toast('Copied ${jsEsc(s.hex)}!')"><span class="swatch-dot" style="background:${esc(s.hex)};"></span><span>${esc(s.name)}</span><code style="color:var(--muted);font-size:0.68rem;">${esc(s.hex)}</code><button style="background:none;border:none;color:var(--accent-hi);cursor:pointer;font-size:11px;" title="Edit Swatch" onclick="event.stopPropagation();editColorSwatch(${i})">✏️</button><button style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:900;" title="Delete Swatch" onclick="event.stopPropagation();WS.swatches.splice(${i},1);markDirty();renderMoodboard()">×</button></span>`).join("") || `<span style="font-size:0.78rem;color:var(--muted);">No color swatches saved yet.</span>`;
+      document.getElementById("moodGrid").innerHTML = WS.moodPins.map((m,i)=>`<div class="mood-pin"><div class="mood-img">${m.img?`<img src="${esc(m.img)}" alt=""/>`:"🎨"}</div><div style="padding:8px;"><b style="font-size:0.8rem;">${esc(m.caption)}</b><div class="btns" style="justify-content:space-between;margin-top:5px;"><span class="badge">${esc(m.tag)}</span><div class="btns" style="gap:4px;"><button class="mini-act" title="Edit Caption/Tag" onclick="editMoodPin(${i})">✏️</button><button class="mini-act del" title="Delete" onclick="WS.moodPins.splice(${i},1);markDirty();renderMoodboard()">✕</button></div></div></div></div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">No pinned art references yet.</div>`;
     }
     function addColorSwatch() { const name = document.getElementById("swatchNameInp").value.trim() || "Color"; WS.swatches.push({ name, hex: document.getElementById("swatchHexInp").value }); document.getElementById("swatchNameInp").value=""; markDirty(); renderMoodboard(); }
+    function editColorSwatch(i) {
+      const s = WS.swatches[i]; if (!s) return;
+      const name = prompt("Rename swatch:", s.name); if (name === null) return;
+      const hex = prompt("Hex color (e.g. #38bdf8):", s.hex); if (hex === null) return;
+      s.name = name.trim() || s.name;
+      if (/^#[0-9a-f]{6}$/i.test(hex.trim())) s.hex = hex.trim();
+      markDirty(); renderMoodboard();
+    }
+    function editMoodPin(i) {
+      const m = WS.moodPins[i]; if (!m) return;
+      const cap = prompt("Edit caption:", m.caption); if (cap === null) return;
+      const tag = prompt("Edit tag (e.g. Character, Outfit, Palette, Scene):", m.tag); if (tag === null) return;
+      m.caption = cap.trim() || m.caption; m.tag = tag.trim() || m.tag;
+      markDirty(); renderMoodboard();
+    }
     async function pinMoodImage(input) { const f = input.files?.[0]; if (!f) return; try { const url = await uploadAssetFile(f); WS.moodPins.unshift({ id: "m"+Date.now(), caption: f.name.replace(/\.[^.]+$/,""), img: url, tag: "Ref" }); logActivity("🎨", `Pinned art reference`); markDirty(); renderMoodboard(); toast("🎨 Pinned!"); } catch (e) { toast(e.message); } finally { input.value=""; } }
 
+    // ===== SNAPSHOTS (RENAME + RESTORE + DELETE) =====
     function createSnapshot(label) { const f = findPart(WS.activePartId); WS.snapshots.unshift({ id: "s"+Date.now(), at: new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }), who: actorName(), label: label || "Backup", words: allParts().reduce((s,p)=>s+countWords(p.body),0), data: f ? JSON.parse(JSON.stringify(f.part)) : null }); logActivity("📌", `Saved snapshot`); markDirty(); renderSnapshots(); toast("📌 Snapshot saved!"); }
-    function renderSnapshots() { document.getElementById("snapshotsList").innerHTML = WS.snapshots.map((s,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><div><b>${esc(s.label)}</b> <span class="badge">${s.words} words</span><div style="font-size:0.74rem;color:var(--muted);">by ${esc(s.who)} • ${esc(s.at)}</div></div>${s.data?`<button class="btn sm sec" onclick="restoreSnap(${i})">↩ Restore</button>`:`<span class="badge ok">Saved</span>`}</div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">No checkpoints saved yet.</div>`; }
-    function restoreSnap(i) { const sn = WS.snapshots[i]?.data; if (!sn) return; const f = findPart(sn.id); if (f) Object.assign(f.part, JSON.parse(JSON.stringify(sn))); markDirty(); showView("writer"); toast(`↩ Restored "${sn.title}"!`); }
+    function renderSnapshots() { document.getElementById("snapshotsList").innerHTML = WS.snapshots.map((s,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><div><b>${esc(s.label)}</b> <span class="badge">${s.words} words</span><div style="font-size:0.74rem;color:var(--muted);">by ${esc(s.who)} • ${esc(s.at)}</div></div><div class="btns" style="gap:5px;"><button class="btn sm sec" onclick="renameSnap(${i})">✏️</button>${s.data?`<button class="btn sm sec" onclick="restoreSnap(${i})">↩ Restore</button>`:""}<button class="btn sm red" onclick="deleteSnap(${i})">✕</button></div></div>`).join("") || `<div style="font-size:0.8rem;color:var(--muted);">No checkpoints saved yet.</div>`; }
+    function renameSnap(i) { const s = WS.snapshots[i]; if (!s) return; const nm = prompt("Rename checkpoint:", s.label); if (nm && nm.trim()) { s.label = nm.trim(); markDirty(); renderSnapshots(); } }
+    function deleteSnap(i) { if (!confirm("Delete this snapshot?")) return; WS.snapshots.splice(i, 1); markDirty(); renderSnapshots(); }
+    function restoreSnap(i) { const sn = WS.snapshots[i]?.data; if (!sn) return; const f = findPart(sn.id); if (f) Object.assign(f.part, JSON.parse(JSON.stringify(sn))); else { if (!WS.arcs.length) WS.arcs.push({ id: "arc_1", title: "Arc 1", parts: [] }); WS.arcs[0].parts.push(JSON.parse(JSON.stringify(sn))); WS.activePartId = sn.id; } markDirty(); showView("writer"); toast(`↩ Restored "${sn.title}"!`); }
     function dl(name, txt, mime) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; a.click(); }
     function exportMarkdown() { dl("mikes-lore.md", (WS.arcs||[]).map(a => `# ${a.title}\n\n` + (a.parts||[]).map(p => `## ${p.title}\n\n${p.body}\n`).join("\n---\n\n")).join("\n\n"), "text/markdown"); toast("📄 Exported .md!"); }
     function exportJsonBackup() { dl("mikes-creator-studio-backup.json", JSON.stringify(WS, null, 2), "application/json"); toast("💾 Downloaded backup!"); }
@@ -1347,6 +1580,7 @@
         REAL_FORUM_TAGS = Array.isArray(d.forumTags) ? d.forumTags : [];
         if (d.workspace && typeof d.workspace === "object" && Object.keys(d.workspace).length) {
           WS = { ...createCleanWorkspace(), ...d.workspace };
+          if (!Array.isArray(WS.arcs) || !WS.arcs.length) WS.arcs = [{ id: "arc_1", title: "Arc 1", parts: [] }];
         } else {
           WS = createCleanWorkspace();
         }
