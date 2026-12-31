@@ -6,9 +6,7 @@
   <title>Mike's Lore | Official Wiki</title>
   <link rel="icon" href="pfp.jpg" type="image/jpeg" />
   <style>
-    /* =====================================================================
-       3 READER THEMES: CHEESE (Default — Exact index.html Match), DARK, WHITE
-       ===================================================================== */
+    
     :root, [data-theme="cheese"] {
       --bg: #110d09;
       --bg-2: #1a140e;
@@ -145,9 +143,7 @@
     .site-shell { position: relative; z-index: 1; }
     .hide { display: none !important; }
 
-    /* =====================================================================
-       NAVBAR + LIVE MUSIC PLAYER (Matching index.html!)
-       ===================================================================== */
+    
     .navbar {
       position: sticky; top: 0; z-index: 42;
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -209,9 +205,7 @@
     .cheese-menu-btn:active { transform: scale(0.93); }
     .cheese-menu-btn svg { width: 21px; height: 21px; display: block; }
 
-    /* =====================================================================
-       RIGHT-SIDE CHEESE DRAWER (Login, Bookmarks, Themes, Staff Tools)
-       ===================================================================== */
+    
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 65; background: rgba(8, 5, 3, 0.72);
       backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
@@ -246,9 +240,7 @@
     }
     .theme-opt.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-    /* =====================================================================
-       HERO CARD (Beat-Reactive Halo + Adjustable Banner & Avatar + Cheese Drip)
-       ===================================================================== */
+    
     .wrap { max-width: 920px; margin: 0 auto; padding: 15px 13px 0; }
     .screen { display: none; }
     .screen.on { display: block; animation: fadeSlideUp 0.28s ease both; }
@@ -328,9 +320,7 @@
     .stat-lbl { font-size: 0.62rem; font-weight: 850; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
     .hero-cta-row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; width: 100%; margin-top: 14px; }
 
-    /* =====================================================================
-       2026 MICRO-INTERACTIONS, SPRING BUTTONS, BENTO GLIMMER & SCROLL REVEAL
-       ===================================================================== */
+    
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: linear-gradient(135deg, var(--accent), var(--accent-deep));
@@ -412,9 +402,7 @@
     }
     .cat-mini-ico span { background: #fff; border-radius: 1px; }
 
-    /* =====================================================================
-       ARTICLE PAGE (Infobox, Stat Bars, Relations, Appearances, CHEESE ARROWS!)
-       ===================================================================== */
+    
     .article-shell { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 780px) { .article-shell { grid-template-columns: 310px 1fr; align-items: start; } }
 
@@ -542,9 +530,7 @@
     .search-bar-box button { background: var(--accent); color: var(--accent-ink); border: none; padding: 0 16px; font-weight: 900; cursor: pointer; }
     .trend-item { padding: 12px 16px; font-size: 0.96rem; font-weight: 850; color: var(--accent-hi); cursor: pointer; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
 
-    /* =====================================================================
-       STUDIO + PINNED LIVE PREVIEW + IMAGE POSITIONER CONTROLS!
-       ===================================================================== */
+    
     .studio-preview-dock {
       background: var(--bg-2); border: 1.5px solid var(--border-hi);
       border-radius: 16px; padding: 10px; margin-bottom: 14px;
@@ -1131,7 +1117,7 @@
           <div class="card">
             <h3 style="font-size:0.98rem;color:var(--accent-hi);margin-bottom:8px;">🛡️ Explicit-Word Filter &amp; Display Cap</h3>
             <div class="grid-f">
-              <div class="fld"><label>Max Recent Comments Shown (5–25)</label><input id="fMaxComments" type="number" min="5" max="25" /></div>
+              <div class="fld"><label>Max Recent Comments Shown (5-25)</label><input id="fMaxComments" type="number" min="5" max="25" /></div>
               <div class="fld"><label>Filter Action</label>
                 <select id="fAction">
                   <option value="block">Block Explicit Comments</option>
@@ -1256,7 +1242,6 @@
       AUTH = { loggedIn: false, inGuild: false, user: null, role: "guest", label: "Guest", perms: { lore: false, design: false, mod: false, logs: false, creatorStudio: false } };
       closeDrawer();
       if (CUR_SCREEN === "studio") goScreen("home");
-      discoverRepoTracks();
       loadLiveWiki();
       toast("Signed out");
     }
@@ -1333,7 +1318,7 @@
       }
     }
 
-    // ===== MUSIC PLAYER (Exact Engine from index.html: Repo Auto-Discovery + Error Auto-Skip) =====
+    // Music player with repo track discovery and safe mobile click unlock
     const GITHUB_REPO = "MikeFanonly/mikes-fanclub";
     const FALLBACK_PLAYLIST = [
       { path: "ELEGY.mp3", title: "Elegy" },
@@ -1349,7 +1334,12 @@
     const bgAudio = document.getElementById("bgAudio");
     const eqBars = [document.getElementById("eq1"), document.getElementById("eq2"), document.getElementById("eq3")];
     bgAudio.volume = 0.34;
-    let trackIdx = 0, userMuted = false, consecutiveAudioErrors = 0, beatRaf = null, currentBeat = 0;
+    let trackIdx = 0;
+    let userMuted = localStorage.getItem("mf_wiki_muted") === "1";
+    let audioUnlocked = false;
+    let consecutiveAudioErrors = 0;
+    let beatRaf = null;
+    let currentBeat = 0;
 
     function encodeRepoPath(p) { return String(p || "").split("/").map(encodeURIComponent).join("/"); }
     function cleanSongTitle(name) { return String(name || "").replace(/\.(mp3|wav|ogg|m4a)$/i, "").replace(/[_]+/g, " ").trim(); }
@@ -1409,12 +1399,12 @@
       bgAudio.src = encodeRepoPath(track.path);
       bgAudio.load();
       bgAudio.play().then(() => {
+        audioUnlocked = true;
         consecutiveAudioErrors = 0;
         updateMusicUI(true);
-        if (announce) toast(`🎵 ${track.title}`);
+        if (announce) toast(`Playing: ${track.title}`);
       }).catch(() => {
         updateMusicUI(false);
-        if (announce) toast("Tap Play again to start audio");
       });
     }
 
@@ -1423,25 +1413,45 @@
       if (userMuted || !bgAudio.src) return;
       consecutiveAudioErrors++;
       if (consecutiveAudioErrors < playlist.length) setTimeout(() => playTrack(trackIdx + 1, true), 300);
-      else { updateMusicUI(false); toast("Audio tracks unavailable on this connection"); }
+      else { updateMusicUI(false); toast("Audio tracks could not load right now"); }
     });
 
     document.getElementById("musicToggleBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (!bgAudio.paused) {
-        bgAudio.pause(); userMuted = true; updateMusicUI(false); toast("🔇 Music paused");
+        bgAudio.pause();
+        userMuted = true;
+        localStorage.setItem("mf_wiki_muted", "1");
+        updateMusicUI(false);
+        toast("Music paused");
       } else {
         userMuted = false;
+        localStorage.setItem("mf_wiki_muted", "0");
         if (!bgAudio.src) playTrack(trackIdx, true);
-        else bgAudio.play().then(() => { updateMusicUI(true); toast(`🎵 ${playlist[trackIdx].title}`); }).catch(() => playTrack(trackIdx + 1, true));
+        else bgAudio.play().then(() => {
+          audioUnlocked = true;
+          updateMusicUI(true);
+          toast(`Playing: ${playlist[trackIdx].title}`);
+        }).catch(() => playTrack(trackIdx + 1, true));
       }
     });
-    document.getElementById("musicNextBtn").addEventListener("click", (e) => { e.stopPropagation(); userMuted = false; playTrack(trackIdx + 1, true); });
-    document.addEventListener("pointerdown", () => {
-      if (SITE.showMusic !== false && !userMuted && bgAudio.paused && !bgAudio.src) playTrack(trackIdx, true);
-    }, { once: true });
 
-    // ===== THEMES & DRAWER =====
+    document.getElementById("musicNextBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      userMuted = false;
+      localStorage.setItem("mf_wiki_muted", "0");
+      playTrack(trackIdx + 1, true);
+    });
+
+    // Use click (not pointerdown) and skip the music buttons so they never double-toggle on mobile
+    function tryAutoStartMusic(e) {
+      if (audioUnlocked || userMuted || SITE.showMusic === false) return;
+      if (e.target && e.target.closest("#musicToggleBtn, #musicNextBtn")) return;
+      if (bgAudio.paused) playTrack(trackIdx, true);
+    }
+    document.addEventListener("click", tryAutoStartMusic);
+
+    // Themes & Drawer
     const THEMES = ["cheese", "dark", "light"], THEME_EMOJI = { cheese: "🧀", dark: "🌙", light: "☀️" };
     function setTheme(t, silent = false) {
       if (!THEMES.includes(t)) t = "cheese";
@@ -1512,7 +1522,7 @@
       renderDrawerAccount();
     }
 
-    // ===== FLOATING BACKGROUND CANVAS =====
+    // Floating Background Canvas
     const bgCanvas = document.getElementById("bgCanvas"), bgCtx = bgCanvas.getContext("2d");
     const bgSprites = ["emojis/232305-mouse.png","emojis/ratmelon.png","emojis/rat81.PNG","emojis/mousedorime.PNG","emojis/ratking29.PNG"].map(u => { const i = new Image(); i.src = u; return i; });
     let bgParticles = [], bgW = innerWidth, bgH = innerHeight;
@@ -1561,7 +1571,7 @@
     }, { passive: true });
     document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) { e.preventDefault(); openSearch(); } });
 
-    // ===== APPLY SITE VISUALS =====
+    // Apply Site Visuals
     const FONT_MAP = { sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif', serif: 'Georgia, "Times New Roman", serif', rounded: '"Nunito", ui-rounded, -apple-system, sans-serif', mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' };
     function applySiteVisuals() {
       document.documentElement.style.setProperty("--font-main", FONT_MAP[SITE.font] || FONT_MAP.sans);
@@ -1642,7 +1652,7 @@
       const pub = Object.values(ARTICLES).filter(a => a.status !== "Draft (Hidden)");
       if (pub.length) openArticle(pub[0].slug);
       else if (myPerms().lore) { openBestStudioTab(); openNewPageModal(); }
-      else toast("No lore pages published yet — check back soon!");
+      else toast("No lore pages published yet  -  check back soon!");
     }
 
     function renderHome() {
@@ -1829,7 +1839,7 @@
       catch (e) { toast(e.message); }
     }
 
-    // ===== SEARCH =====
+    // Search
     function openSearch() { document.getElementById("searchOverlay").classList.add("open"); document.getElementById("searchInput").value = ""; renderSearchResults(); setTimeout(() => document.getElementById("searchInput").focus(), 50); }
     function closeSearch() { document.getElementById("searchOverlay").classList.remove("open"); }
     function renderSearchResults() {
@@ -1841,7 +1851,7 @@
         : `<div style="padding:18px;color:var(--muted);">No matching pages yet.</div>`;
     }
 
-    // ===== STUDIO =====
+    // Studio
     function editCurrentArticle() { if (!myPerms().lore) return; PREVIEW_MODE = "article"; goScreen("studio"); showStudioTab("page"); }
     function setPreviewMode(m) { PREVIEW_MODE = m; document.getElementById("pvModeHomeBtn").className = "btn sm " + (m === "home" ? "" : "sec"); document.getElementById("pvModeArtBtn").className = "btn sm " + (m === "article" ? "" : "sec"); renderStudioPreview(); }
     function toggleStudioPin() { const on = document.getElementById("studioPreviewDock").classList.toggle("pinned"); document.getElementById("pvPinBtn").textContent = on ? "Pin: ON" : "Pin: OFF"; }
@@ -1881,7 +1891,7 @@
       const pList = Object.values(ARTICLES);
       document.getElementById("stPagePick").innerHTML = pList.length
         ? pList.map(a => `<option value="${esc(a.slug)}">${esc(a.title)} (${esc(a.category)})</option>`).join("")
-        : `<option value="">-- No pages yet (tap + New Page) --</option>`;
+        : `<option value="">No pages yet (tap + New Page)</option>`;
       document.getElementById("edCat").innerHTML = (SITE.categories || []).map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join("");
       if (CUR_SLUG && ARTICLES[CUR_SLUG]) { document.getElementById("stPagePick").value = CUR_SLUG; loadPageIntoEditor(CUR_SLUG); }
       else if (EDIT_DRAFT) { renderPageDraftFields(); }
@@ -2074,7 +2084,7 @@
       EDIT_DRAFT = { slug, title, subtitle: "", category: pr.cat, status: "Canon", commentsOn: true, showApps: true, accent: "#ffb703", grad: "linear-gradient(135deg,#78350f,#1c1205)", bgUrl: "", bgPos: { x: 50, y: 50, z: 100 }, portraits: [{ label: "Main", emoji: pr.emoji, imgUrl: "", pos: { x: 50, y: 50, z: 100 } }], infobox: pr.ib, stats: [], appearances: [], relations: [], sections: pr.secs, comments: [], commentTotal: 0 };
       document.getElementById("newPageModal").classList.remove("open");
       renderPageDraftFields();
-      toast(`Draft "${title}" ready — fill it out & hit Publish!`);
+      toast(`Draft "${title}" ready  -  fill it out & hit Publish!`);
     }
 
     async function publishPageDraft() {
@@ -2249,7 +2259,7 @@
       finally { input.value = ""; }
     }
 
-    // ===== BOOT =====
+    // Boot
     (function boot() {
       if (location.hash.includes("token=")) {
         const p = new URLSearchParams(location.hash.slice(1));
@@ -2262,6 +2272,7 @@
         history.replaceState({}, document.title, location.pathname + location.search);
       }
       setTheme(localStorage.getItem("mf_wiki_theme_live") || "cheese", true);
+      discoverRepoTracks();
       loadLiveWiki();
     })();
   </script>
