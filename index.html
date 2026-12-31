@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="cheese">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -499,6 +499,91 @@
     .about-link-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 800; transition: all 0.14s ease; }
     .about-link-row:hover { background: rgba(255, 183, 3, 0.14); border-color: var(--border-bright); color: var(--cheddar-light); }
     .about-link-sub { font-size: 0.7rem; color: var(--muted); font-weight: 700; display: block; margin-top: 1px; }
+
+    /* ===== 3 SITE THEMES: CHEESE (Default), DARK, WHITE (Controlled in Sidebar Menu Only) ===== */
+    [data-theme="dark"] {
+      --bg: #0f1417;
+      --bg-2: #161d21;
+      --surface: rgba(27, 36, 41, 0.93);
+      --surface-solid: #1b2429;
+      --surface-hover: #233038;
+      --border: rgba(148, 194, 212, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.56);
+      --text: #eef4f7;
+      --muted: #9eb2bd;
+      --cheddar: #38bdf8;
+      --cheddar-light: #7dd3fc;
+      --cheddar-deep: #0284c7;
+    }
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 20% 0%, rgba(56, 189, 248, 0.14), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 20%, rgba(192, 132, 252, 0.10), transparent);
+    }
+    [data-theme="dark"] .navbar { background: rgba(15, 20, 23, 0.90); }
+    [data-theme="dark"] .cheese-drawer { background: linear-gradient(180deg, #172026 0%, #0f1417 100%); }
+    [data-theme="dark"] .hero-banner::after { background: linear-gradient(to top, #1b2429 6%, rgba(27, 36, 41, 0.25) 55%, transparent 100%); }
+    [data-theme="dark"] .wave-char { background-image: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 50%, #38bdf8 100%); }
+    [data-theme="dark"] .collector-card, [data-theme="dark"] .studio-card, [data-theme="dark"] .whats-new-pop { background: linear-gradient(155deg, #1c262d 0%, #10161a 100%); }
+    [data-theme="dark"] .icon-btn { background: rgba(56, 189, 248, 0.12); color: var(--text); }
+    [data-theme="dark"] .cheese-menu-btn { background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(2, 132, 199, 0.14)); }
+
+    [data-theme="light"] {
+      --bg: #f6f4ef;
+      --bg-2: #ebe6dc;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-solid: #ffffff;
+      --surface-hover: #f3efe6;
+      --border: rgba(120, 80, 20, 0.16);
+      --border-bright: rgba(217, 119, 6, 0.55);
+      --text: #1c150e;
+      --muted: #6b5a47;
+      --cheddar: #d97706;
+      --cheddar-light: #b45309;
+      --cheddar-deep: #b45309;
+    }
+    [data-theme="light"] body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 20% 0%, rgba(255, 183, 3, 0.16), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(56, 189, 248, 0.09), transparent);
+    }
+    [data-theme="light"] .navbar { background: rgba(255, 253, 248, 0.93); }
+    [data-theme="light"] .cheese-drawer { background: linear-gradient(180deg, #fffdf9 0%, #f3eee4 100%); }
+    [data-theme="light"] .drawer-footer { background: rgba(120, 80, 20, 0.06); }
+    [data-theme="light"] .drawer-item { background: rgba(120, 80, 20, 0.06); }
+    [data-theme="light"] .hero-card { box-shadow: 0 14px 36px rgba(45, 30, 10, 0.10); }
+    [data-theme="light"] .hero-banner::after { background: linear-gradient(to top, #ffffff 6%, rgba(255, 255, 255, 0.25) 55%, transparent 100%); }
+    [data-theme="light"] .wave-char { background-image: linear-gradient(180deg, #b45309 0%, #d97706 55%, #78350f 100%); }
+    [data-theme="light"] .mood-pill { color: #92400e; background: rgba(217, 119, 6, 0.12); }
+    [data-theme="light"] .btn-discord { color: #fff; }
+    [data-theme="light"] .btn-studio-hero { background: rgba(88, 101, 242, 0.14); color: #3730a3; }
+    [data-theme="light"] .btn-sub-link.lore { color: #92400e; }
+    [data-theme="light"] .btn-sub-link.star { color: #0369a1; }
+    [data-theme="light"] .tab-btn.active { color: #fff; }
+    [data-theme="light"] .podium-card.p1 { background: linear-gradient(180deg, rgba(255, 183, 3, 0.22) 0%, #ffffff 72%); box-shadow: 0 8px 0 rgba(217, 119, 6, 0.28), 0 14px 28px rgba(45, 30, 10, 0.10); }
+    [data-theme="light"] .podium-card.p2 { background: linear-gradient(180deg, rgba(148, 163, 184, 0.20) 0%, #ffffff 70%); }
+    [data-theme="light"] .podium-card.p3 { background: linear-gradient(180deg, rgba(245, 158, 11, 0.20) 0%, #ffffff 70%); }
+    [data-theme="light"] .m-bar { background: rgba(120, 80, 20, 0.12); }
+    [data-theme="light"] .m-role-badge { background: rgba(120, 80, 20, 0.06); }
+    [data-theme="light"] .info-box p, [data-theme="light"] .about-pane { color: #3b2d1f; }
+    [data-theme="light"] .collector-card, [data-theme="light"] .studio-card, [data-theme="light"] .whats-new-pop { background: linear-gradient(155deg, #ffffff 0%, #f5efe4 100%); }
+    [data-theme="light"] .wn-btn.lore { color: #fff; }
+    [data-theme="light"] .wn-btn.star { color: #0369a1; }
+    [data-theme="light"] .music-toast { background: rgba(255, 253, 248, 0.97); color: #92400e; }
+    [data-theme="light"] .icon-btn { color: #92400e; background: rgba(217, 119, 6, 0.10); }
+    [data-theme="light"] .btn-ghost { background: rgba(120, 80, 20, 0.08); color: #1c150e; }
+    [data-theme="light"] .btn-gold { color: #fff; }
+
+    .drawer-theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 2px 0 4px; }
+    .drawer-theme-opt {
+      padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--text);
+      font-size: 0.74rem; font-weight: 850; cursor: pointer; text-align: center;
+      transition: all 0.14s ease;
+    }
+    [data-theme="light"] .drawer-theme-opt { background: rgba(120, 80, 20, 0.06); }
+    .drawer-theme-opt.on { background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; border-color: var(--cheddar); }
+    [data-theme="light"] .drawer-theme-opt.on { color: #fff; }
   </style>
   <link rel="stylesheet" href="angel.css?v=2" />
 </head>
@@ -535,6 +620,13 @@
       <button class="drawer-item" type="button" onclick="closeDrawer();fetchLeaderboard(false);fetchServerStats();">↻ Refresh Board Now</button>
       <a class="drawer-item" href="https://discord.gg/zrxMbvxw4N" target="_blank" rel="noopener noreferrer">🐭 Join Mike's Fanclub ↗</a>
       <button class="drawer-item danger" id="drawerLogoutItem" type="button" style="display:none;" onclick="logoutDiscord()">🚪 Log Out of Discord</button>
+
+      <div class="drawer-sec-title">Theme</div>
+      <div class="drawer-theme-seg">
+        <button class="drawer-theme-opt" id="siteThCheese" type="button" onclick="setSiteTheme('cheese')">Cheese</button>
+        <button class="drawer-theme-opt" id="siteThDark" type="button" onclick="setSiteTheme('dark')">Dark</button>
+        <button class="drawer-theme-opt" id="siteThLight" type="button" onclick="setSiteTheme('light')">White</button>
+      </div>
 
       <div class="drawer-sec-title">Info &amp; Legal</div>
       <button class="drawer-item" type="button" onclick="closeDrawer();openAboutModal('about');">ℹ️ About the Server &amp; Terms</button>
@@ -1349,7 +1441,7 @@
           if (p.y > bgH + 60) { p.y = -50; p.x = Math.random() * bgW; }
           const drawY = ((p.y - sy * p.parallax) % (bgH + 110) + (bgH + 110)) % (bgH + 110) - 55;
           const drawX = p.x + Math.sin(now * 0.001 + p.swayPhase) * p.swayAmp;
-          bgCtx.save(); bgCtx.globalAlpha = p.alpha; bgCtx.translate(drawX, drawY);
+          const isLightTh = document.documentElement.getAttribute("data-theme") === "light"; bgCtx.save(); bgCtx.globalAlpha = isLightTh ? p.alpha * 0.45 : p.alpha; bgCtx.translate(drawX, drawY);
           bgCtx.rotate(p.rot + currentBeatEnergy * 0.14); bgCtx.scale(beatBoost, beatBoost);
           if (!p.isCheese && p.sprite.complete && p.sprite.naturalWidth > 0) bgCtx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
           else drawMiniCheese(bgCtx, p.size);
@@ -2739,6 +2831,18 @@
         }, 1200);
       } catch (_) {}
     }
+
+
+    function setSiteTheme(t, silent = false) {
+      if (!["cheese", "dark", "light"].includes(t)) t = "cheese";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("mf_site_theme", t);
+      document.getElementById("siteThCheese")?.classList.toggle("on", t === "cheese");
+      document.getElementById("siteThDark")?.classList.toggle("on", t === "dark");
+      document.getElementById("siteThLight")?.classList.toggle("on", t === "light");
+      if (!silent) showToast(`Theme: ${t === "cheese" ? "Cheese" : t === "dark" ? "Dark" : "White"}`);
+    }
+    setSiteTheme(localStorage.getItem("mf_site_theme") || "cheese", true);
 
     loadWhatsNewPopup();
     updateCalculator();
