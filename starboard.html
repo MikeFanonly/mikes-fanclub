@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cheese">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starboard Archive | Mike's Fanclub</title>
+  <meta name="description" content="Top starred art, quotes, and Staff Picks from the Mike's Fanclub Discord server." />
+  <link rel="icon" href="pfp.jpg" type="image/jpeg" />
+  <style>
+    :root, [data-theme="cheese"] {
+      --bg: #110d09; --bg-2: #1a140e; --surface: rgba(31, 24, 17, 0.92); --surface-solid: #201811;
+      --surface-2: #2b2016; --border: rgba(255, 198, 73, 0.20); --border-hi: rgba(255, 198, 73, 0.58);
+      --text: #fff8eb; --muted: #bfa98e; --accent: #ffb703; --accent-hi: #ffe066; --accent-deep: #fb8500;
+      --accent-ink: #1c1205; --nav-bg: rgba(17, 13, 9, 0.88); --purple: #c084fc; --blue: #38bdf8; --ok: #34d399;
+      --bg-glow: radial-gradient(ellipse 80% 45% at 20% 0%, rgba(255, 183, 3, 0.16), transparent), radial-gradient(ellipse 60% 40% at 85% 15%, rgba(56, 189, 248, 0.10), transparent);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1417; --bg-2: #161d21; --surface: rgba(27, 36, 41, 0.94); --surface-solid: #1b2429;
+      --surface-2: #233038; --border: rgba(148, 194, 212, 0.18); --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #eef4f7; --muted: #9eb2bd; --accent: #38bdf8; --accent-hi: #7dd3fc; --accent-deep: #0284c7;
+      --accent-ink: #041b26; --nav-bg: rgba(15, 20, 23, 0.90); --purple: #c084fc; --blue: #38bdf8; --ok: #34d399;
+      --bg-glow: radial-gradient(ellipse 80% 45% at 20% 0%, rgba(56, 189, 248, 0.13), transparent);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+    [data-theme="light"] {
+      --bg: #f6f4ef; --bg-2: #ebe6dc; --surface: rgba(255, 255, 255, 0.95); --surface-solid: #ffffff;
+      --surface-2: #f3efe6; --border: rgba(120, 80, 20, 0.16); --border-hi: rgba(217, 119, 6, 0.52);
+      --text: #1c150e; --muted: #6b5a47; --accent: #d97706; --accent-hi: #b45309; --accent-deep: #b45309;
+      --accent-ink: #ffffff; --nav-bg: rgba(255, 253, 248, 0.94); --purple: #7c3aed; --blue: #0284c7; --ok: #059669;
+      --bg-glow: radial-gradient(ellipse 80% 45% at 20% 0%, rgba(255, 183, 3, 0.14), transparent);
+      --shadow: 0 10px 26px rgba(45, 30, 10, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg); background-image: var(--bg-glow); color: var(--text);
+      min-height: 100vh; overflow-x: hidden; padding-bottom: 64px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    #bgCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .shell { position: relative; z-index: 1; }
+
+    .navbar { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); background: var(--nav-bg); border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 960px; margin: 0 auto; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 0.94rem; text-decoration: none; color: var(--text); }
+    .nav-brand img { width: 29px; height: 29px; border-radius: 9px; border: 2px solid var(--accent); object-fit: cover; }
+    .nav-controls { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { height: 33px; padding: 0 10px; border-radius: 10px; background: rgba(255, 183, 3, 0.10); color: var(--text); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 850; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .icon-btn:hover { border-color: var(--border-hi); }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 0; }
+    .hero {
+      background: var(--surface); border: 1.5px solid var(--border-hi); border-radius: 22px;
+      padding: 20px 16px; text-align: center; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 4.8vw, 2.2rem); font-weight: 950; color: var(--accent-hi); margin-bottom: 5px; }
+    .hero p { font-size: 0.88rem; color: var(--muted); max-width: 560px; margin: 0 auto 12px; }
+    .hero-stats { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .stat-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 0.76rem; font-weight: 850; color: var(--accent-hi); }
+
+    .controls-bar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 15px; }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-row input { flex: 1; min-width: 200px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 13px; padding: 11px 14px; color: var(--text); font-size: 0.9rem; outline: none; }
+    .search-row input:focus { border-color: var(--accent); }
+    .search-row select { background: var(--surface); border: 1.5px solid var(--border); border-radius: 13px; padding: 10px 12px; color: var(--text); font-weight: 800; font-size: 0.82rem; outline: none; }
+    .chip-row { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 7px 13px; border-radius: 999px; font-size: 0.79rem; font-weight: 850; cursor: pointer; }
+    .chip.on { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: var(--accent-ink); border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); align-items: start; } }
+
+    .post-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+      opacity: 0; transform: translateY(14px); transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+    }
+    .post-card.in { opacity: 1; transform: none; }
+    .post-card.pick { border-color: rgba(192, 132, 252, 0.65); }
+    .post-card:hover { border-color: var(--border-hi); }
+
+    .post-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .author { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .author img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--border-hi); background: var(--surface-2); flex-shrink: 0; }
+    .author-name { font-weight: 900; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .author-sub { font-size: 0.72rem; color: var(--muted); }
+    .badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+    .s-pill { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 900; background: rgba(255, 183, 3, 0.18); border: 1px solid var(--border-hi); color: var(--accent-hi); }
+    .p-pill { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 900; background: rgba(192, 132, 252, 0.18); border: 1px solid rgba(192, 132, 252, 0.55); color: var(--purple); }
+
+    .post-txt { font-size: 0.9rem; line-height: 1.58; white-space: pre-wrap; word-break: break-word; }
+    .post-media { border-radius: 12px; overflow: hidden; background: var(--bg-2); border: 1px solid var(--border); cursor: zoom-in; }
+    .post-media img { width: 100%; max-height: 360px; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .post-media:hover img { transform: scale(1.02); }
+    .post-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.74rem; color: var(--muted); }
+    .jump-btn { color: var(--accent-hi); text-decoration: none; font-weight: 850; }
+    .jump-btn:hover { text-decoration: underline; }
+
+    .empty { text-align: center; padding: 42px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; color: var(--muted); font-size: 0.9rem; grid-column: 1 / -1; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.90); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="shell">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a class="nav-brand" href="index.html">
+          <img src="pfp.jpg" alt="Mike" onerror="this.style.display='none'" />
+          <span>Mike's Fanclub</span>
+        </a>
+        <div class="nav-controls">
+          <a class="icon-btn" href="index.html">🏆 Board</a>
+          <a class="icon-btn" href="lore.html">📜 Lore</a>
+          <button class="icon-btn" id="themeBtn" type="button" onclick="cycleTheme()">🧀</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>⭐ Starboard Archive</h1>
+        <p>The funniest quotes, best artwork, and Staff Picks starred by members in Mike's Fanclub. Want your messages kept off here? Run <code>/starboard optout</code> in Discord anytime.</p>
+        <div class="hero-stats">
+          <span class="stat-chip" id="stTotal">0 Starred Posts</span>
+          <span class="stat-chip" id="stThreshold">3⭐ Threshold</span>
+          <span class="stat-chip" id="stPicks">0 Staff Picks</span>
+        </div>
+      </section>
+
+      <section class="controls-bar">
+        <div class="search-row">
+          <input id="searchInp" type="search" placeholder="Search by author, quote, or #channel..." oninput="renderPosts()" />
+          <select id="sortSel" onchange="renderPosts()">
+            <option value="newest">Newest First</option>
+            <option value="stars">Most Starred</option>
+          </select>
+        </div>
+        <div class="chip-row">
+          <button class="chip on" data-f="all" onclick="setFilter('all', this)">All Posts</button>
+          <button class="chip" data-f="media" onclick="setFilter('media', this)">🎨 Art &amp; Media</button>
+          <button class="chip" data-f="quotes" onclick="setFilter('quotes', this)">💬 Quotes</button>
+          <button class="chip" data-f="picks" onclick="setFilter('picks', this)">👑 Staff Picks</button>
+        </div>
+      </section>
+
+      <section class="grid" id="postsGrid">
+        <div class="empty">Loading Starboard archive...</div>
+      </section>
+
+      <footer>Mike's Fanclub • Live synced with Discord Starboard</footer>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Full artwork" />
+  </div>
+
+  <script>
+    const API_BASE = "https://eutychus-jr.vercel.app";
+    let ALL_POSTS = [];
+    let FILTER = "all";
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const THEMES = ["cheese", "dark", "light"], T_ICO = { cheese: "🧀", dark: "🌙", light: "☀️" };
+    function setTheme(t) {
+      if (!THEMES.includes(t)) t = "cheese";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("mf_sb_theme", t);
+      document.getElementById("themeBtn").textContent = T_ICO[t];
+    }
+    function cycleTheme() { const c = document.documentElement.getAttribute("data-theme") || "cheese"; setTheme(THEMES[(THEMES.indexOf(c)+1)%3]); }
+
+    function setFilter(f, btn) {
+      FILTER = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn));
+      renderPosts();
+    }
+    function openLightbox(url) {
+      document.getElementById("lightboxImg").src = url;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    const obs = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); obs.unobserve(e.target); }
+    }, { threshold: 0.05 });
+
+    function renderPosts() {
+      const q = (document.getElementById("searchInp").value || "").trim().toLowerCase();
+      const sort = document.getElementById("sortSel").value;
+      let list = ALL_POSTS.filter(p => {
+        if (FILTER === "media" && !p.has_media) return false;
+        if (FILTER === "quotes" && p.has_media) return false;
+        if (FILTER === "picks" && !p.staff_pick) return false;
+        if (q && !(p.author_name || "").toLowerCase().includes(q) && !(p.content || "").toLowerCase().includes(q) && !(p.channel_name || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sort === "stars") list = [...list].sort((a, b) => Number(b.star_count || 0) - Number(a.star_count || 0));
+      else list = [...list].sort((a, b) => new Date(b.msg_created_at || 0) - new Date(a.msg_created_at || 0));
+
+      const grid = document.getElementById("postsGrid");
+      if (!ALL_POSTS.length) {
+        grid.innerHTML = `<div class="empty">Nothing on the Starboard yet! React with ⭐ on great messages or artwork in Discord to see them archived here.</div>`;
+        return;
+      }
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">No Starboard posts match that filter.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const imgs = Array.isArray(p.media_meta) ? p.media_meta.filter(m => m.is_image) : [];
+        const imgUrl = imgs.length ? `${API_BASE}/api/lore?action=img&ch=${encodeURIComponent(p.channel_id)}&msg=${encodeURIComponent(p.message_id)}&i=${imgs[0].idx || 0}` : "";
+        const dateTxt = p.msg_created_at ? new Date(p.msg_created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+        return `<article class="post-card ${p.staff_pick ? "pick" : ""}">
+          <div class="post-hdr">
+            <div class="author">
+              <img src="${esc(p.author_avatar || "pfp.jpg")}" alt="" loading="lazy" onerror="this.src='pfp.jpg'" />
+              <div style="min-width:0">
+                <div class="author-name">${esc(p.author_name || "member")}</div>
+                <div class="author-sub">#${esc(p.channel_name || "channel")} • ${dateTxt}</div>
+              </div>
+            </div>
+            <div class="badges">
+              ${p.staff_pick ? `<span class="p-pill">👑 Staff Pick</span>` : ""}
+              <span class="s-pill">⭐ ${Number(p.star_count || 0)}</span>
+            </div>
+          </div>
+          ${p.content ? `<div class="post-txt">${esc(p.content)}</div>` : ""}
+          ${imgUrl ? `<div class="post-media" onclick="openLightbox('${esc(imgUrl)}')"><img src="${esc(imgUrl)}" alt="Starred artwork" loading="lazy" onerror="this.parentElement.remove()" /></div>` : ""}
+          <div class="post-foot">
+            <span>${p.staff_pick && p.staff_pick_by ? `Picked by ${esc(p.staff_pick_by)}` : `Archived live`}</span>
+            ${p.jump_url ? `<a class="jump-btn" href="${esc(p.jump_url)}" target="_blank" rel="noopener noreferrer">Jump to Discord ↗</a>` : ""}
+          </div>
+        </article>`;
+      }).join("");
+      grid.querySelectorAll(".post-card").forEach(el => obs.observe(el));
+    }
+
+    async function loadStarboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/lore?action=starboard`, { cache: "no-store" });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || "Failed to load");
+        ALL_POSTS = d.posts || [];
+        document.getElementById("stTotal").textContent = `${ALL_POSTS.length} Starred Post${ALL_POSTS.length === 1 ? "" : "s"}`;
+        document.getElementById("stThreshold").textContent = `${d.config?.threshold || 3}⭐ Threshold`;
+        document.getElementById("stPicks").textContent = `${ALL_POSTS.filter(p => p.staff_pick).length} Staff Picks`;
+        renderPosts();
+      } catch (e) {
+        document.getElementById("postsGrid").innerHTML = `<div class="empty">Could not sync right now (${esc(e.message)}).</div>`;
+      }
+    }
+
+    // Floating background cheese & rats (matching index.html)
+    const c = document.getElementById("bgCanvas"), ctx = c.getContext("2d");
+    const spr = ["emojis/232305-mouse.png","emojis/ratmelon.png","emojis/rat81.PNG","emojis/ratking29.PNG"].map(s => { const i = new Image(); i.src = s; return i; });
+    let pts = [], W = innerWidth, H = innerHeight;
+    function initBg() {
+      const dpr = Math.min(devicePixelRatio || 1, 1.75);
+      W = innerWidth; H = innerHeight; c.width = Math.floor(W*dpr); c.height = Math.floor(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+      if (!pts.length) for (let i = 0; i < 14; i++) pts.push({ x: Math.random()*W, y: Math.random()*H, s: 22+(i%3)*8, vy: 18+(i%3)*10, ph: Math.random()*6.28, rot: Math.random()*6.28, vr: (Math.random()-0.5)*0.6, a: 0.25+(i%3)*0.15, sp: spr[i%spr.length], ch: i%2===0 });
+    }
+    function drawCheese(s) {
+      const k = s/64; ctx.scale(k,k); ctx.translate(-32,-32);
+      ctx.beginPath(); ctx.moveTo(6,34); ctx.lineTo(48,12); ctx.lineTo(58,28); ctx.lineTo(58,49); ctx.quadraticCurveTo(58,54,52,54); ctx.lineTo(10,54); ctx.quadraticCurveTo(6,54,6,49); ctx.closePath();
+      ctx.fillStyle="#FFB703"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(6,34); ctx.lineTo(48,12); ctx.lineTo(58,28); ctx.lineTo(10,36); ctx.closePath(); ctx.fillStyle="#FFE066"; ctx.fill();
+    }
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now-lastT)/1000); lastT = now;
+      ctx.clearRect(0,0,W,H);
+      if (!document.hidden) {
+        for (const p of pts) {
+          p.y += p.vy*dt; p.rot += p.vr*dt;
+          if (p.y > H+50) { p.y = -40; p.x = Math.random()*W; }
+          ctx.save(); ctx.globalAlpha = p.a; ctx.translate(p.x + Math.sin(now*0.001+p.ph)*14, p.y); ctx.rotate(p.rot);
+          if (!p.ch && p.sp.complete && p.sp.naturalWidth) ctx.drawImage(p.sp,-p.s/2,-p.s/2,p.s,p.s); else drawCheese(p.s);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    initBg(); addEventListener("resize", initBg); requestAnimationFrame(tick);
+
+    setTheme(localStorage.getItem("mf_sb_theme") || "cheese");
+    loadStarboard();
+  </script>
+</body>
+</html>
