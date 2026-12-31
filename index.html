@@ -295,6 +295,23 @@
     .btn-discord:hover { transform: translateY(-2px); }
     .btn-studio-hero { padding: 13px 12px; border-radius: 15px; background: rgba(88, 101, 242, 0.24); border: 1px solid rgba(129, 140, 248, 0.55); color: #e0e7ff; font-weight: 850; font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
     .btn-studio-hero:hover { background: rgba(88, 101, 242, 0.36); transform: translateY(-1px); }
+    .hero-sub-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 9px; }
+    .btn-sub-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 10px; border-radius: 13px; text-decoration: none; font-weight: 850; font-size: 0.82rem; white-space: nowrap; transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease; }
+    .btn-sub-link.lore { background: rgba(255, 183, 3, 0.12); border: 1px solid var(--border-bright); color: var(--cheddar-light); }
+    .btn-sub-link.lore:hover { background: rgba(255, 183, 3, 0.22); transform: translateY(-1px); }
+    .btn-sub-link.star { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .btn-sub-link.star:hover { background: rgba(56, 189, 248, 0.22); transform: translateY(-1px); }
+    .whats-new-pop { position: fixed; bottom: 16px; right: 14px; z-index: 62; width: min(320px, calc(100vw - 28px)); background: linear-gradient(155deg, #271b10 0%, #140e09 100%); border: 1.5px solid var(--cheddar); border-radius: 16px; padding: 13px 14px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78); transform: translateY(28px); opacity: 0; pointer-events: none; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease; }
+    .whats-new-pop.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .wn-close { position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 0.85rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .wn-close:hover { border-color: var(--border-bright); }
+    .wn-kicker { font-size: 0.64rem; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cheddar); margin-bottom: 3px; }
+    .wn-title { font-size: 0.88rem; font-weight: 900; color: var(--text); padding-right: 26px; margin-bottom: 4px; }
+    .wn-body { font-size: 0.76rem; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+    .wn-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .wn-btn { flex: 1; text-align: center; text-decoration: none; padding: 7px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 900; }
+    .wn-btn.lore { background: linear-gradient(135deg, var(--cheddar), var(--cheddar-deep)); color: #1c1205; }
+    .wn-btn.star { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #e0f2fe; }
 
     .pinned-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, rgba(255, 183, 3, 0.18), rgba(251, 133, 0, 0.12)); border: 1px solid var(--border-bright); border-radius: 16px; padding: 12px 15px; margin-bottom: 16px; cursor: pointer; }
     .pinned-banner.active { display: flex; }
@@ -509,6 +526,8 @@
       <button class="drawer-item" type="button" onclick="navDrawerTab('milestones')">👑 15 Role Milestones</button>
       <button class="drawer-item" type="button" onclick="navDrawerTab('compare')">⚔️ Rat Duel Compare</button>
       <button class="drawer-item" type="button" onclick="navDrawerTab('calculator')">⚡ XP Grind Calculator</button>
+      <a class="drawer-item" href="lore.html">📜 Mike's Lore Wiki</a>
+      <a class="drawer-item" href="starboard.html">⭐ Starboard Archive</a>
 
       <div class="drawer-sec-title">Actions</div>
       <button class="drawer-item" type="button" onclick="closeDrawer();openStudioOrLogin();">🎨 Edit My Rank Card</button>
@@ -641,6 +660,11 @@
                 Join Mike's Fanclub ↗
               </a>
               <button class="btn-studio-hero" id="heroStudioBtn" type="button">🎨 Edit Card</button>
+            </div>
+
+            <div class="hero-sub-row">
+              <a class="btn-sub-link lore" href="lore.html">📜 Mike's Lore</a>
+              <a class="btn-sub-link star" href="starboard.html">⭐ Starboard</a>
             </div>
           </div>
         </section>
@@ -918,6 +942,19 @@
       </div>
     </div>
   </div>
+
+
+  <!-- dismissible whats new popup (auto-updates when fresh lore or starboard drops) -->
+  <aside class="whats-new-pop" id="whatsNewPop" aria-live="polite">
+    <button class="wn-close" type="button" onclick="dismissWhatsNew()" aria-label="Close">✕</button>
+    <div class="wn-kicker">✨ What's New</div>
+    <div class="wn-title" id="wnTitle">Fresh in Mike's Fanclub</div>
+    <div class="wn-body" id="wnBody">Check out the latest Lore pages and Starboard picks!</div>
+    <div class="wn-btns">
+      <a class="wn-btn lore" id="wnLoreLink" href="lore.html">📜 Open Lore</a>
+      <a class="wn-btn star" href="starboard.html">⭐ Starboard</a>
+    </div>
+  </aside>
 
   <script>
     const SUPABASE_URL = "https://aedbztuxppynhfcnxqws.supabase.co";
@@ -2672,6 +2709,38 @@
       }
     }, 30000);
 
+
+    let _wnVersionKey = "";
+    function dismissWhatsNew() {
+      document.getElementById("whatsNewPop")?.classList.remove("open");
+      if (_wnVersionKey) localStorage.setItem("mf_wn_dismissed", _wnVersionKey);
+    }
+    async function loadWhatsNewPopup() {
+      try {
+        const res = await fetch("https://eutychus-jr.vercel.app/api/lore?action=whats_new", { cache: "no-store" });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!d.ok || !d.enabled) return;
+        _wnVersionKey = d.versionKey || "default";
+        if (localStorage.getItem("mf_wn_dismissed") === _wnVersionKey) return;
+        const bits = [];
+        if (d.latestLore?.title) {
+          bits.push(`New in Lore: "${d.latestLore.title}"`);
+          const lnk = document.getElementById("wnLoreLink");
+          if (lnk) lnk.href = `lore.html?page=${encodeURIComponent(d.latestLore.slug)}`;
+        }
+        if (d.latestStar?.author_name) {
+          bits.push(`Latest Starboard ${d.latestStar.has_media ? "art" : "highlight"} by ${d.latestStar.author_name} (⭐ ${d.latestStar.star_count})`);
+        }
+        document.getElementById("wnTitle").textContent = d.latestLore ? "New Lore & Starboard Updates!" : "Explore Lore & Starboard";
+        document.getElementById("wnBody").textContent = bits.length ? bits.join(" • ") : (d.customText || "Check out Mike's Lore Wiki and the Starboard archive!");
+        setTimeout(() => {
+          if (!arcadeRunning) document.getElementById("whatsNewPop")?.classList.add("open");
+        }, 1200);
+      } catch (_) {}
+    }
+
+    loadWhatsNewPopup();
     updateCalculator();
     discoverRepoTracks();
     initAuthAndRedirects();
