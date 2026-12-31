@@ -89,6 +89,7 @@
       border: 1px solid var(--line); border-radius: 6px;
       padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
     }
+    textarea { resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; 
@@ -565,12 +566,12 @@
         <div class="box">
           <h3>Giveaway Details &amp; Discord Rules</h3>
           <div class="fields">
-            <div class="fld"><label for="gwTitle">Title</label><input id="gwTitle" placeholder="e.g. Weekend Cheese Drop" oninput="syncGwPreview()" /></div>
-            <div class="fld"><label for="gwReward">Prize / Reward</label><input id="gwReward" placeholder="e.g. 5,000 Cheese Chips" oninput="syncGwPreview()" /></div>
+            <div class="fld"><label for="gwTitle">Title</label><textarea id="gwTitle" rows="2" placeholder="e.g. Weekend Cheese Drop" oninput="syncGwPreview()"></textarea></div>
+            <div class="fld"><label for="gwReward">Prize / Reward</label><input id="gwReward" placeholder="e.g. 5,000 cheese chips" oninput="syncGwPreview()" /></div>
             <div class="fld"><label for="gwDuration">Duration (e.g. 2d, 12h, 30m)</label><input id="gwDuration" value="2d" oninput="syncGwPreview()" /></div>
             <div class="fld"><label for="gwWinners">Winners (1-20)</label><input id="gwWinners" type="number" min="1" max="20" value="1" oninput="syncGwPreview()" /></div>
           </div>
-          <div class="fld" style="margin-bottom:10px"><label for="gwDesc">Short Subtitle / Description (optional)</label><input id="gwDesc" placeholder="A little something for the community" oninput="syncGwPreview()" /></div>
+          <div class="fld" style="margin-bottom:10px"><label for="gwDesc">Description / Rules (optional, Enter for new lines)</label><textarea id="gwDesc" rows="3" placeholder="Any extra details or rules..." oninput="syncGwPreview()"></textarea></div>
           <div class="fields">
             <div class="fld"><label for="gwChannel">Post in Channel</label><select id="gwChannel" onchange="syncGwPreview()"></select></div>
             <div class="fld">
@@ -613,8 +614,9 @@
             </div>
           </div>
           <div class="fields">
-            <div class="fld"><label for="gwOutside">Outside Ping / Message (above card)</label><input id="gwOutside" placeholder="e.g. New giveaway is live!" oninput="syncGwPreview()" /></div>
+            <div class="fld"><label for="gwOutside">Outside Ping / Message (above card)</label><textarea id="gwOutside" rows="2" placeholder="e.g. new giveaway is up" oninput="syncGwPreview()"></textarea></div>
             <div class="fld"><label for="gwPingInsert">Quick Insert Role Ping</label><select id="gwPingInsert" onchange="insertRolePing('gwOutside', this)"></select></div>
+            <div class="fld"><label for="gwFestival">Link to Festival (auto-stamp, optional)</label><select id="gwFestival"></select></div>
           </div>
           <div class="chk-row">
             <label class="chk-lbl"><input type="checkbox" id="gwMystery" onchange="syncGwPreview()" /> Mystery Prize</label>
@@ -866,11 +868,11 @@
         <div class="box">
           <h3>Event Details, Channels &amp; Rules</h3>
           <div class="fields">
-            <div class="fld"><label for="evTitle">Event Name</label><input id="evTitle" placeholder="e.g. Winter Fanart Contest" oninput="syncEvPreview()" /></div>
-            <div class="fld" id="evPrizeWrap"><label for="evPrize">Prize (optional)</label><input id="evPrize" placeholder="e.g. 10,000 Cheese Chips + Role" oninput="syncEvPreview()" /></div>
+            <div class="fld"><label for="evTitle">Event Name (Enter for new line on poster)</label><textarea id="evTitle" rows="2" placeholder="e.g. Winter Fanart Contest" oninput="syncEvPreview()"></textarea></div>
+            <div class="fld" id="evPrizeWrap"><label for="evPrize">Prize / Custom Reward Note (optional)</label><input id="evPrize" placeholder="e.g. custom title, Nitro, or art prize" oninput="syncEvPreview()" /></div>
             <div class="fld hide" id="evLocWrap"><label for="evLoc">Location / VC</label><input id="evLoc" placeholder="e.g. #the-nest or Movie VC" oninput="syncEvPreview()" /></div>
           </div>
-          <div class="fld" style="margin-bottom:10px"><label for="evDesc">Description / Rules</label><input id="evDesc" placeholder="Draw Mike in winter gear and submit your entry!" oninput="syncEvPreview()" /></div>
+          <div class="fld" style="margin-bottom:10px"><label for="evDesc">Description / Rules (posted in hub before the card, Enter for new lines)</label><textarea id="evDesc" rows="4" placeholder="Write the rules or details here...&#10;Line 2&#10;Line 3" oninput="syncEvPreview()"></textarea></div>
 
           <div id="evContestFields" class="fields">
             <div class="fld"><label for="evSubDur">Submissions Open For</label><input id="evSubDur" value="3d" oninput="syncEvPreview()" /></div>
@@ -889,8 +891,21 @@
           <div id="evFestFields" class="fields hide">
             <div class="fld"><label for="evFestDur">Festival Duration</label><input id="evFestDur" value="7d" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evStamps">Stamps Needed</label><input id="evStamps" type="number" min="1" max="20" value="3" oninput="syncEvPreview()" /></div>
-            <div class="fld"><label for="evFestPingRole">Festival Ping Role</label><select id="evFestPingRole"></select></div>
-            <div class="fld"><label for="evFestRewRole">Stamp Reward Role</label><select id="evFestRewRole"></select></div>
+            <div class="fld"><label for="evFestPingRole">Festival Ping Role (adds only, never removes)</label><select id="evFestPingRole"></select></div>
+            <div class="fld"><label for="evFestRewRole">Stamp Reward Role (optional)</label><select id="evFestRewRole" onchange="syncEvPreview()"></select></div>
+            <div class="fld"><label for="evFestRewChips">Stamp Reward Cheese Chips (0 = none)</label><input id="evFestRewChips" type="number" min="0" max="100000" value="0" oninput="syncEvPreview()" /></div>
+            <div class="fld">
+              <label for="evFestRewItem">Stamp Reward Crate / Item (optional)</label>
+              <select id="evFestRewItem" onchange="syncEvPreview()">
+                <option value="">None</option>
+                <option value="mystery_crate">Burrow Crate</option>
+                <option value="golden_crate">Golden Hamster Crate</option>
+                <option value="scratch_pack">Lucky Scratch Pack</option>
+                <option value="cheese_lure">Cheese Lure</option>
+                <option value="rodent_rain">Rodent Rain (x3)</option>
+                <option value="espresso_shot">Burrow Espresso</option>
+              </select>
+            </div>
           </div>
 
           <div id="evLiveFields" class="fields hide">
@@ -922,7 +937,7 @@
           </div>
           <div class="fields">
             <div class="fld">
-              <label>Access Roles (multi — leave empty for normal Lab visibility!)</label>
+              <label>Access Roles (multi - leave empty for normal Lab visibility!)</label>
               <div class="chip-box">
                 <div class="chip-wrap" id="chips_evAccess"></div>
                 <div class="chip-add"><select id="pick_evAccess" onchange="addRoleChip('evAccess', this)"></select></div>
@@ -946,8 +961,9 @@
           <div class="fields">
             <div class="fld"><label for="evMinAcctDays">Anti-Alt: Min Account Age (days)</label><input id="evMinAcctDays" type="number" min="0" max="3650" value="0" oninput="syncEvPreview()" /></div>
             <div class="fld"><label for="evMinSrvDays">Anti-Alt: Min Server Age (days)</label><input id="evMinSrvDays" type="number" min="0" max="3650" value="0" oninput="syncEvPreview()" /></div>
-            <div class="fld"><label for="evOutside">Outside Ping / Message</label><input id="evOutside" placeholder="e.g. New event is open!" oninput="syncEvPreview()" /></div>
+            <div class="fld"><label for="evOutside">Outside Ping / Message</label><textarea id="evOutside" rows="2" placeholder="e.g. new event is up" oninput="syncEvPreview()"></textarea></div>
             <div class="fld"><label for="evPingInsert">Quick Insert Role Ping</label><select id="evPingInsert" onchange="insertRolePing('evOutside', this)"></select></div>
+            <div class="fld" id="evFestivalWrap"><label for="evFestival">Link to Festival (auto-stamp, optional)</label><select id="evFestival"></select></div>
           </div>
 
           <div class="btns">
@@ -1056,7 +1072,7 @@
               </div>
             </div>
             <div class="fld">
-              <label>Default Member Roles (optional — usually leave empty)</label>
+              <label>Default Member Roles (optional - usually leave empty)</label>
               <div class="chip-box">
                 <div class="chip-wrap" id="chips_cfgDefMem"></div>
                 <div class="chip-add"><select id="pick_cfgDefMem" onchange="addRoleChip('cfgDefMem', this)"></select></div>
@@ -1431,7 +1447,7 @@
               <input id="laForumChInp" value="1579713375850467449" />
             </div>
             <div class="fld">
-              <label>Creator User IDs (comma-separated — Pixelmouse always included)</label>
+              <label>Creator User IDs (comma-separated - Pixelmouse always included)</label>
               <input id="laCreatorsInp" value="1488893791774441613" />
             </div>
           </div>
@@ -2049,14 +2065,25 @@
       c.restore();
     }
     function stWrap(c, txt, maxW, maxLines) {
-      const words = String(txt || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-      const out = []; let ln = '';
-      for (const w of words) {
-        const test = ln ? ln + ' ' + w : w;
-        if (c.measureText(test).width > maxW && ln) { out.push(ln); ln = w; if (out.length === maxLines - 1) break; }
-        else ln = test;
+      const paras = String(txt || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      for (const p of paras) {
+        if (out.length >= maxLines) break;
+        const words = p.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let ln = '';
+        for (const w of words) {
+          const test = ln ? ln + ' ' + w : w;
+          if (c.measureText(test).width > maxW && ln) {
+            out.push(ln);
+            ln = w;
+            if (out.length >= maxLines - 1) break;
+          } else {
+            ln = test;
+          }
+        }
+        if (ln && out.length < maxLines) out.push(ln);
       }
-      if (ln) out.push(ln);
       return out.slice(0, maxLines);
     }
     function stFit(c, txt, maxW, startSz, minSz) {
@@ -2683,7 +2710,7 @@
                 topTag: d.top_tag ? d.top_tag.toUpperCase() : (mystery ? 'MYSTERY GIVEAWAY' : 'COMMUNITY GIVEAWAY'),
                 cornerTag: d.corner_tag ? d.corner_tag.toUpperCase() : '',
                 title,
-                subtitle: document.getElementById('gwDesc').value.trim() || 'A little something for the community',
+                subtitle: document.getElementById('gwDesc').value.trim() || '',
                 boxLabel: (d.box_label || (mystery ? 'MYSTERY REWARD' : 'THE PRIZE')).toUpperCase(),
                 boxValue: d.box_value || (mystery ? 'HIDDEN UNTIL TIMER ENDS' : reward),
                 footerNote: (d.footer_note || `${winners} WINNER SLOT${winners === 1 ? '' : 'S'}`).toUpperCase(),
@@ -2722,11 +2749,11 @@
                 topTag: d.top_tag ? d.top_tag.toUpperCase() : (mode === 'festival' ? 'FESTIVAL | LIVE NOW' : mode === 'live' ? 'LIVE EVENT | UPCOMING' : 'CONTEST | ENTRIES OPEN'),
                 cornerTag: d.corner_tag ? d.corner_tag.toUpperCase() : '',
                 title,
-                subtitle: document.getElementById('evDesc').value.trim() || 'Join in and have fun with the server!',
-                boxLabel: (d.box_label || (mode === 'contest' ? 'CONTEST PRIZE' : mode === 'festival' ? 'FESTIVAL GOAL' : 'EVENT LOCATION')).toUpperCase(),
-                boxValue: d.box_value || (mode === 'contest' ? (prize || 'COMMUNITY ENTRIES WELCOME') : mode === 'festival' ? `COLLECT ${document.getElementById('evStamps').value || 3} STAMPS` : (document.getElementById('evLoc').value.trim() || 'DISCORD SERVER')),
-                footerNote: (d.footer_note || (mode === 'contest' ? `${document.getElementById('evVoteMode').value.toUpperCase()} JUDGING` : mode === 'festival' ? 'SERVER-WIDE FESTIVAL' : 'COMMUNITY HANGOUT')).toUpperCase(),
-                ctaText: d.cta_text ? d.cta_text.toUpperCase() : (mode === 'live' ? 'TAP GOING OR MAYBE BELOW TO RSVP' : mode === 'festival' ? 'JOIN THE FESTIVAL & COLLECT STAMPS' : 'TAP SUBMIT ENTRY BELOW TO COMPETE'),
+                subtitle: document.getElementById('evDesc').value.trim() || '',
+                boxLabel: (d.box_label || (mode === 'contest' ? 'CONTEST PRIZE' : mode === 'festival' ? 'STAMP GOAL' : 'EVENT LOCATION')).toUpperCase(),
+                boxValue: d.box_value || (mode === 'contest' ? (prize || 'OPEN TO EVERYONE') : mode === 'festival' ? `COLLECT ${document.getElementById('evStamps').value || 3} STAMPS` : (document.getElementById('evLoc').value.trim() || 'DISCORD SERVER')),
+                footerNote: (d.footer_note || (mode === 'contest' ? `${document.getElementById('evVoteMode').value.toUpperCase()} JUDGING` : mode === 'festival' ? (prize || 'SERVER FESTIVAL') : 'SERVER HANGOUT')).toUpperCase(),
+                ctaText: d.cta_text ? d.cta_text.toUpperCase() : (mode === 'live' ? 'TAP GOING OR MAYBE BELOW' : mode === 'festival' ? 'TAP JOIN FESTIVAL BELOW' : 'TAP SUBMIT ENTRY BELOW'),
                 watermark: d.watermark ? d.watermark.toUpperCase() : "MIKE'S FANCLUB",
               }, now);
             }
@@ -2893,7 +2920,17 @@
         lines.push(`<b>Judging:</b> ${esc(document.getElementById('evVoteMode').value)}${document.getElementById('evAnon').checked ? ' (anonymous)' : ''}`);
         lines.push(`<b>Submit entries:</b> ${autoCat ? '#slug-submit (same full poster!)' : 'Submit Entry button'}`);
       } else if (mode === 'festival') {
-        lines.push(`<b>Stamp card:</b> collect ${esc(document.getElementById('evStamps').value || 3)} stamps`);
+        const fRew = [];
+        const fRole = document.getElementById('evFestRewRole').value;
+        const fChips = Number(document.getElementById('evFestRewChips').value || 0);
+        const fItem = document.getElementById('evFestRewItem');
+        const fPrize = document.getElementById('evPrize').value.trim();
+        if (fRole) fRew.push(roleName(fRole));
+        if (fChips > 0) fRew.push(fChips.toLocaleString() + ' cheese chips');
+        if (fItem && fItem.value) fRew.push('1x ' + fItem.options[fItem.selectedIndex].text);
+        if (fPrize) fRew.push(fPrize);
+        lines.push(`<b>Stamp card:</b> collect ${esc(document.getElementById('evStamps').value || 3)} stamps${fRew.length ? ' for ' + esc(fRew.join(' + ')) : ''}`);
+        if (autoCat) lines.push('<b>Hub channel:</b> posts rules/info first, then this exact poster + buttons');
       } else {
         const loc = document.getElementById('evLoc').value.trim();
         if (loc) lines.push(`<b>Where:</b> ${esc(loc)}`);
@@ -3037,6 +3074,12 @@
       fill('evPingInsert', roleOpts('+ Insert @Role ping...'), false);
       fill('gBanPick', userOpts, false);
 
+      const activeFests = (STATE.events || []).filter(e => e.mode === 'festival' && e.status === 'active');
+      const festOpts = '<option value="">None</option>' +
+        activeFests.map(f => `<option value="${esc(f.id)}">${esc(String(f.title || f.id).replace(/\s+/g, ' '))} (${esc(f.id)})</option>`).join('');
+      fill('gwFestival', festOpts);
+      fill('evFestival', festOpts);
+
       // Re-render all chips so role names show up immediately after refresh
       for (const k of Object.keys(STUDIO.chips)) renderRoleChips(k);
     }
@@ -3054,9 +3097,11 @@
       document.getElementById('evContestFields').classList.toggle('hide', m !== 'contest');
       document.getElementById('evFestFields').classList.toggle('hide', m !== 'festival');
       document.getElementById('evLiveFields').classList.toggle('hide', m !== 'live');
-      document.getElementById('evPrizeWrap').classList.toggle('hide', m !== 'contest');
+      document.getElementById('evPrizeWrap').classList.toggle('hide', m === 'live');
       document.getElementById('evLocWrap').classList.toggle('hide', m !== 'live');
       document.getElementById('evAnonWrap').classList.toggle('hide', m !== 'contest');
+      const fw = document.getElementById('evFestivalWrap');
+      if (fw) fw.classList.toggle('hide', m === 'festival');
       syncEvPreview();
     }
     function toggleEvAutoCat() {
@@ -3282,6 +3327,33 @@
                 ${e.status === 'approved' ? `<button class="btn red sm" type="button" onclick="runEvModOp('delete_entry','','${esc(e.id)}')">Disqualify &amp; Delete</button>` : ''}
               </div>
             </div>`).join('') : '<div class="note">No submissions yet.</div>'}</div>`;
+      } else if (d.mode === 'festival') {
+        const stampsList = Array.isArray(d.stamps) ? d.stamps : [];
+        const needed = Number(d.stamps_needed || 3);
+        extraHtml = `<h3 style="margin:12px 0 4px">Give / Manage Festival Stamps (Goal: ${needed})</h3>
+          ${d.reward_summary ? `<div class="note">Completion reward: ${esc(d.reward_summary.replace(/\*\*/g, ''))}</div>` : '<div class="note">Give stamps to members for mini-games, VC hangouts, or server activities.</div>'}
+          <div class="btns" style="margin-bottom:10px">
+            <input id="evStampUid" placeholder="Discord User ID..." style="flex:1;min-width:130px" />
+            ${playerQuickSelectHtml('evStampUid')}
+            <input id="evStampReason" placeholder="Stamp label (e.g. won vc trivia)" style="flex:1;min-width:150px" />
+            <button class="btn green sm" type="button" onclick="runEvModOp('give_stamp', document.getElementById('evStampUid').value, document.getElementById('evStampReason').value || 'staff stamp')">+ Give Stamp</button>
+          </div>
+          <div class="list">${stampsList.length ? stampsList.map(s => {
+            const cnt = (s.stamps || []).length;
+            const lbls = (s.stamps || []).map(x => x.label || x.key).slice(-5).join(', ');
+            return `<div class="row">
+              <div class="row-info">
+                <b>${esc(uLbl(s.user_id))}</b>
+                <span class="tag ${cnt >= needed ? 'ok' : 'cd'}">[${cnt}/${needed}]</span>
+                ${s.rewarded ? '<span class="tag ok">[rewarded]</span>' : ''}
+                <div class="row-sub">${lbls ? esc(lbls) : 'joined, 0 stamps yet'}</div>
+              </div>
+              <div class="btns">
+                <button class="btn green sm" type="button" onclick="runEvModOp('give_stamp','${esc(s.user_id)}', document.getElementById('evStampReason')?.value || 'staff stamp')">+1</button>
+                ${cnt > 0 ? `<button class="btn red sm" type="button" onclick="runEvModOp('remove_stamp','${esc(s.user_id)}')">-1</button>` : ''}
+              </div>
+            </div>`;
+          }).join('') : '<div class="note">Nobody has joined or earned stamps yet.</div>'}</div>`;
       } else if (d.mode === 'live') {
         extraHtml = `<h3 style="margin:12px 0 6px">RSVPs (${d.rsvps.length})</h3>
           <div class="list">${d.rsvps.length ? d.rsvps.map(r => `
@@ -3311,7 +3383,7 @@
         ${extraHtml}`;
     }
     async function runEvModOp(op, userId = '', entryId = '') {
-      if (['block_user', 'allow_user'].includes(op) && !String(userId).trim()) { toast('Enter or pick a User ID first', true); return; }
+      if (['block_user', 'allow_user', 'give_stamp', 'remove_stamp'].includes(op) && !String(userId).trim()) { toast('Enter or pick a User ID first', true); return; }
       if (op === 'delete_entry' && !confirm('Disqualify and delete this entry from the Discord gallery + remove its votes?')) return;
       try {
         const r = await api('POST', { action: 'studio_event_mod_op', id: STUDIO.modModal.id, op, userId: String(userId).trim(), entryId });
@@ -3340,6 +3412,7 @@
       document.getElementById('gwMystery').checked = false;
       document.getElementById('gwExStaff').checked = false;
       document.getElementById('gwShowPart').checked = true;
+      if (document.getElementById('gwFestival')) document.getElementById('gwFestival').value = '';
       STUDIO.chips.gwReq = []; STUDIO.chips.gwExcl = []; STUDIO.chips.gwBonus = {};
       renderRoleChips('gwReq'); renderRoleChips('gwExcl'); renderRoleChips('gwBonus');
       applyGwDesign({});
@@ -3364,6 +3437,7 @@
       document.getElementById('gwMystery').checked = Boolean(g.mystery);
       document.getElementById('gwExStaff').checked = Boolean(g.exclude_staff);
       document.getElementById('gwShowPart').checked = g.show_participants !== false;
+      if (document.getElementById('gwFestival')) document.getElementById('gwFestival').value = g.festival_id || '';
 
       const d = g.design || {};
       const r = d.rules || {};
@@ -3419,6 +3493,7 @@
           mystery: document.getElementById('gwMystery').checked,
           exclude_staff: document.getElementById('gwExStaff').checked,
           show_participants: document.getElementById('gwShowPart').checked,
+          festival_id: document.getElementById('gwFestival')?.value || '',
           design,
         };
         const r = STUDIO.gwEditId
@@ -3478,6 +3553,11 @@
       document.getElementById('evOutside').value = '';
       document.getElementById('evMinAcctDays').value = 0;
       document.getElementById('evMinSrvDays').value = 0;
+      document.getElementById('evFestPingRole').value = '';
+      document.getElementById('evFestRewRole').value = '';
+      document.getElementById('evFestRewChips').value = 0;
+      document.getElementById('evFestRewItem').value = '';
+      if (document.getElementById('evFestival')) document.getElementById('evFestival').value = '';
       document.getElementById('evAutoCat').checked = true;
       document.getElementById('evHideExcl').checked = true;
       STUDIO.chips.evAccess = []; STUDIO.chips.evExcl = []; STUDIO.chips.evStaff = [];
@@ -3505,6 +3585,11 @@
       document.getElementById('evVoteMode').value = cfg.voting_mode || 'community';
       document.getElementById('evMaxVotes').value = cfg.max_votes || 3;
       document.getElementById('evStamps').value = cfg.stamps_needed || 3;
+      document.getElementById('evFestPingRole').value = cfg.ping_role_id || '';
+      document.getElementById('evFestRewRole').value = cfg.reward_role_id || '';
+      document.getElementById('evFestRewChips').value = cfg.reward_chips || 0;
+      document.getElementById('evFestRewItem').value = cfg.reward_item || '';
+      if (document.getElementById('evFestival')) document.getElementById('evFestival').value = cfg.festival_id || '';
       document.getElementById('evMaxSeats').value = cfg.max_seats || 0;
       document.getElementById('evExStaff').checked = Boolean(cfg.exclude_staff);
       document.getElementById('evAnon').checked = cfg.anonymous !== false;
@@ -3574,6 +3659,9 @@
           stamps_needed: Number(document.getElementById('evStamps').value || 3),
           ping_role_id: document.getElementById('evFestPingRole').value,
           reward_role_id: document.getElementById('evFestRewRole').value,
+          reward_chips: Number(document.getElementById('evFestRewChips').value || 0),
+          reward_item: document.getElementById('evFestRewItem').value,
+          festival_id: document.getElementById('evFestival')?.value || '',
           max_seats: Number(document.getElementById('evMaxSeats').value || 0),
           auto_category: autoCat,
           after_category_id: document.getElementById('evAfterCat').value,
@@ -3850,7 +3938,7 @@
 
     function renderMemberRolePills() {
       const m = RM_CUR_MEMBER; if (!m) return;
-      document.getElementById('rmTargetHeader').textContent = `Roles for ${m.username} (${m.id}) — tap any unlocked role to assign/remove:`;
+      document.getElementById('rmTargetHeader').textContent = `Roles for ${m.username} (${m.id}) - tap any unlocked role to assign/remove:`;
       const owned = new Set((m.roles || []).map(String));
       const safeSet = new Set((STATE.roleManagerSettings?.mod_safe_role_ids || []).map(String));
       const isAdmin = STATE.role === 'admin';
