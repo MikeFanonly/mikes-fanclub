@@ -298,7 +298,10 @@
         <button class="admin-only" data-t="shop" onclick="tab('shop')">Shop</button>
         <button class="admin-only" data-t="economy" onclick="tab('economy')">Games &amp; Market</button>
         <button class="admin-only" data-t="announce" onclick="tab('announce')">Announce</button>
-        <button data-t="rules" onclick="tab('rules')">Staff Rules</button>
+        <button data-t="starboard" id="sbNavBtn" onclick="tab('starboard')">Starboard</button>
+      <button data-t="roles" onclick="tab('roles')">Roles</button>
+      <button class="admin-only" data-t="lore" onclick="tab('lore')">Lore &amp; Access</button>
+      <button data-t="rules" onclick="tab('rules')">Staff Rules</button>
       </nav>
 
       <!-- OVERVIEW -->
@@ -1329,6 +1332,127 @@
       </section>
 
       <!-- STAFF RULES (ALL STAFF) -->
+      <!-- STARBOARD TAB (MOD + ADMIN) -->
+      <section id="p-starboard" class="pane">
+        <div class="box">
+          <h3>Starboard Settings (Synced Live to Dorcas)</h3>
+          <p class="note" style="margin-bottom:10px">Changes save straight to Supabase. Dorcas picks them up automatically within 20 seconds without needing a restart.</p>
+          <div class="fields">
+            <div class="fld">
+              <label>Starboard Channel</label>
+              <select id="sbChannelSel"></select>
+            </div>
+            <div class="fld">
+              <label>Stars Needed (Threshold)</label>
+              <input id="sbThresholdInp" type="number" min="1" max="50" value="3" />
+            </div>
+            <div class="fld">
+              <label>Allowed Emoji(s) (space or comma separated)</label>
+              <input id="sbEmojisInp" value="⭐" placeholder="⭐ or custom emoji name/id" />
+            </div>
+          </div>
+          <div class="btns" style="gap:14px;margin:10px 0 12px">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+              <input id="sbSelfStarChk" type="checkbox" style="width:auto" /> Allow authors to star their own messages
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+              <input id="sbAllowBotsChk" type="checkbox" style="width:auto" /> Allow bot messages on Starboard
+            </label>
+          </div>
+          <div class="fields">
+            <div class="fld">
+              <label>Ignored Channels (never trigger stars)</label>
+              <div id="sbIgnoredChBox" style="max-height:150px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+            </div>
+            <div class="fld">
+              <label>Ignored Categories (all channels inside ignored)</label>
+              <div id="sbIgnoredCatBox" style="max-height:150px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+            </div>
+          </div>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn" onclick="saveStarboardSettings()">Save Starboard Settings</button>
+            <a class="btn sec" href="https://mikefanonly.github.io/mikes-fanclub/starboard.html" target="_blank" rel="noopener">Open Public Starboard ↗</a>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>Starboard Posts Archive (<span id="sbPostsCount">0</span>)</h3>
+          <p class="note" style="margin-bottom:8px">Feature any post as a Staff Pick, hide it from the website archive, or delete it from both Discord and the site. To pick any Discord message by ID, use <code>/starboard pick</code> with Dorcas.</p>
+          <div id="sbPostsList"></div>
+        </div>
+      </section>
+
+      <!-- ROLES MANAGER TAB (MOD + ADMIN WITH STRICT HIERARCHY LOCKS) -->
+      <section id="p-roles" class="pane">
+        <div class="box">
+          <h3>Member Role Manager</h3>
+          <p class="note" style="margin-bottom:10px">Assign or remove Discord roles directly. Mods can only toggle roles on the Admin-approved safe list below and can never touch Staff, Admin, or elevated permission roles. Every change logs to mod cases.</p>
+          <div class="fields">
+            <div class="fld">
+              <label>Pick Ranked Member</label>
+              <select id="rmMemberPick" onchange="document.getElementById('rmUserIdInp').value=this.value;if(this.value)loadMemberRoles()"></select>
+            </div>
+            <div class="fld">
+              <label>Or Paste Discord User ID</label>
+              <input id="rmUserIdInp" placeholder="e.g. 1488893791774441613" />
+            </div>
+            <div class="fld">
+              <label>Optional Audit Reason</label>
+              <input id="rmReasonInp" placeholder="Reason for role update..." />
+            </div>
+          </div>
+          <div class="btns" style="margin-top:8px">
+            <button class="btn" onclick="loadMemberRoles()">Load Member's Roles</button>
+          </div>
+          <div id="rmTargetHeader" style="margin-top:12px;font-weight:800;color:var(--gold)"></div>
+          <div id="rmRolePills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+        </div>
+
+        <div class="box admin-only">
+          <h3>Admin: Mod Safe Role Allowlist</h3>
+          <p class="note" style="margin-bottom:8px">Check which safe, non-staff roles Moderators are allowed to hand out (for example: Artist, Event Winner, Lab access). Roles with Admin/Manage/Kick/Ban permissions or sitting above Eutychus Jr. are locked automatically.</p>
+          <div id="rmAllowlistBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+          <button class="btn" onclick="saveModRoleAllowlist()">Save Mod Safe Role Allowlist</button>
+        </div>
+      </section>
+
+      <!-- LORE & CREATOR STUDIO ACCESS TAB (ADMIN ONLY) -->
+      <section id="p-lore" class="pane admin-only">
+        <div class="box">
+          <h3>Lore Wiki &amp; Creator Studio Access</h3>
+          <p class="note" style="margin-bottom:10px">Connect your private image storage channel (keeps Supabase at 0 KB media), your <code>#MiKE-LORE</code> forum channel, and choose which Discord roles unlock <b>Lore Pages</b> vs <b>Website Design</b>.</p>
+          <div class="fields">
+            <div class="fld">
+              <label>Private Lore Assets Channel (hidden from @everyone)</label>
+              <select id="laAssetChSel"></select>
+            </div>
+            <div class="fld">
+              <label>Discord #MiKE-LORE Forum Channel ID</label>
+              <input id="laForumChInp" value="1579713375850467449" />
+            </div>
+            <div class="fld">
+              <label>Creator User IDs (comma-separated — Pixelmouse always included)</label>
+              <input id="laCreatorsInp" value="1488893791774441613" />
+            </div>
+          </div>
+          <div class="fields" style="margin-top:8px">
+            <div class="fld">
+              <label>@Lore Editor Roles (can edit lore pages, cannot change site design)</label>
+              <div id="laLoreRolesBox" style="max-height:150px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+            </div>
+            <div class="fld">
+              <label>@Site Designer Roles (can edit site theme/copy, cannot delete lore)</label>
+              <div id="laDesignRolesBox" style="max-height:150px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+            </div>
+          </div>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn" onclick="saveLoreAccessSettings()">Save Lore &amp; Role Access</button>
+            <a class="btn sec" href="https://mikefanonly.github.io/mikes-fanclub/lore.html" target="_blank" rel="noopener">Open Lore Wiki ↗</a>
+            <a class="btn sec" href="https://mikefanonly.github.io/mikes-fanclub/creator-studio.html" target="_blank" rel="noopener">Open Creator Studio ↗</a>
+          </div>
+        </div>
+      </section>
+
       <section id="p-rules" class="pane">
         <div class="box rules-txt">
           <h3>Staff Notes &amp; Rules</h3>
@@ -1512,7 +1636,7 @@
       }
 
       populateDiscordDropdowns(); renderCommSettings(); renderStorageStats(); renderPresetDropdowns();
-      renderGiveawaysList(); renderEventsList(); renderRemindersList();
+      renderGiveawaysList(); renderEventsList(); renderRemindersList(); renderStarboardPanel(); renderRoleManagerPanel(); renderLoreAccessPanel();
       renderPlayers(); renderCases(); renderSubmissions(); renderSpecies(); renderShop(); renderEconomy();
       syncGwPreview(); syncEvPreview(); syncRmPreview();
       tab(CUR_TAB);
@@ -3600,6 +3724,209 @@
       try { const r = await api('POST', { action: 'sync_commands' }); toast(r.msg); } catch (e) { toast(e.message, true); }
     }
 
+
+    // =====================================================================
+    // PHASE 2: STARBOARD, ROLES MANAGER & LORE ACCESS
+    // =====================================================================
+    let RM_CUR_MEMBER = null;
+
+    function renderStarboardPanel() {
+      const cfg = STATE.starboardConfig || { channel_id: '1588038574664716319', threshold: 3, emojis: ['⭐'], ignored_channel_ids: [], ignored_category_ids: [], allow_self_star: false, allow_bots: false };
+      const chSel = document.getElementById('sbChannelSel');
+      if (chSel) {
+        const chs = STATE.channels || [];
+        chSel.innerHTML = chs.map(c => `<option value="${esc(c.id)}">#${esc(c.name)}${c.parent_name ? ` (${esc(c.parent_name)})` : ''}</option>`).join('')
+          || `<option value="${esc(cfg.channel_id)}">${esc(cfg.channel_id)}</option>`;
+        if (cfg.channel_id && ![...chSel.options].some(o => o.value === cfg.channel_id)) {
+          chSel.insertAdjacentHTML('afterbegin', `<option value="${esc(cfg.channel_id)}">#${esc(cfg.channel_id)}</option>`);
+        }
+        chSel.value = cfg.channel_id || '1588038574664716319';
+      }
+      const thInp = document.getElementById('sbThresholdInp'); if (thInp) thInp.value = cfg.threshold || 3;
+      const emInp = document.getElementById('sbEmojisInp'); if (emInp) emInp.value = Array.isArray(cfg.emojis) ? cfg.emojis.join(' ') : '⭐';
+      const sfChk = document.getElementById('sbSelfStarChk'); if (sfChk) sfChk.checked = Boolean(cfg.allow_self_star);
+      const btChk = document.getElementById('sbAllowBotsChk'); if (btChk) btChk.checked = Boolean(cfg.allow_bots);
+
+      const ignChSet = new Set((cfg.ignored_channel_ids || []).map(String));
+      const ignCatSet = new Set((cfg.ignored_category_ids || []).map(String));
+      const chBox = document.getElementById('sbIgnoredChBox');
+      if (chBox) {
+        chBox.innerHTML = (STATE.channels || []).map(c =>
+          `<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0;cursor:pointer"><input type="checkbox" class="sb-ign-ch" value="${esc(c.id)}" ${ignChSet.has(c.id) ? 'checked' : ''} style="width:auto"/> #${esc(c.name)}</label>`
+        ).join('') || '<div class="note">No channels loaded</div>';
+      }
+      const catBox = document.getElementById('sbIgnoredCatBox');
+      if (catBox) {
+        catBox.innerHTML = (STATE.categories || []).map(c =>
+          `<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0;cursor:pointer"><input type="checkbox" class="sb-ign-cat" value="${esc(c.id)}" ${ignCatSet.has(c.id) ? 'checked' : ''} style="width:auto"/> ${esc(c.name)}</label>`
+        ).join('') || '<div class="note">No categories loaded</div>';
+      }
+
+      const posts = STATE.starboardPosts || [];
+      const nb = document.getElementById('sbNavBtn');
+      if (nb) nb.textContent = posts.length ? `Starboard (${posts.length})` : 'Starboard';
+      const cntEl = document.getElementById('sbPostsCount'); if (cntEl) cntEl.textContent = posts.length;
+      const listEl = document.getElementById('sbPostsList');
+      if (!listEl) return;
+      if (!posts.length) { listEl.innerHTML = '<div class="note">No starred posts yet. React with ⭐ in Discord once a message hits your threshold.</div>'; return; }
+      listEl.innerHTML = posts.map(p => `
+        <div class="row">
+          <div class="row-info">
+            <b>${esc(p.author_name || 'member')}</b>
+            <span class="tag ok">⭐ ${Number(p.star_count || 0)}</span>
+            ${p.staff_pick ? '<span class="tag cd">Staff Pick</span>' : ''}
+            ${p.hidden ? '<span class="tag bad">Hidden</span>' : ''}
+            <div class="row-sub">#${esc(p.channel_name || p.channel_id)} | ${esc((p.content || (p.has_media ? '[image attachment]' : '')).slice(0, 90))}</div>
+          </div>
+          <div class="btns">
+            ${p.jump_url ? `<a class="btn sec sm" href="${esc(p.jump_url)}" target="_blank" rel="noopener">Jump ↗</a>` : ''}
+            <button class="btn sec sm" onclick="sbModPost('${esc(p.message_id)}','toggle_pick')">${p.staff_pick ? 'Unpick' : 'Staff Pick'}</button>
+            <button class="btn sec sm" onclick="sbModPost('${esc(p.message_id)}','toggle_hide')">${p.hidden ? 'Unhide' : 'Hide'}</button>
+            <button class="btn red sm" onclick="sbModPost('${esc(p.message_id)}','delete')">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function saveStarboardSettings() {
+      const ignored_channel_ids = [...document.querySelectorAll('.sb-ign-ch:checked')].map(el => el.value);
+      const ignored_category_ids = [...document.querySelectorAll('.sb-ign-cat:checked')].map(el => el.value);
+      try {
+        const r = await api('POST', {
+          action: 'starboard_save_config',
+          config: {
+            channel_id: document.getElementById('sbChannelSel').value,
+            threshold: Number(document.getElementById('sbThresholdInp').value || 3),
+            emojis: document.getElementById('sbEmojisInp').value,
+            allow_self_star: document.getElementById('sbSelfStarChk').checked,
+            allow_bots: document.getElementById('sbAllowBotsChk').checked,
+            ignored_channel_ids,
+            ignored_category_ids,
+          },
+        });
+        toast(r.msg); loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function sbModPost(messageId, op) {
+      if (op === 'delete' && !confirm('Delete this post from the Discord Starboard channel and website archive?')) return;
+      try {
+        const r = await api('POST', { action: 'starboard_mod_post', messageId, op });
+        toast(r.msg); loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function renderRoleManagerPanel() {
+      const sel = document.getElementById('rmMemberPick');
+      if (sel) {
+        const curVal = sel.value;
+        sel.innerHTML = '<option value="">-- Choose a member --</option>' +
+          (STATE.users || []).map(u => `<option value="${esc(u.user_id)}">${esc(u.username || u.user_id)} (${esc(u.user_id)})</option>`).join('');
+        if (curVal) sel.value = curVal;
+      }
+      const allowBox = document.getElementById('rmAllowlistBox');
+      if (allowBox) {
+        const safeSet = new Set((STATE.roleManagerSettings?.mod_safe_role_ids || []).map(String));
+        allowBox.innerHTML = (STATE.roles || []).map(r => {
+          const disabled = r.dangerous || r.aboveBot;
+          return `<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:var(--bg);border:1px solid ${disabled ? 'rgba(244,63,94,0.35)' : 'var(--line)'};font-size:12px;opacity:${disabled ? '0.45' : '1'};cursor:${disabled ? 'not-allowed' : 'pointer'}">
+            <input type="checkbox" class="rm-safe-chk" value="${esc(r.id)}" ${safeSet.has(r.id) ? 'checked' : ''} ${disabled ? 'disabled' : ''} style="width:auto"/>
+            <span style="width:8px;height:8px;border-radius:50%;background:${esc(r.color)}"></span>
+            <span>@${esc(r.name)}${r.dangerous ? ' (Protected)' : r.aboveBot ? ' (Above Bot)' : ''}</span>
+          </label>`;
+        }).join('');
+      }
+      if (RM_CUR_MEMBER) renderMemberRolePills();
+    }
+
+    async function loadMemberRoles() {
+      const uid = (document.getElementById('rmUserIdInp').value || '').trim();
+      if (!uid) { toast('Pick a member or paste a Discord User ID first', true); return; }
+      try {
+        const r = await api('POST', { action: 'roles_member_get', userId: uid });
+        RM_CUR_MEMBER = r.member;
+        renderMemberRolePills();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function renderMemberRolePills() {
+      const m = RM_CUR_MEMBER; if (!m) return;
+      document.getElementById('rmTargetHeader').textContent = `Roles for ${m.username} (${m.id}) — tap any unlocked role to assign/remove:`;
+      const owned = new Set((m.roles || []).map(String));
+      const safeSet = new Set((STATE.roleManagerSettings?.mod_safe_role_ids || []).map(String));
+      const isAdmin = STATE.role === 'admin';
+      document.getElementById('rmRolePills').innerHTML = (STATE.roles || []).map(r => {
+        const has = owned.has(r.id);
+        const locked = r.aboveBot || (!isAdmin && (r.dangerous || !safeSet.has(r.id)));
+        return `<button class="btn sm ${has ? 'green' : 'sec'}" ${locked ? 'disabled style="opacity:0.4;cursor:not-allowed"' : ''} onclick="toggleMemberRole('${esc(r.id)}',${!has})">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(r.color)}"></span>
+          @${esc(r.name)} ${locked ? '🔒' : has ? '✓' : '+'}
+        </button>`;
+      }).join('');
+    }
+
+    async function toggleMemberRole(roleId, give) {
+      if (!RM_CUR_MEMBER) return;
+      try {
+        const r = await api('POST', {
+          action: 'roles_member_toggle',
+          userId: RM_CUR_MEMBER.id,
+          targetName: RM_CUR_MEMBER.username,
+          roleId,
+          give,
+          reason: document.getElementById('rmReasonInp').value.trim(),
+        });
+        toast(r.msg);
+        await loadMemberRoles();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function saveModRoleAllowlist() {
+      const mod_safe_role_ids = [...document.querySelectorAll('.rm-safe-chk:checked')].map(el => el.value);
+      try {
+        const r = await api('POST', { action: 'roles_save_allowlist', mod_safe_role_ids });
+        toast(r.msg); loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function renderLoreAccessPanel() {
+      const cfg = STATE.loreAccessSettings || { asset_channel_id: '', forum_channel_id: '1579713375850467449', creator_user_ids: ['1488893791774441613'], lore_editor_role_ids: [], site_designer_role_ids: [] };
+      const chSel = document.getElementById('laAssetChSel');
+      if (chSel) {
+        chSel.innerHTML = '<option value="">-- Pick private #lore-assets channel --</option>' +
+          (STATE.channels || []).map(c => `<option value="${esc(c.id)}">#${esc(c.name)}${c.parent_name ? ` (${esc(c.parent_name)})` : ''}</option>`).join('');
+        if (cfg.asset_channel_id) chSel.value = cfg.asset_channel_id;
+      }
+      const fInp = document.getElementById('laForumChInp'); if (fInp) fInp.value = cfg.forum_channel_id || '1579713375850467449';
+      const cInp = document.getElementById('laCreatorsInp'); if (cInp) cInp.value = (cfg.creator_user_ids || ['1488893791774441613']).join(', ');
+
+      const loreSet = new Set((cfg.lore_editor_role_ids || []).map(String));
+      const desSet = new Set((cfg.site_designer_role_ids || []).map(String));
+      const mkRoles = (cls, set) => (STATE.roles || []).map(r =>
+        `<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0;cursor:pointer"><input type="checkbox" class="${cls}" value="${esc(r.id)}" ${set.has(r.id) ? 'checked' : ''} style="width:auto"/> @${esc(r.name)}</label>`
+      ).join('') || '<div class="note">No roles loaded</div>';
+      const lb = document.getElementById('laLoreRolesBox'); if (lb) lb.innerHTML = mkRoles('la-lore-role', loreSet);
+      const db = document.getElementById('laDesignRolesBox'); if (db) db.innerHTML = mkRoles('la-des-role', desSet);
+    }
+
+    async function saveLoreAccessSettings() {
+      const lore_editor_role_ids = [...document.querySelectorAll('.la-lore-role:checked')].map(el => el.value);
+      const site_designer_role_ids = [...document.querySelectorAll('.la-des-role:checked')].map(el => el.value);
+      const creator_user_ids = (document.getElementById('laCreatorsInp').value || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+      try {
+        const r = await api('POST', {
+          action: 'lore_save_access',
+          settings: {
+            asset_channel_id: document.getElementById('laAssetChSel').value,
+            forum_channel_id: document.getElementById('laForumChInp').value.trim() || '1579713375850467449',
+            creator_user_ids,
+            lore_editor_role_ids,
+            site_designer_role_ids,
+          },
+        });
+        toast(r.msg); loadData();
+      } catch (e) { toast(e.message, true); }
+    }
+
     (function boot() {
       if (location.hash.includes('token=')) {
         const p = new URLSearchParams(location.hash.slice(1));
@@ -3617,7 +3944,7 @@
           document.getElementById('loginView').classList.add('hide');
           document.getElementById('appView').classList.remove('hide');
           const hashTab = (location.hash || '').replace('#', '').toLowerCase();
-          tab(['giveaways', 'events', 'reminders'].includes(hashTab) ? hashTab : 'overview');
+          tab(['giveaways', 'events', 'reminders', 'starboard', 'roles', 'lore'].includes(hashTab) ? hashTab : 'overview');
         }).catch(() => {});
       }
     })();
