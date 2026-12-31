@@ -1236,6 +1236,7 @@
     const myPerms = () => AUTH.perms || { lore: false, design: false, mod: false, logs: false, creatorStudio: false };
     const hasAnyStudio = () => { const p = myPerms(); return p.lore || p.design || p.mod; };
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const jsEsc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const imgPosStyle = (pos) => { const p = pos || { x: 50, y: 50, z: 100 }; const sc = Math.max(1, Number(p.z || 100) / 100).toFixed(2); return `object-position:${p.x ?? 50}% ${p.y ?? 50}%;transform:scale(${sc});transform-origin:${p.x ?? 50}% ${p.y ?? 50}%;`; };
     const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
 
@@ -1255,6 +1256,7 @@
       AUTH = { loggedIn: false, inGuild: false, user: null, role: "guest", label: "Guest", perms: { lore: false, design: false, mod: false, logs: false, creatorStudio: false } };
       closeDrawer();
       if (CUR_SCREEN === "studio") goScreen("home");
+      discoverRepoTracks();
       loadLiveWiki();
       toast("Signed out");
     }
@@ -1331,18 +1333,60 @@
       }
     }
 
-    // ===== MUSIC PLAYER =====
-    const PLAYLIST = [
-      { path: "ELEGY.mp3", title: "Elegy" }, { path: "EPIC.mp3", title: "Epic" },
-      { path: "Kawaii Side Of Life.mp3", title: "Kawaii Side Of Life" }, { path: "P.S.mp3", title: "P.S." },
-      { path: "PRELUDE VIP.mp3", title: "Prelude VIP" }, { path: "PRELUDE.mp3", title: "Prelude" },
+    // ===== MUSIC PLAYER (Exact Engine from index.html: Repo Auto-Discovery + Error Auto-Skip) =====
+    const GITHUB_REPO = "MikeFanonly/mikes-fanclub";
+    const FALLBACK_PLAYLIST = [
+      { path: "ELEGY.mp3", title: "Elegy" },
+      { path: "EPIC.mp3", title: "Epic" },
+      { path: "Kawaii Side Of Life.mp3", title: "Kawaii Side Of Life" },
+      { path: "P.S.mp3", title: "P.S." },
+      { path: "PRELUDE VIP.mp3", title: "Prelude VIP" },
+      { path: "PRELUDE.mp3", title: "Prelude" },
       { path: "TheFatRat & Shiah Maisel - Genius [Chapter 10].mp3", title: "TheFatRat - Genius" },
       { path: "TheFatRat - Envelope (DOTA 2 Music Pack).mp3", title: "TheFatRat - Envelope" },
-    ].sort(() => Math.random() - 0.5);
+    ];
+    let playlist = [...FALLBACK_PLAYLIST].sort(() => Math.random() - 0.5);
     const bgAudio = document.getElementById("bgAudio");
     const eqBars = [document.getElementById("eq1"), document.getElementById("eq2"), document.getElementById("eq3")];
     bgAudio.volume = 0.34;
-    let trackIdx = 0, beatRaf = null, currentBeat = 0;
+    let trackIdx = 0, userMuted = false, consecutiveAudioErrors = 0, beatRaf = null, currentBeat = 0;
+
+    function encodeRepoPath(p) { return String(p || "").split("/").map(encodeURIComponent).join("/"); }
+    function cleanSongTitle(name) { return String(name || "").replace(/\.(mp3|wav|ogg|m4a)$/i, "").replace(/[_]+/g, " ").trim(); }
+
+    async function discoverRepoTracks() {
+      try {
+        const urls = [
+          `https://api.github.com/repos/${GITHUB_REPO}/contents`,
+          `https://api.github.com/repos/${GITHUB_REPO}/contents/music`,
+        ];
+        const results = await Promise.allSettled(urls.map(u => fetch(u, { headers: { Accept: "application/vnd.github.v3+json" } }).then(r => r.ok ? r.json() : [])));
+        const foundMap = new Map();
+        FALLBACK_PLAYLIST.forEach(t => foundMap.set(t.path, t));
+        for (const res of results) {
+          if (res.status === "fulfilled" && Array.isArray(res.value)) {
+            for (const item of res.value) {
+              if (item && item.type === "file" && /\.(mp3|ogg|wav|m4a)$/i.test(item.name) && !foundMap.has(item.path)) {
+                foundMap.set(item.path, { path: item.path, title: cleanSongTitle(item.name) });
+              }
+            }
+          }
+        }
+        const curPath = playlist[trackIdx]?.path;
+        const fresh = [...foundMap.values()].sort(() => Math.random() - 0.5);
+        if (curPath) {
+          const i = fresh.findIndex(t => t.path === curPath);
+          if (i > 0) { const [c] = fresh.splice(i, 1); fresh.unshift(c); trackIdx = 0; }
+        }
+        playlist = fresh;
+      } catch (_) {}
+    }
+
+    function updateMusicUI(playing) {
+      document.getElementById("musicLabel").textContent = playing ? "On" : "Off";
+      if (playing) startBeatAnim();
+      else { currentBeat = 0; document.documentElement.style.setProperty("--beat", "0"); eqBars.forEach(b => b.style.height = "3px"); }
+    }
 
     function startBeatAnim() {
       if (beatRaf) return;
@@ -1357,18 +1401,45 @@
       }
       beatRaf = requestAnimationFrame(tick);
     }
-    function playTrack(idx) {
-      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
-      bgAudio.src = PLAYLIST[trackIdx].path.split("/").map(encodeURIComponent).join("/");
-      bgAudio.play().then(() => { document.getElementById("musicLabel").textContent = "On"; startBeatAnim(); toast(`🎵 ${PLAYLIST[trackIdx].title}`); }).catch(() => {});
+
+    function playTrack(idx, announce = true) {
+      if (!playlist.length) return;
+      trackIdx = (idx + playlist.length) % playlist.length;
+      const track = playlist[trackIdx];
+      bgAudio.src = encodeRepoPath(track.path);
+      bgAudio.load();
+      bgAudio.play().then(() => {
+        consecutiveAudioErrors = 0;
+        updateMusicUI(true);
+        if (announce) toast(`🎵 ${track.title}`);
+      }).catch(() => {
+        updateMusicUI(false);
+        if (announce) toast("Tap Play again to start audio");
+      });
     }
-    document.getElementById("musicToggleBtn").addEventListener("click", () => {
-      if (!bgAudio.paused) { bgAudio.pause(); document.getElementById("musicLabel").textContent = "Off"; toast("🔇 Music paused"); }
-      else if (!bgAudio.src) playTrack(trackIdx);
-      else bgAudio.play().then(() => { document.getElementById("musicLabel").textContent = "On"; startBeatAnim(); toast(`🎵 ${PLAYLIST[trackIdx].title}`); }).catch(() => playTrack(trackIdx + 1));
+
+    bgAudio.addEventListener("ended", () => { if (!userMuted) playTrack(trackIdx + 1, true); });
+    bgAudio.addEventListener("error", () => {
+      if (userMuted || !bgAudio.src) return;
+      consecutiveAudioErrors++;
+      if (consecutiveAudioErrors < playlist.length) setTimeout(() => playTrack(trackIdx + 1, true), 300);
+      else { updateMusicUI(false); toast("Audio tracks unavailable on this connection"); }
     });
-    document.getElementById("musicNextBtn").addEventListener("click", () => playTrack(trackIdx + 1));
-    bgAudio.addEventListener("ended", () => playTrack(trackIdx + 1));
+
+    document.getElementById("musicToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!bgAudio.paused) {
+        bgAudio.pause(); userMuted = true; updateMusicUI(false); toast("🔇 Music paused");
+      } else {
+        userMuted = false;
+        if (!bgAudio.src) playTrack(trackIdx, true);
+        else bgAudio.play().then(() => { updateMusicUI(true); toast(`🎵 ${playlist[trackIdx].title}`); }).catch(() => playTrack(trackIdx + 1, true));
+      }
+    });
+    document.getElementById("musicNextBtn").addEventListener("click", (e) => { e.stopPropagation(); userMuted = false; playTrack(trackIdx + 1, true); });
+    document.addEventListener("pointerdown", () => {
+      if (SITE.showMusic !== false && !userMuted && bgAudio.paused && !bgAudio.src) playTrack(trackIdx, true);
+    }, { once: true });
 
     // ===== THEMES & DRAWER =====
     const THEMES = ["cheese", "dark", "light"], THEME_EMOJI = { cheese: "🧀", dark: "🌙", light: "☀️" };
@@ -1607,7 +1678,7 @@
       const cats = Array.isArray(SITE.categories) ? SITE.categories : [];
       document.getElementById("categoriesGrid").innerHTML = cats.map(c => {
         const inner = c.img ? `<img src="${esc(c.img)}" style="${imgPosStyle(c.pos)}" alt="" loading="lazy" />` : esc(c.emoji || "📁");
-        return `<div class="art-tile reveal-el" onclick="ACTIVE_CAT_FILTER='${esc(c.id)}';renderHome();document.getElementById('trendingHeading').scrollIntoView({behavior:'smooth'})">
+        return `<div class="art-tile reveal-el" onclick="ACTIVE_CAT_FILTER='${jsEsc(c.id)}';renderHome();document.getElementById('trendingHeading').scrollIntoView({behavior:'smooth'})">
           <div class="art-tile-bg" style="background:${c.grad || 'linear-gradient(135deg,#78350f,#451a03)'}">${inner}</div>
           <div class="art-tile-grad"></div>
           <div class="art-tile-lbl">${esc(c.id)}</div>
@@ -1630,7 +1701,7 @@
         s = s.replace(/\|\|([^|]+)\|\|/g, `<span class="spoiler" onclick="this.classList.toggle('open')" title="Tap to reveal">$1</span>`);
         s = s.replace(/\[\[([^\]]+)\]\]/g, (_, target) => {
           const hit = Object.values(ARTICLES).find(a => a.title.toLowerCase() === target.trim().toLowerCase());
-          return hit ? `<span class="wlink" onclick="openArticle('${esc(hit.slug)}')">${target}</span>` : `<span class="wlink" onclick="toast('Page &quot;${target}&quot; is not published yet')">${target}</span>`;
+          return hit ? `<span class="wlink" onclick="openArticle('${esc(hit.slug)}')">${target}</span>` : `<span class="wlink" onclick="toast('Page not published yet')">${target}</span>`;
         });
         if (s.startsWith("&gt; ")) return `<blockquote>${s.slice(5).replace(/\n/g, "<br/>")}</blockquote>`;
         return `<p>${s.replace(/\n/g, "<br/>")}</p>`;
@@ -1721,7 +1792,7 @@
           </div>`).join("")
         : `<div style="font-size:0.8rem;color:var(--muted);">No comments yet.</div>`;
 
-      document.getElementById("articleCats").innerHTML = `<button class="btn sm sec" onclick="ACTIVE_CAT_FILTER='${esc(a.category)}';goScreen('home')">${esc(a.category)}</button><span class="badge gold">${esc(a.status)}</span>`;
+      document.getElementById("articleCats").innerHTML = `<button class="btn sm sec" onclick="ACTIVE_CAT_FILTER='${jsEsc(a.category)}';goScreen('home')">${esc(a.category)}</button><span class="badge gold">${esc(a.status)}</span>`;
 
       const others = Object.values(ARTICLES).filter(x => x.slug !== a.slug && x.status !== "Draft (Hidden)");
       document.getElementById("moreWikiBox").innerHTML = others.length
@@ -1904,11 +1975,13 @@
       document.getElementById("edPortraitsList").innerHTML = (EDIT_DRAFT.portraits || []).map((p, i) => {
         p.pos = p.pos || { x: 50, y: 50, z: 100 };
         return `<div style="padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg-2);margin-bottom:8px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
             <input value="${esc(p.label)}" placeholder="Tab Label" style="width:110px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.portraits[${i}].label=this.value;renderStudioPreview()" />
             <input value="${esc(p.emoji || "")}" placeholder="Emoji" style="width:50px;text-align:center;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" oninput="EDIT_DRAFT.portraits[${i}].emoji=this.value;renderStudioPreview()" />
             <label class="btn sm sec" style="cursor:pointer;">📁 ${p.imgUrl ? "Change Art" : "Upload Art"}<input type="file" accept="image/*" style="display:none;" onchange="handleUpload(this,'portrait',${i})" /></label>
             ${p.imgUrl ? `<button class="btn sm sec" onclick="EDIT_DRAFT.portraits[${i}].imgUrl='';renderPortraitsEditor();renderStudioPreview()">Clear</button>` : ""}
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.portraits,${i},-1);renderPortraitsEditor();renderStudioPreview()">▲</button>
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.portraits,${i},1);renderPortraitsEditor();renderStudioPreview()">▼</button>
             ${EDIT_DRAFT.portraits.length > 1 ? `<button class="btn sm red" onclick="EDIT_DRAFT.portraits.splice(${i},1);renderPortraitsEditor();renderStudioPreview()">✕</button>` : ""}
           </div>
           <div class="img-pos-box">
@@ -1920,18 +1993,62 @@
       }).join("");
     }
     function addPortraitTab() { EDIT_DRAFT.portraits.push({ label: "Art " + (EDIT_DRAFT.portraits.length + 1), emoji: "✨", imgUrl: "", pos: { x: 50, y: 50, z: 100 } }); renderPortraitsEditor(); renderStudioPreview(); }
-    function renderInfoboxEditor() { document.getElementById("edInfoboxRows").innerHTML = (EDIT_DRAFT.infobox || []).map((r, i) => `<div class="dyn-row"><input value="${esc(r.k)}" placeholder="Label" oninput="EDIT_DRAFT.infobox[${i}].k=this.value"/><textarea rows="2" placeholder="Value" oninput="EDIT_DRAFT.infobox[${i}].v=this.value">${esc(r.v)}</textarea><div style="display:flex;flex-direction:column;gap:3px;"><button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.infobox,${i},-1);renderInfoboxEditor()">▲</button><button class="btn sm red" onclick="EDIT_DRAFT.infobox.splice(${i},1);renderInfoboxEditor()">✕</button></div></div>`).join(""); }
+    function renderInfoboxEditor() {
+      document.getElementById("edInfoboxRows").innerHTML = (EDIT_DRAFT.infobox || []).map((r, i) => `
+        <div class="dyn-row">
+          <input value="${esc(r.k)}" placeholder="Label" oninput="EDIT_DRAFT.infobox[${i}].k=this.value"/>
+          <textarea rows="2" placeholder="Value" oninput="EDIT_DRAFT.infobox[${i}].v=this.value">${esc(r.v)}</textarea>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.infobox,${i},-1);renderInfoboxEditor()">▲</button>
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.infobox,${i},1);renderInfoboxEditor()">▼</button>
+            <button class="btn sm red" onclick="EDIT_DRAFT.infobox.splice(${i},1);renderInfoboxEditor()">✕</button>
+          </div>
+        </div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No infobox rows yet.</div>`;
+    }
     function addInfoboxRow() { EDIT_DRAFT.infobox.push({ k: "FIELD", v: "" }); renderInfoboxEditor(); }
-    function renderStatBarsEditor() { document.getElementById("edStatBarsList").innerHTML = (EDIT_DRAFT.stats || []).map((st, i) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;"><input value="${esc(st.label)}" placeholder="Trait" style="flex:1;min-width:100px;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.stats[${i}].label=this.value"/><input type="number" min="0" max="100" value="${st.val}" style="width:68px;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" oninput="EDIT_DRAFT.stats[${i}].val=Number(this.value)"/><input type="color" value="${st.color||'#ffb703'}" style="width:36px;height:32px;padding:2px;background:var(--bg-2);border:1px solid var(--border);border-radius:7px;" oninput="EDIT_DRAFT.stats[${i}].color=this.value"/><button class="btn sm red" onclick="EDIT_DRAFT.stats.splice(${i},1);renderStatBarsEditor()">✕</button></div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No stat bars added.</div>`; }
+    function renderStatBarsEditor() {
+      document.getElementById("edStatBarsList").innerHTML = (EDIT_DRAFT.stats || []).map((st, i) => `
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+          <input value="${esc(st.label)}" placeholder="Trait" style="flex:1;min-width:100px;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.stats[${i}].label=this.value"/>
+          <input type="number" min="0" max="100" value="${st.val}" style="width:66px;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" oninput="EDIT_DRAFT.stats[${i}].val=Number(this.value)"/>
+          <input type="color" value="${st.color||'#ffb703'}" style="width:36px;height:32px;padding:2px;background:var(--bg-2);border:1px solid var(--border);border-radius:7px;" oninput="EDIT_DRAFT.stats[${i}].color=this.value"/>
+          <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.stats,${i},-1);renderStatBarsEditor()">▲</button>
+          <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.stats,${i},1);renderStatBarsEditor()">▼</button>
+          <button class="btn sm red" onclick="EDIT_DRAFT.stats.splice(${i},1);renderStatBarsEditor()">✕</button>
+        </div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No stat bars added.</div>`;
+    }
     function addStatBarRow() { EDIT_DRAFT.stats.push({ label: "Trait", val: 75, color: "#ffb703" }); renderStatBarsEditor(); }
+    function buildArticleSelectOptions(selectedSlug) {
+      return `<option value="">No page link</option>` + Object.values(ARTICLES).map(a => `<option value="${esc(a.slug)}" ${a.slug === selectedSlug ? "selected" : ""}>${esc(a.title)}</option>`).join("");
+    }
     function renderAppearancesEditor() {
-      const opts = `<option value="">No page link</option>` + Object.values(ARTICLES).map(a => `<option value="${esc(a.slug)}">${esc(a.title)}</option>`).join("");
-      document.getElementById("edAppearancesList").innerHTML = (EDIT_DRAFT.appearances || []).map((ap, i) => `<div style="padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);margin-bottom:7px;"><div class="grid-f" style="margin-bottom:5px;"><input value="${esc(ap.title)}" placeholder="Title" oninput="EDIT_DRAFT.appearances[${i}].title=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/><input value="${esc(ap.role||'')}" placeholder="Role (Main / Debut)" oninput="EDIT_DRAFT.appearances[${i}].role=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/><select onchange="EDIT_DRAFT.appearances[${i}].slug=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;">${opts.replace(`value="${ap.slug}"`,`value="${ap.slug}" selected`)}</select></div><div style="display:flex;gap:6px;"><input value="${esc(ap.note||'')}" placeholder="Short note..." oninput="EDIT_DRAFT.appearances[${i}].note=this.value" style="flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/><button class="btn sm red" onclick="EDIT_DRAFT.appearances.splice(${i},1);renderAppearancesEditor()">✕</button></div></div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No appearances added.</div>`;
+      document.getElementById("edAppearancesList").innerHTML = (EDIT_DRAFT.appearances || []).map((ap, i) => `
+        <div style="padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);margin-bottom:7px;">
+          <div class="grid-f" style="margin-bottom:5px;">
+            <input value="${esc(ap.title)}" placeholder="Title" oninput="EDIT_DRAFT.appearances[${i}].title=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/>
+            <input value="${esc(ap.role||'')}" placeholder="Role (Main / Debut)" oninput="EDIT_DRAFT.appearances[${i}].role=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/>
+            <select onchange="EDIT_DRAFT.appearances[${i}].slug=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;">${buildArticleSelectOptions(ap.slug)}</select>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <input value="${esc(ap.note||'')}" placeholder="Short note..." oninput="EDIT_DRAFT.appearances[${i}].note=this.value" style="flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/>
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.appearances,${i},-1);renderAppearancesEditor()">▲</button>
+            <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.appearances,${i},1);renderAppearancesEditor()">▼</button>
+            <button class="btn sm red" onclick="EDIT_DRAFT.appearances.splice(${i},1);renderAppearancesEditor()">✕</button>
+          </div>
+        </div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No appearances added.</div>`;
     }
     function addAppearanceRow() { EDIT_DRAFT.appearances.push({ title: "", slug: "", role: "Main", note: "" }); renderAppearancesEditor(); }
     function renderRelationsEditor() {
-      const opts = `<option value="">No page link</option>` + Object.values(ARTICLES).map(a => `<option value="${esc(a.slug)}">${esc(a.title)}</option>`).join("");
-      document.getElementById("edRelationsList").innerHTML = (EDIT_DRAFT.relations || []).map((rl, i) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);"><input value="${esc(rl.name)}" placeholder="Name" style="width:120px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.relations[${i}].name=this.value"/><select style="width:92px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" onchange="EDIT_DRAFT.relations[${i}].type=this.value"><option value="ally" ${rl.type==="ally"?"selected":""}>Ally</option><option value="rival" ${rl.type==="rival"?"selected":""}>Rival</option><option value="family" ${rl.type==="family"?"selected":""}>Family</option></select><input value="${esc(rl.note||'')}" placeholder="Note" style="flex:1;min-width:90px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.relations[${i}].note=this.value"/><select style="width:120px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" onchange="EDIT_DRAFT.relations[${i}].slug=this.value">${opts.replace(`value="${rl.slug}"`,`value="${rl.slug}" selected`)}</select><button class="btn sm red" onclick="EDIT_DRAFT.relations.splice(${i},1);renderRelationsEditor()">✕</button></div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No relationships added.</div>`;
+      document.getElementById("edRelationsList").innerHTML = (EDIT_DRAFT.relations || []).map((rl, i) => `
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:6px;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);">
+          <input value="${esc(rl.name)}" placeholder="Name" style="width:120px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.relations[${i}].name=this.value"/>
+          <select style="width:92px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" onchange="EDIT_DRAFT.relations[${i}].type=this.value"><option value="ally" ${rl.type==="ally"?"selected":""}>Ally</option><option value="rival" ${rl.type==="rival"?"selected":""}>Rival</option><option value="family" ${rl.type==="family"?"selected":""}>Family</option></select>
+          <input value="${esc(rl.note||'')}" placeholder="Note" style="flex:1;min-width:90px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="EDIT_DRAFT.relations[${i}].note=this.value"/>
+          <select style="width:120px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" onchange="EDIT_DRAFT.relations[${i}].slug=this.value">${buildArticleSelectOptions(rl.slug)}</select>
+          <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.relations,${i},-1);renderRelationsEditor()">▲</button>
+          <button class="btn sm sec" onclick="moveItem(EDIT_DRAFT.relations,${i},1);renderRelationsEditor()">▼</button>
+          <button class="btn sm red" onclick="EDIT_DRAFT.relations.splice(${i},1);renderRelationsEditor()">✕</button>
+        </div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No relationships added.</div>`;
     }
     function addRelationRow() { EDIT_DRAFT.relations.push({ name: "", slug: "", type: "ally", note: "" }); renderRelationsEditor(); }
     function renderSectionsEditor() {
@@ -2047,10 +2164,13 @@
       document.getElementById("edCategoriesList").innerHTML = SITE.categories.map((c, i) => {
         c.pos = c.pos || { x: 50, y: 50, z: 100 };
         return `<div style="padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);margin-bottom:7px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
             <input value="${esc(c.emoji)}" style="width:46px;text-align:center;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;" oninput="SITE.categories[${i}].emoji=this.value"/>
             <input value="${esc(c.id)}" style="flex:1;min-width:110px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;" oninput="SITE.categories[${i}].id=this.value"/>
-            <label class="btn sm sec" style="cursor:pointer;">📁 Cover<input type="file" accept="image/*" style="display:none;" onchange="handleUpload(this,'catImg',${i})"/></label>
+            <label class="btn sm sec" style="cursor:pointer;">📁 ${c.img ? "Change" : "Cover"}<input type="file" accept="image/*" style="display:none;" onchange="handleUpload(this,'catImg',${i})"/></label>
+            ${c.img ? `<button class="btn sm sec" onclick="SITE.categories[${i}].img='';renderCategoriesEditor()">Clear</button>` : ""}
+            <button class="btn sm sec" onclick="moveItem(SITE.categories,${i},-1);renderCategoriesEditor()">▲</button>
+            <button class="btn sm sec" onclick="moveItem(SITE.categories,${i},1);renderCategoriesEditor()">▼</button>
             ${SITE.categories.length > 1 ? `<button class="btn sm red" onclick="SITE.categories.splice(${i},1);renderCategoriesEditor()">✕</button>` : ""}
           </div>
           ${c.img ? `<div class="img-pos-box"><div><label>X (${c.pos.x}%)</label><input type="range" min="0" max="100" value="${c.pos.x}" oninput="SITE.categories[${i}].pos.x=Number(this.value);this.previousElementSibling.textContent='X ('+this.value+'%)'"/></div><div><label>Y (${c.pos.y}%)</label><input type="range" min="0" max="100" value="${c.pos.y}" oninput="SITE.categories[${i}].pos.y=Number(this.value);this.previousElementSibling.textContent='Y ('+this.value+'%)'"/></div><div><label>Zoom (${c.pos.z}%)</label><input type="range" min="100" max="200" value="${c.pos.z}" oninput="SITE.categories[${i}].pos.z=Number(this.value);this.previousElementSibling.textContent='Zoom ('+this.value+'%)'"/></div></div>` : ""}
@@ -2060,7 +2180,19 @@
     function addNewCategory() { SITE.categories.push({ id: "New Category", emoji: "⭐", grad: "linear-gradient(135deg,#4c1d95,#1e1b4b)", img: "", pos: { x: 50, y: 50, z: 100 } }); renderCategoriesEditor(); }
     function renderTimelineEditor() {
       SITE.timeline = SITE.timeline || [];
-      document.getElementById("edTimelineList").innerHTML = SITE.timeline.map((t, i) => `<div style="padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);margin-bottom:7px;"><div class="grid-f" style="margin-bottom:5px;"><input value="${esc(t.era)}" placeholder="Part / Era" oninput="SITE.timeline[${i}].era=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/><input value="${esc(t.title)}" placeholder="Title" oninput="SITE.timeline[${i}].title=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/><button class="btn sm red" onclick="SITE.timeline.splice(${i},1);renderTimelineEditor()">Remove</button></div><textarea rows="2" oninput="SITE.timeline[${i}].text=this.value" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px;">${esc(t.text)}</textarea></div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No timeline eras yet.</div>`;
+      document.getElementById("edTimelineList").innerHTML = SITE.timeline.map((t, i) => `
+        <div style="padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-2);margin-bottom:7px;">
+          <div class="grid-f" style="margin-bottom:5px;">
+            <input value="${esc(t.era)}" placeholder="Part / Era" oninput="SITE.timeline[${i}].era=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/>
+            <input value="${esc(t.title)}" placeholder="Title" oninput="SITE.timeline[${i}].title=this.value" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;"/>
+            <div class="btns" style="justify-content:flex-end;">
+              <button class="btn sm sec" onclick="moveItem(SITE.timeline,${i},-1);renderTimelineEditor()">▲</button>
+              <button class="btn sm sec" onclick="moveItem(SITE.timeline,${i},1);renderTimelineEditor()">▼</button>
+              <button class="btn sm red" onclick="SITE.timeline.splice(${i},1);renderTimelineEditor()">✕</button>
+            </div>
+          </div>
+          <textarea rows="2" oninput="SITE.timeline[${i}].text=this.value" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px;">${esc(t.text)}</textarea>
+        </div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">No timeline eras yet.</div>`;
     }
     function addTimelineEra() { SITE.timeline.push({ era: "Part " + (SITE.timeline.length + 1), title: "", text: "" }); renderTimelineEditor(); }
 
